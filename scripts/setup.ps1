@@ -2,29 +2,15 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
-Write-Host "==> TalentFlow (PHP 7.4 + MySQL) - Setup" -ForegroundColor Cyan
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Install Node.js 22.12 or newer first." }
+if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw "npm is required." }
 
-function Copy-EnvIfMissing($relPath, $examplePath) {
-  $target = Join-Path $Root $relPath
-  $example = Join-Path $Root $examplePath
-  if (-not (Test-Path $target) -and (Test-Path $example)) {
-    Copy-Item $example $target
-    Write-Host "  Đã tạo $relPath từ $examplePath" -ForegroundColor Green
-  }
-}
+Write-Host "==> TalentFlow (React, NestJS, TypeScript) setup" -ForegroundColor Cyan
+npm.cmd ci
+if ($LASTEXITCODE -ne 0) { throw "npm ci failed." }
+if (-not (Test-Path "apps/api/.env")) { Copy-Item "apps/api/.env.example" "apps/api/.env" }
+if (-not (Test-Path "apps/web/.env.local")) { Copy-Item "apps/web/.env.example" "apps/web/.env.local" }
 
-Write-Host "==> Khởi tạo file cấu hình môi trường (.env)..."
-Copy-EnvIfMissing ".env" ".env.example"
-Copy-EnvIfMissing "apps\php\.env" "apps\php\.env.example"
-
-Write-Host ""
-Write-Host "Cài đặt hoàn tất!" -ForegroundColor Green
-Write-Host ""
-Write-Host "Để khởi chạy hệ thống, hãy dùng một trong hai cách sau:"
-Write-Host "  1. Chạy PowerShell trực tiếp trên máy:"
-Write-Host "     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-php.ps1"
-Write-Host ""
-Write-Host "  2. Hoặc chạy bằng Docker Compose:"
-Write-Host "     docker compose up --build"
-Write-Host ""
-Write-Host "Truy cập ứng dụng tại: http://localhost:8080"
+Write-Host "Set DATABASE_URL, AUTH_SECRET (32+ random characters), and STORAGE_ROOT in apps/api/.env." -ForegroundColor Yellow
+Write-Host "Then start the services in separate terminals: npm run dev:api, npm run dev:web, npm run worker -w @talentflow/api, and (from apps/ai-service) python -m uvicorn app.main:app --reload --port 8000."
+Write-Host "For Docker, set MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD, and AUTH_SECRET, then run docker compose up --build."

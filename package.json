@@ -1,0 +1,28 @@
+{
+  "name": "talentflow",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/contracts"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @talentflow/contracts && npm run build -w @talentflow/api && npm run build -w @talentflow/web",
+    "test": "npm run build -w @talentflow/contracts && npm run build -w @talentflow/api && node --test tests/typescript/*.test.mjs",
+    "typecheck": "npm run build -w @talentflow/contracts && npm run typecheck -w @talentflow/api && npm run typecheck -w @talentflow/web",
+    "dev:web": "npm run dev -w @talentflow/web",
+    "dev:api": "npm run dev -w @talentflow/api",
+    "test:web": "node tests/typescript/web-smoke.mjs",
+    "format:check": "prettier --check apps/api/src apps/web/app apps/web/components apps/web/lib apps/web/next.config.mjs packages/contracts/src tests/typescript",
+    "test:ui": "node tests/typescript/ui-redesign.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^22.0.0",
+    "prettier": "3.9.10",
+    "typescript": "~5.9.3"
+  }
+}

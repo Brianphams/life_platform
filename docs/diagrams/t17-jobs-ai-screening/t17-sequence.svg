@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1156" viewBox="0 0 1540 1156" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="seq-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="seq-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="1156" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T17 · Sơ đồ Tuần tự (Sequence Diagram) — Đăng tin tuyển dụng &amp; Sàng lọc CV tự động bằng AI</text>
+  <line x1="114" y1="144" x2="114" y2="1134" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <circle cx="114" cy="70" r="9.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="79.5" x2="114" y2="103" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="100" y1="88" x2="128" y2="88" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="103" x2="103" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="103" x2="125" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <text x="114" y="136.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">HR / Nhà tuyển dụng</text>
+  <line x1="402" y1="144" x2="402" y2="1134" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="304" y="70" width="196" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="402" y="91.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Giao diện Web</text><text x="402" y="107.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">(/jobs/new · /recruiter)</text>
+  <line x1="766" y1="144" x2="766" y2="1134" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="664" y="70" width="204" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="766" y="91.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">API &amp; Worker</text><text x="766" y="107.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">(NestJS + worker.ts)</text>
+  <line x1="1124" y1="144" x2="1124" y2="1134" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1028" y="70" width="192" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1124" y="91.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">CSDL MariaDB</text><text x="1124" y="107.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">(&amp; STORAGE_ROOT)</text>
+  <line x1="1420" y1="144" x2="1420" y2="1134" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1324" y="70" width="192" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1420" y="91.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">AI Screening &amp; Safety</text><text x="1420" y="107.1" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">(FastAPI · Tier 2 AI)</text>
+  <rect x="64" y="278" width="1422" height="198" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,278 112,278 112,294 103,302 64,302" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">alt</text>
+  <rect x="118" y="282" width="188.89999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="294" font-size="11.2" font-weight="700" fill="#334155">Kết quả Bộ lọc An toàn 2 tầng</text>
+  <rect x="118" y="306" width="183" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="318" font-size="10.9" font-weight="600" fill="#1e293b">[BLOCK → chặn | Khác → lưu DB]</text>
+  <line x1="64" y1="386" x2="1486" y2="386" stroke="#64748b" stroke-width="1.15" stroke-dasharray="6 4" />
+  <rect x="118" y="392" width="131.7" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="404" font-size="10.9" font-weight="600" fill="#1e293b">[ALLOW / FLAG / HOLD]</text>
+  <rect x="64" y="514" width="1422" height="364" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,514 112,514 112,530 103,538 64,538" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="530" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">loop</text>
+  <rect x="118" y="518" width="170.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="530" font-size="11.2" font-weight="700" fill="#334155">Worker Sàng lọc CV tự động</text>
+  <rect x="118" y="542" width="194.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="554" font-size="10.9" font-weight="600" fill="#1e293b">[Nộp CV mới hoặc HR chấm lại AI]</text>
+  <line x1="64" y1="738" x2="1486" y2="738" stroke="#64748b" stroke-width="1.15" stroke-dasharray="6 4" />
+  <rect x="118" y="744" width="194.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="756" font-size="10.9" font-weight="600" fill="#1e293b">[Thành công | Lỗi / Timeout 10s]</text>
+  <rect x="64" y="894" width="1140" height="224" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,894 112,894 112,910 103,918 64,918" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="910" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="898" width="188.89999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="910" font-size="11.2" font-weight="700" fill="#334155">HR Xem Xếp hạng &amp; Chấm lại AI</text>
+  <rect x="118" y="922" width="228.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="934" font-size="10.9" font-weight="600" fill="#1e293b">[HR mở /recruiter/jobs/:id/applicants]</text>
+  <rect x="396" y="172" width="12" height="328" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="200" width="12" height="296" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="228" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1414" y="256" width="12" height="12" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="342" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="426" width="12" height="38" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="574" width="12" height="290" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="574" width="12" height="36" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1414" y="630" width="12" height="94" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="782" width="12" height="82" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="396" y="958" width="12" height="148" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="986" width="12" height="118" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="1014" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <line x1="120" y1="176" x2="396" y2="176" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="161.10000000000002" y="157" width="193.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="169" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">1. Nhập JD, kỹ năng ≤50 &amp; lương</text>
+  <line x1="408" y1="204" x2="760" y2="204" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="452.3" y="185" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="197" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">2. POST /api/v1/jobs (hoặc PATCH /jobs/:id)</text>
+  <line x1="772" y1="232" x2="1118" y2="232" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="819.1" y="213" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="225" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">3. Kiểm tra ORG_JOBS_MANAGE &amp; DN APPROVED</text>
+  <line x1="772" y1="260" x2="1414" y2="260" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1151.9" y="241" width="240.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="253" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">4. Safety 2 tầng (scope='JOB', Tier1→2)</text>
+  <line x1="772" y1="346" x2="1118" y2="346" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="833.6" y="327" width="222.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="339" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">5. [BLOCK] Ghi content_safety_events</text>
+  <line x1="760" y1="374" x2="408" y2="374" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="466.8" y="355" width="234.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="367" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">6. HTTP 400 { lý do vi phạm nội dung }</text>
+  <line x1="772" y1="432" x2="1118" y2="432" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="822" y="413" width="246" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="425" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">7. Lưu jobs (ACTIVE hoặc DRAFT nếu HOLD)</text>
+  <line x1="772" y1="460" x2="1118" y2="460" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="819.1" y="441" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="453" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">8. (Nếu HOLD/FLAG) Ghi moderation_reports</text>
+  <line x1="760" y1="496" x2="408" y2="496" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="478.4" y="477" width="211.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="489" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">9. HTTP 201 { job } → mở /jobs/:id</text>
+  <line x1="772" y1="580" x2="1118" y2="580" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="813.3" y="561" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="573" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">10. Claim task_queue ('SCREEN') SKIP LOCKED</text>
+  <line x1="1118" y1="608" x2="772" y2="608" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="816.2" y="589" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="601" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">11. Trả task, applications, jobs, cv_files</text>
+  <line x1="772" y1="636" x2="1414" y2="636" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1149" y="617" width="246" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="629" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">12. (Nếu trống) POST /extract (PDF/DOCX)</text>
+  <line x1="1414" y1="664" x2="772" y2="664" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1143.2" y="645" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="657" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">13. { text } → lưu cv_files.extracted_text</text>
+  <line x1="772" y1="692" x2="1414" y2="692" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1157.7" y="673" width="228.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="685" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">14. POST /screen { cv_text, jd_text }</text>
+  <line x1="1414" y1="720" x2="772" y2="720" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1149" y="701" width="246" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="713" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">15. Cache 24h · Điểm 40/30/20/10 &amp; A+..D</text>
+  <line x1="772" y1="788" x2="1118" y2="788" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="790.1" y="769" width="309.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="781" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">16. [OK] TX FOR UPDATE: Upsert ai_screening_results</text>
+  <line x1="772" y1="820" x2="1118" y2="820" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="801" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="813" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">17. Chuyển HR_REVIEW, history, notify &amp; COMPLETED</text>
+  <line x1="772" y1="856" x2="1118" y2="856" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="793" y="837" width="304" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="849" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">18. [Lỗi] task_queue: PENDING (+15s) / FAILED (≥3)</text>
+  <line x1="120" y1="962" x2="396" y2="962" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="161.10000000000002" y="943" width="193.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="955" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">19. Mở danh sách hồ sơ ứng viên</text>
+  <line x1="408" y1="990" x2="760" y2="990" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="472.6" y="971" width="222.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="983" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">20. GET /api/v1/applications/job/:id</text>
+  <line x1="772" y1="1018" x2="1118" y2="1018" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="813.3" y="999" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="1011" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">21. Đọc applications + ai_screening_results</text>
+  <line x1="760" y1="1046" x2="408" y2="1046" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="440.70000000000005" y="1027" width="286.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="1039" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">22. HTTP 200 { điểm tổng, 4 tiêu chí, kỹ năng }</text>
+  <line x1="120" y1="1074" x2="396" y2="1074" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="155.3" y="1055" width="205.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="1067" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">23. (Tùy chọn) Bấm &quot;Sàng lọc lại&quot;</text>
+  <line x1="408" y1="1102" x2="760" y2="1102" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="437.8" y="1083" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="1095" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">24. POST /applications/:id/rescreen → task_queue</text>
+</svg>

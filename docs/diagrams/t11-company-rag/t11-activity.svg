@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1048" viewBox="0 0 1520 1048" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1520" height="1048" fill="#ffffff" />
+  <text x="760" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T11 · Sơ đồ Hoạt động (Activity Diagram) — Hỏi đáp Tri thức Doanh nghiệp Công khai (Company RAG)</text>
+  <rect x="24" y="56" width="352" height="970" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="24" y="56" width="352" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="200" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Ứng viên / Thành viên</text>
+  <rect x="376" y="56" width="356" height="970" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="376" y="56" width="356" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="554" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Giao diện Web (/company/[id])</text>
+  <rect x="732" y="56" width="384" height="970" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="732" y="56" width="384" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="924" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">API &amp; Bộ truy xuất RAG (ACL)</text>
+  <rect x="1116" y="56" width="380" height="970" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="1116" y="56" width="380" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="1306" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">AI Cache, LLM &amp; CSDL MariaDB</text>
+  <circle cx="200" cy="126" r="13" fill="#1e293b" />
+  <rect x="55" y="172" width="290" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="200" y="196.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Mở /company/[id] (tải GET /intelligence),</text><text x="200" y="211.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">chọn câu gợi ý hoặc nhập câu hỏi (2–500 ký tự)</text>
+  <rect x="407" y="173" width="294" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="196.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Gửi POST /api/v1/companies/:id/ask</text><text x="554" y="211.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(hoặc GET /brief tóm tắt 3 phút trước PV)</text>
+  <rect x="765" y="172" width="318" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="196.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Kiểm tra 2–500 ký tự, đồng bộ tri thức 24h</text><text x="924" y="211.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; tiêu thụ hạn mức qaQuota (≤ 30 lượt/ngày)</text>
+  <polygon points="924,276 1013,308 924,340 835,308" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="304.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Còn hạn mức</text><text x="924" y="318.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">30 lượt/ngày?</text>
+  <rect x="415" y="282" width="278" height="52" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="304.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Hiển thị lỗi HTTP 429 (đã hết 30 lượt</text><text x="554" y="319.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">hỏi đáp doanh nghiệp trong hôm nay)</text>
+  <rect x="1148" y="277" width="316" height="62" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="296.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Tra cứu Cache đa tầng (ai_response_cache):</text><text x="1306" y="311.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">L1 RAM Exact → L2 DB Exact →</text><text x="1306" y="327.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">L3 DB Semantic (cosine ≥ 0.94)</text>
+  <polygon points="1306,390 1395,422 1306,454 1217,422" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="425.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Cache HIT?</text>
+  <rect x="765" y="389" width="318" height="66" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="410.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Truy xuất cách ly cứng visibility='PUBLIC'</text><text x="924" y="425.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(0% rò rỉ tài liệu nội bộ) · Hybrid BM25 +</text><text x="924" y="441.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Semantic RRF × TrustTier × Freshness</text>
+  <polygon points="924,507 1020,540 924,573 828,540" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="536.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Đủ bằng chứng</text><text x="924" y="550.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">xác thực?</text>
+  <rect x="1148" y="509" width="316" height="62" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="528.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Kích hoạt Cổng từ chối trung thực</text><text x="1306" y="543.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(abstained=true, 0% bịa đặt) &amp; gợi ý</text><text x="1306" y="559.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">3 câu hỏi ngược nhà tuyển dụng</text>
+  <rect x="765" y="626" width="318" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="650.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">scrubPii() che dữ liệu cá nhân &amp;</text><text x="924" y="665.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">inspectPromptInjection() gắn cờ tiêm lệnh</text>
+  <rect x="1148" y="623" width="316" height="62" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="642.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Gọi LLM (temp=0.15, 12s, sửa JSON 1 lần),</text><text x="1306" y="657.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">verifyCitations([S1]..[S4]) &amp; tự fallback</text><text x="1306" y="673.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">tất định nếu thiếu trích dẫn hợp lệ</text>
+  <rect x="1148" y="729" width="316" height="58" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="746.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Ghi telemetry vào ai_eval_logs &amp; lưu</text><text x="1306" y="761.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">ai_response_cache (TTL 24h; không cache</text><text x="1306" y="777.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">nếu phát hiện cờ INJECTION_*)</text>
+  <rect x="402" y="818" width="304" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="842.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Hiển thị câu trả lời kèm thẻ trích dẫn [S1]..[S4],</text><text x="554" y="857.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">nhãn mức tin cậy &amp; gợi ý câu hỏi buổi PV</text>
+  <polygon points="554,908 647,938 554,968 461,938" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="934.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Đánh giá phản hồi</text><text x="554" y="948.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">(+1 / -1)?</text>
+  <rect x="765" y="911" width="318" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="934.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">POST /api/v1/ai/feedback { evalLogId, rating }:</text><text x="924" y="949.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">xác thực phiên &amp; lưu ai_eval_logs.user_rating</text>
+  <circle cx="200" cy="998" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <circle cx="200" cy="998" r="8.5" fill="#1e293b" />
+  <path d="M 200 139 L 200 172" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 345 200 L 407 200" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 701 200 L 765 200" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 924 228 L 924 276" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 835 308 L 693 308" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="723.8" y="283" width="80.4" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="764" y="295.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Vượt · 429]</text>
+  <path d="M 415 308 L 200 308 L 200 984" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="211.5" y="550" width="69" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="246" y="562.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">Dừng phiên</text>
+  <path d="M 1013 308 L 1148 308" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1051.2" y="283" width="57.6" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1080" y="295.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Hợp lệ]</text>
+  <path d="M 1306 339 L 1306 390" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1217 422 L 1083 422" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1128.9" y="397" width="46.2" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1152" y="409.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[MISS]</text>
+  <path d="M 924 455 L 924 507" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1020 540 L 1148 540" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1038.95" y="515" width="86.10000000000001" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1082" y="527.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Thiếu nguồn]</text>
+  <path d="M 924 573 L 924 626" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="935.5" y="588" width="69" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="970" y="600.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Đủ nguồn]</text>
+  <path d="M 1083 654 L 1148 654" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1306 685 L 1306 729" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1395 422 L 1482 422" fill="none" stroke="#334155" stroke-width="1.28" />
+  <rect x="1389.25" y="397" width="97.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1438" y="409.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[HIT · 0 token]</text>
+  <path d="M 1464 540 L 1482 540" fill="none" stroke="#334155" stroke-width="1.28" />
+  <path d="M 1464 758 L 1482 758" fill="none" stroke="#334155" stroke-width="1.28" />
+  <path d="M 1482 422 L 1482 846 L 706 846" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 554 874 L 554 908" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 647 938 L 765 938" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="660.1" y="913" width="91.8" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="706" y="925.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Có · +1 / -1]</text>
+  <path d="M 461 938 L 310 938 L 310 998 L 214 998" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="383.2" y="913" width="57.6" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="412" y="925.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Bỏ qua]</text>
+  <path d="M 924 965 L 924 998 L 214 998" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+</svg>

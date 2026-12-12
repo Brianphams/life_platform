@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1090" viewBox="0 0 1540 1090" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 L 2.2 5 z" fill="#334155" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="1090" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Sơ đồ Hoạt động (Activity Diagram) — Luồng Chuẩn bị AI, Ứng tuyển &amp; Tuyển dụng HMB Life</text>
+  <rect x="28" y="56" width="371" height="1008" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="28" y="56" width="371" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="214" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Ứng viên (Candidate)</text>
+  <rect x="399" y="56" width="371" height="1008" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="399" y="56" width="371" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="585" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Hệ thống HMB Life (Web / API)</text>
+  <rect x="770" y="56" width="371" height="1008" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="770" y="56" width="371" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="956" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Hệ thống AI (Gemini / GPT-5.6 Luna)</text>
+  <rect x="1141" y="56" width="371" height="1008" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="1141" y="56" width="371" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="1327" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Doanh nghiệp / HR (Employer)</text>
+  <circle cx="214" cy="128" r="10" fill="#0f172a" />
+  <rect x="84" y="168" width="260" height="48" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="214" y="188.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Đăng nhập, tạo/tối ưu CV</text><text x="214" y="204.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; chọn vị trí việc làm mục tiêu</text>
+  <polygon points="214,255 233,274 214,293 195,274" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="241" y="278" text-anchor="start" font-size="11" font-weight="600" fill="#334155">Luyện phỏng vấn AI?</text>
+  <rect x="89" y="344" width="250" height="48" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="214" y="364.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Phỏng vấn thử AI</text><text x="214" y="380.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(Giọng nói / Văn bản)</text>
+  <rect x="816" y="342" width="280" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="956" y="364.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Ẩn PII, tra AI Cache &amp; chấm điểm</text><text x="956" y="380.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">4 tiêu chí + Phong thái giọng nói</text>
+  <polygon points="956,445 975,464 956,483 937,464" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="956" y="498" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Điểm &lt; 75?</text>
+  <rect x="84" y="439" width="260" height="50" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="214" y="460.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Học bù kỹ năng / Slide NotebookLM</text><text x="214" y="476.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; nhận huy hiệu kỹ năng</text>
+  <rect x="84" y="535" width="260" height="50" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="214" y="556.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Hỏi đáp công ty (RAG) &amp;</text><text x="214" y="572.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Chọn CV nộp hồ sơ ứng tuyển</text>
+  <rect x="450" y="534" width="270" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="585" y="556.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Xác thực hồ sơ, lưu applications</text><text x="585" y="572.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; kích hoạt sàng lọc CV tự động</text>
+  <rect x="819" y="534" width="275" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="956" y="556.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Phân tích khớp CV–JD &amp; lưu</text><text x="956" y="572.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">ai_screening_results (điểm, hạng)</text>
+  <rect x="1190" y="534" width="275" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="1327" y="556.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Xem xếp hạng CV AI, phân công HR</text><text x="1327" y="572.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; theo dõi hạn phản hồi (SLA)</text>
+  <polygon points="1327,643 1346,662 1327,681 1308,662" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="1354" y="666" text-anchor="start" font-size="11" font-weight="600" fill="#334155">CV đạt yêu cầu?</text>
+  <rect x="1190" y="740" width="275" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="1327" y="762.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Sinh bộ câu hỏi HR Kit, phỏng vấn</text><text x="1327" y="778.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; chấm phiếu Scorecard</text>
+  <polygon points="1327,849 1346,868 1327,887 1308,868" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="1354" y="872" text-anchor="start" font-size="11" font-weight="600" fill="#334155">Đạt phỏng vấn?</text>
+  <rect x="455" y="742" width="260" height="48" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="585" y="762.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Cập nhật trạng thái từ chối</text><text x="585" y="778.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; gửi thông báo kết quả</text>
+  <rect x="1195" y="944" width="265" height="48" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="1327" y="964.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Tạo &amp; gửi Thư mời nhận việc</text><text x="1327" y="980.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(Offer) tới ứng viên</text>
+  <rect x="87" y="944" width="255" height="48" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="214" y="964.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Ứng viên xem &amp; xác nhận</text><text x="214" y="980.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">chấp nhận Offer</text>
+  <rect x="443" y="942" width="285" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.2" />
+  <text x="585" y="964.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Kích hoạt lộ trình 30-60-90 ngày</text><text x="585" y="980.1" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; mở Sổ tay / Company LMS nội bộ</text>
+  <circle cx="585" cy="1044" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <circle cx="585" cy="1044" r="7.5" fill="#0f172a" />
+  <circle cx="585" cy="846" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <circle cx="585" cy="846" r="7.5" fill="#0f172a" />
+  <path d="M 214 138 L 214 168" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 214 216 L 214 255" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 214 293 L 214 344" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="221" y="308" width="38" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="240" y="320.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Có]</text>
+  <path d="M 195 274 L 54 274 L 54 560 L 84 560" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="43.75" y="250" width="148.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="118" y="262.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Không / Đã sẵn sàng]</text>
+  <path d="M 339 368 L 816 368" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="530.25" y="346" width="109.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="585" y="358.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Gửi câu trả lời</text>
+  <path d="M 956 394 L 956 445" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 937 464 L 344 464" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="501" y="442" width="168" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="585" y="454.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Có — Gợi ý khóa học bù]</text>
+  <path d="M 214 489 L 214 535" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 975 464 L 1011 464 L 1011 514 L 284 514 L 284 535" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="557.25" y="504" width="135.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="625" y="516.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Không — Đạt chuẩn]</text>
+  <path d="M 344 560 L 450 560" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 720 560 L 819 560" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 1094 560 L 1190 560" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 1327 586 L 1327 643" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 1327 681 L 1327 740" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="1330.75" y="704" width="44.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="1353" y="716.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Đạt]</text>
+  <path d="M 1327 792 L 1327 849" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 1327 887 L 1327 944" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="1330.75" y="908" width="44.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="1353" y="920.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Đạt]</text>
+  <path d="M 1308 662 L 585 662 L 585 742" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="914.25" y="640" width="83.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="956" y="652.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Không đạt]</text>
+  <path d="M 1308 868 L 956 868 L 956 766 L 715 766" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="1000.25" y="846" width="83.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="1042" y="858.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Không đạt]</text>
+  <path d="M 585 790 L 585 833" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <path d="M 1195 968 L 956 968 L 956 918 L 214 918 L 214 944" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="549.75" y="908" width="70.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="585" y="920.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Gửi Offer</text>
+  <path d="M 342 968 L 443 968" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+  <rect x="360.5" y="946" width="64" height="17" rx="3" fill="#ffffff" fill-opacity="0.92" />
+  <text x="392.5" y="958.5" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Đồng ý]</text>
+  <path d="M 585 994 L 585 1031" fill="none" stroke="#334155" stroke-width="1.25" marker-end="url(#act-arrow)" />
+</svg>

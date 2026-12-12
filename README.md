@@ -1,59 +1,53 @@
-# TalentFlow — PHP 7.4, HTML và MySQL
+# TalentFlow
 
-Ứng dụng tuyển dụng hoạt động trên nền tảng **PHP 7.4 MVC + PDO/MySQL**, giao diện **HTML/CSS/JavaScript thuần**, kết hợp **Python FastAPI** phục vụ riêng cho trích xuất và chấm điểm CV AI (đồng thời hỗ trợ fallback thuần PHP khi AI offline).
+TalentFlow is a Vietnamese career platform built with Next.js, React, NestJS, TypeScript, MySQL, and a Python AI service. The product includes public job pages and SEO, account/profile and CV tools, recruiter workflows, applications and offers, networking, a social feed, messages, notifications, moderation, career goals, and external job discovery.
 
-Toàn bộ các mã nguồn không cần thiết trước đây (Next.js/React, NestJS, Prisma, PostgreSQL, Redis, MinIO và các packages TypeScript) đã được loại bỏ hoàn toàn để hệ thống gọn nhẹ và vận hành chuẩn mực trên PHP 7.4 và MySQL.
+## Local setup
 
-## Cách chạy dự án
-
-### 1. Chạy trên Windows (PowerShell)
-
-Từ thư mục gốc:
+Requires Node.js 22.12+, npm, MySQL 8, and the Python AI service. Create local configuration files and install dependencies:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-php.ps1
+npm.cmd ci
+Copy-Item apps/api/.env.example apps/api/.env
+Copy-Item apps/web/.env.example apps/web/.env.local
 ```
 
-Truy cập: **http://localhost:8080**
+Set `DATABASE_URL`, a random `AUTH_SECRET` of at least 32 characters, and an absolute private `STORAGE_ROOT` in `apps/api/.env`. Apply base SQL `database/001_domain.sql` through `database/003_auth_limits.sql`, then apply the additive TypeScript migrations `database/004_typescript_identity.sql` and `database/005_career_goals.sql` once. Confirm the target database before running any migration.
 
-Tài khoản demo:
-- **Ứng viên**: `candidate@demo.local` / `Demo@12345`
-- **Nhà tuyển dụng**: `recruiter@demo.local` / `Demo@12345`
-- **Quản trị viên**: `admin@demo.local` / `Demo@12345`
+Start the API, web app, AI service, and queue worker in separate terminals:
 
-### 2. Chạy với Docker Compose
+```powershell
+npm.cmd run build
+npm.cmd run dev:api
+npm.cmd run dev:web
+npm.cmd run worker -w @talentflow/api
+```
+
+Install Python dependencies with `python -m pip install -r requirements.txt` from `apps/ai-service`, then run `python -m uvicorn app.main:app --reload --port 8000` there for local AI parsing and screening. The app listens on ports 3000 (web), 3001 (API), and 8000 (AI service).
+
+## Docker
+
+Copy `.env.example` to `.env`, replace every secret with a unique value, then run:
 
 ```sh
 docker compose up --build
 ```
 
-Dịch vụ sẽ tự động khởi động:
-- **web**: PHP 7.4 Apache (chạy tại http://localhost:8080)
-- **mysql**: MySQL 8.4 (cổng 33306)
-- **migrate**: Tự động áp dụng schema và migration database
-- **worker**: PHP background queue worker xử lý tác vụ chấm CV / gửi thông báo
-- **ai-service**: Python FastAPI trích xuất và chấm điểm CV (cổng 8000)
+The MySQL initialization scripts run only when the database volume is first created. For an existing database, apply outstanding migrations manually after verifying the database and taking a backup. No application service publishes MySQL or the AI service to the host.
 
-Để nạp dữ liệu mẫu ban đầu:
+## Verification
+
 ```sh
-docker compose exec -e SEED_PASSWORD=Demo@12345 web php bin/console.php seed
+npm run typecheck
+npm test
+npm run test:web
 ```
 
-## Kiểm tra hệ thống (Test suite)
+The web suite builds production pages and checks SEO behavior, API forwarding, and responsive layouts. The disposable MySQL integration journey is opt-in through `IDENTITY_TEST_SERVER`; it was not run unless that variable points to a test-only MySQL server. Never point it to production.
 
-```powershell
-# Chạy toàn bộ kiểm tra tích hợp PHP
-php apps/php/tests/run.php
+## Project docs
 
-# Chạy kiểm tra API HTTP
-php apps/php/tests/http.php
-
-# Chạy kiểm tra AI service (nếu có môi trường Python)
-python -m pytest apps/ai-service/tests -q
-```
-
-## Tài liệu chi tiết
-
-- [Hướng dẫn chi tiết, XAMPP và cấu hình](apps/php/README.md)
-- [Phạm vi chuyển đổi và tính năng](docs/php-migration.md)
-- [Cấu trúc cơ sở dữ liệu MySQL](docs/php-database.md)
+- [SDD 002: full TypeScript platform](specs/002-full-typescript/spec.md)
+- [Implementation checklist](specs/002-full-typescript/tasks.md)
+- [TypeScript development guide](docs/typescript-development.md)
+- [SEO and platform audit](docs/audit-2026-10-18/)

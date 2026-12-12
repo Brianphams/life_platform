@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1148" viewBox="0 0 1540 1148" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="seq-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="seq-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="1148" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T23 · Sơ đồ Tuần tự (Sequence Diagram) — Quản trị Thành viên, 2 loại tích &amp; Phân quyền Admin RBAC</text>
+  <line x1="114" y1="144" x2="114" y2="1126" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <circle cx="114" cy="70" r="9.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="79.5" x2="114" y2="103" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="100" y1="88" x2="128" y2="88" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="103" x2="103" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="103" x2="125" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <text x="114" y="136.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Quản trị viên</text>
+  <line x1="402" y1="144" x2="402" y2="1126" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="304" y="70" width="196" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="402" y="91.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">Cổng Quản trị UI</text><text x="402" y="107.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">(/admin/users)</text>
+  <line x1="766" y1="144" x2="766" y2="1126" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="661" y="70" width="210" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="766" y="91.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">API Quản trị &amp; RBAC</text><text x="766" y="107.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">(AdminController)</text>
+  <line x1="1124" y1="144" x2="1124" y2="1126" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1028" y="70" width="192" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1124" y="91.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">CSDL MariaDB</text><text x="1124" y="107.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">(TX FOR UPDATE)</text>
+  <line x1="1420" y1="144" x2="1420" y2="1126" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1322" y="70" width="196" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1420" y="91.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">RBAC &amp; Star Tier</text><text x="1420" y="107.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">(rbac.ts · user-tiers)</text>
+  <rect x="64" y="278" width="1140" height="216" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,278 112,278 112,294 103,302 64,302" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="282" width="201.1" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="294" font-size="11.2" font-weight="700" fill="#334155">Khóa / Mở khóa &amp; Xác minh nhanh</text>
+  <rect x="118" y="306" width="205.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="318" font-size="10.9" font-weight="600" fill="#1e293b">[Quyền USER_MANAGE · Bảo vệ ADMIN]</text>
+  <rect x="64" y="510" width="1422" height="298" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,510 112,510 112,526 103,534 64,534" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="526" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="514" width="219.39999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="526" font-size="11.2" font-weight="700" fill="#334155">Quản trị 2 loại Tích &amp; Đồng bộ Sao</text>
+  <rect x="118" y="538" width="211.5" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="550" font-size="10.9" font-weight="600" fill="#1e293b">[Tích Xác minh · Sao AUTO / MANUAL]</text>
+  <rect x="64" y="824" width="1422" height="280" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,824 112,824 112,840 103,848 64,848" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="840" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="828" width="249.89999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="840" font-size="11.2" font-weight="700" fill="#334155">Phân quyền Chi tiết 10 quyền Admin RBAC</text>
+  <rect x="118" y="852" width="205.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="864" font-size="10.9" font-weight="600" fill="#1e293b">[Quyền ROLE_GRANT · 3 cổng bảo vệ]</text>
+  <rect x="396" y="172" width="12" height="94" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="200" width="12" height="64" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="228" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="396" y="340" width="12" height="146" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="368" width="12" height="116" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="396" width="12" height="68" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="396" y="568" width="12" height="224" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="596" width="12" height="194" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="624" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1414" y="652" width="12" height="40" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="748" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="396" y="884" width="12" height="202" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="912" width="12" height="172" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1414" y="942" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="978" width="12" height="76" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <line x1="120" y1="176" x2="396" y2="176" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="143.7" y="157" width="228.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="169" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">1. Mở /admin/users &amp; nhập từ khóa lọc</text>
+  <line x1="408" y1="204" x2="760" y2="204" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="484.2" y="185" width="199.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="197" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">2. GET /api/v1/admin/users?q=...</text>
+  <line x1="772" y1="232" x2="1118" y2="232" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="213" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="225" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">3. JOIN users, profiles, subs &amp; đếm applications</text>
+  <line x1="760" y1="260" x2="408" y2="260" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="452.3" y="241" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="253" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">4. Trả 2 loại tích, CV/PV, adminPermissions</text>
+  <line x1="120" y1="344" x2="396" y2="344" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="152.4" y="325" width="211.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="337" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">5. Chọn SUSPEND | RESTORE | VERIFY</text>
+  <line x1="408" y1="372" x2="760" y2="372" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="452.3" y="353" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="365" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">6. PATCH /api/v1/admin/users/:id { action }</text>
+  <line x1="772" y1="400" x2="1118" y2="400" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="381" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="393" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">7. TX FOR UPDATE: chặn tự khóa / khóa ADMIN khác</text>
+  <line x1="772" y1="428" x2="1118" y2="428" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="409" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="421" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">8. Cập nhật suspended_at (hủy sessions) / verify</text>
+  <line x1="772" y1="456" x2="1118" y2="456" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="819.1" y="437" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="449" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">9. Ghi admin_audit_log (action, USER, id)</text>
+  <line x1="760" y1="482" x2="408" y2="482" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="504.5" y="463" width="159" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="475" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">10. HTTP 200 { ok: true }</text>
+  <line x1="120" y1="572" x2="396" y2="572" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="135" y="553" width="246" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="565" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">11. Chỉnh Tích Xác minh &amp; Sao (AUTO/MAN)</text>
+  <line x1="408" y1="600" x2="760" y2="600" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="463.9" y="581" width="240.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="593" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">12. PATCH /admin/users/:id/profile-meta</text>
+  <line x1="772" y1="628" x2="1118" y2="628" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="813.3" y="609" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="621" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">13. TX cập nhật users, headline &amp; audit_log</text>
+  <line x1="772" y1="656" x2="1414" y2="656" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1169.3" y="637" width="205.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="649" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">14. (Nếu AUTO) syncUserStarTier()</text>
+  <line x1="1414" y1="684" x2="772" y2="684" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1146.1" y="665" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="677" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">15. Tính NONE/GOLD/BLUE/GREEN theo config</text>
+  <line x1="408" y1="720" x2="760" y2="720" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="432" y="701" width="304" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="713" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">16. PUT /star-tiers/config &amp; POST /star-tiers/sync</text>
+  <line x1="772" y1="752" x2="1118" y2="752" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="793" y="733" width="304" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="745" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">17. Lưu platform_settings &amp; syncAllAutoStarTiers()</text>
+  <line x1="760" y1="784" x2="408" y2="784" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="429.1" y="765" width="309.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="777" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">18. HTTP 200 { config, updatedCount, totalChecked }</text>
+  <line x1="120" y1="888" x2="396" y2="888" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="132.10000000000002" y="869" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="881" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">19. Mở hộp thoại RBAC (6 preset/10 quyền)</text>
+  <line x1="408" y1="916" x2="760" y2="916" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="452.3" y="897" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="909" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">20. PUT /api/v1/admin/users/:id/permissions</text>
+  <line x1="772" y1="946" x2="1414" y2="946" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1157.7" y="927" width="228.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="939" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">21. Chặn leo thang &amp; tự gỡ ROLE_GRANT</text>
+  <line x1="772" y1="980" x2="1118" y2="980" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="801.7" y="961" width="286.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="973" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">22. TX FOR UPDATE: kiểm tra remainingSupers ≥ 1</text>
+  <line x1="772" y1="1012" x2="1118" y2="1012" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="993" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="1005" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">23. UPDATE users (role, admin_permissions, label)</text>
+  <line x1="772" y1="1044" x2="1118" y2="1044" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="1025" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="1037" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">24. Ghi admin_audit_log (ROLE_PERMISSIONS_UPDATE)</text>
+  <line x1="760" y1="1078" x2="408" y2="1078" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="437.8" y="1059" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="1071" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">25. HTTP 200 { role, adminPermissions, isSuper }</text>
+</svg>

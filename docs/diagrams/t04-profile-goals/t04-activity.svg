@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="980" viewBox="0 0 1480 980" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1480" height="980" fill="#ffffff" />
+  <text x="740" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T04 · Sơ đồ Hoạt động (Activity Diagram) — Quản lý Hồ sơ, Mục tiêu &amp; Giao diện</text>
+  <rect x="28" y="56" width="475" height="900" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="28" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="266" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Thành viên (Member)</text>
+  <rect x="503" y="56" width="475" height="900" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="503" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="741" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Giao diện Web (Next.js /profile &amp; /settings)</text>
+  <rect x="978" y="56" width="475" height="900" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="978" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="1216" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Máy chủ API &amp; CSDL (NestJS / MariaDB)</text>
+  <circle cx="266" cy="122" r="10" fill="#0f172a" />
+  <rect x="108" y="158" width="316" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="266" y="179.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Mở trang Hồ sơ (/profile), Mục tiêu</text><text x="266" y="196.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(/goals) hoặc Cài đặt (/settings)</text>
+  <rect x="570" y="157" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="179.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Gọi song song GET /users/me/profile,</text><text x="741" y="196.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">/onboarding-checklist, /privacy &amp; /appearance</text>
+  <rect x="1035" y="157" width="362" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="179.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Truy vấn user_profiles, 4 mục hồ sơ, skills,</text><text x="1216" y="196.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">huy hiệu, privacy_settings &amp; user_appearance</text>
+  <polygon points="266,279 285,298 266,317 247,298" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="237" y="302" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">Chọn mục cập nhật?</text>
+  <rect x="570" y="271" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="293.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Chỉnh sửa Họ tên, @handle, Giới thiệu, Ảnh</text><text x="741" y="310.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; gửi PATCH /api/v1/users/me/profile (+ CSRF)</text>
+  <rect x="1035" y="270" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="293.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Kiểm tra trùng @handle, quyền ảnh stored_files</text><text x="1216" y="310.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; quét Bộ lọc an toàn 2 tầng (FULL_NAME/PROFILE)</text>
+  <polygon points="1216,379 1235,398 1216,417 1197,398" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="1245" y="402" text-anchor="start" font-size="11.5" font-weight="600" fill="#334155">Hợp lệ &amp; an toàn?</text>
+  <rect x="570" y="372" width="342" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="393.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Ghi content_safety_events, trả 400 / 409</text><text x="741" y="410.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; hiển thị cảnh báo để chỉnh sửa lại form</text>
+  <rect x="1035" y="470" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="493.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Lưu user_profiles &amp; username_redirects (30d)</text><text x="1216" y="510.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(tạo moderation_reports nếu bị gắn cờ FLAG)</text>
+  <rect x="570" y="573" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="595.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Thêm / Sửa / Xóa mục hồ sơ (:collection)</text><text x="741" y="612.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">hoặc mục tiêu sự nghiệp (/users/me/goals)</text>
+  <rect x="1035" y="572" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="595.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Lưu work_experiences, educations, projects,</text><text x="1216" y="612.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">certifications, user_skills hoặc career_goals</text>
+  <rect x="570" y="679" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="701.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Chọn quyền riêng tư hoặc 5 gam màu +</text><text x="741" y="718.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Sáng/Tối/Thiết bị (PATCH /privacy &amp; /appearance)</text>
+  <rect x="1035" y="679" width="362" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="701.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Xác thực enum hợp lệ &amp; lưu UPSERT vào</text><text x="1216" y="718.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">privacy_settings hoặc user_appearance</text>
+  <rect x="1035" y="788" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="811.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Tính lại tỷ lệ hoàn thiện hồ sơ (14 tiêu chí)</text><text x="1216" y="828.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; đồng bộ user_profiles.profile_completeness</text>
+  <rect x="570" y="788" width="342" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="811.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Cập nhật giao diện tức thì: thanh % hoàn thiện,</text><text x="741" y="828.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">trang công khai /u/[slug] &amp; bộ màu CSS theme</text>
+  <rect x="108" y="790" width="316" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="266" y="811.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Hiển thị hồ sơ, mục tiêu &amp; giao diện mới</text><text x="266" y="828.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">đã đồng bộ trên toàn hệ thống</text>
+  <circle cx="266" cy="910" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <circle cx="266" cy="910" r="7.5" fill="#0f172a" />
+  <path d="M 266 132 L 266 158" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 424 184 L 570 184" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 912 184 L 1035 184" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 211 L 1216 240 L 266 240 L 266 279" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="655.5" y="230" width="169" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="740" y="242.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Hiển thị dữ liệu hiện tại</text>
+  <path d="M 285 298 L 570 298" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="347.7" y="272" width="156.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="426" y="284.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Hồ sơ · @handle · Ảnh]</text>
+  <path d="M 912 298 L 1035 298" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 326 L 1216 379" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1197 398 L 912 398" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="963.3" y="372" width="181.4" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1054" y="384.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Vi phạm / Trùng · 400/409]</text>
+  <path d="M 741 372 L 741 325" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="748.3" y="338" width="57.4" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="777" y="350.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Sửa lại</text>
+  <path d="M 1216 417 L 1216 470" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="1211.4" y="432" width="113.2" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1268" y="444.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[An toàn / FLAG]</text>
+  <path d="M 1397 498 L 1432 498 L 1432 826 L 1397 826" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 266 317 L 266 600 L 570 600" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="311.8" y="574" width="212.4" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="418" y="586.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Kinh nghiệm · Dự án · Mục tiêu]</text>
+  <path d="M 912 600 L 1035 600" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1397 600 L 1414 600 L 1414 806 L 1397 806" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 266 600 L 266 706 L 570 706" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="324.2" y="680" width="187.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="418" y="692.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Quyền riêng tư · Giao diện]</text>
+  <path d="M 912 706 L 1035 706" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 733 L 1216 788" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1035 816 L 912 816" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="942.2" y="790" width="63.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="974" y="802.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">HTTP 200</text>
+  <path d="M 570 816 L 424 816" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 266 842 L 266 897" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+</svg>

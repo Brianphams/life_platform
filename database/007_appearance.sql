@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS user_appearance (
+ user_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+ palette VARCHAR(16) NOT NULL DEFAULT 'forest',
+ mode VARCHAR(16) NOT NULL DEFAULT 'system'
+) ENGINE=InnoDB;

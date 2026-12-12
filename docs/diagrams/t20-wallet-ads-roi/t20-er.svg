@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="900" viewBox="0 0 1540 900" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="cf-one" viewBox="0 0 16 16" refX="14" refY="8" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <line x1="10" y1="2" x2="10" y2="14" stroke="#334155" stroke-width="1.6" />
+      <line x1="6" y1="2" x2="6" y2="14" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-zero-one" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="6" cy="8" r="3.4" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+      <line x1="13" y1="2" x2="13" y2="14" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-many" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="4.5" cy="8" r="3" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+      <line x1="9.5" y1="8" x2="18" y2="2" stroke="#334155" stroke-width="1.5" />
+      <line x1="9.5" y1="8" x2="18" y2="8" stroke="#334155" stroke-width="1.5" />
+      <line x1="9.5" y1="8" x2="18" y2="14" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="900" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T20 · Mô hình Thực thể Liên kết con (ER Diagram) — Ví doanh nghiệp, Quảng cáo VIP &amp; Báo cáo ROI</text>
+  <text x="770" y="55" text-anchor="middle" font-size="12" fill="#475569">Ký hiệu Crow's Foot (Chân quạ) · 8 bảng thực tế trong MariaDB (WorkspaceController, ToolsController &amp; Recruitment)</text>
+  <rect x="36" y="82" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 110 L 36 87 Q 36 82 41 82 L 399 82 Q 404 82 404 87 L 404 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">company_wallets</text>
+  <text x="44" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="84" y="124.5" font-size="10.5" font-weight="600" fill="#0f172a">company_id (1:1 DN)</text>
+  <text x="396" y="124.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="84" y="143.7" font-size="10.5" font-weight="400" fill="#0f172a">balance_vnd (số dư khả dụng)</text>
+  <text x="396" y="143.7" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="84" y="162.9" font-size="10.5" font-weight="400" fill="#0f172a">total_deposited_vnd</text>
+  <text x="396" y="162.9" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="84" y="182.1" font-size="10.5" font-weight="400" fill="#0f172a">total_spent_vnd</text>
+  <text x="396" y="182.1" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="84" y="201.3" font-size="10.5" font-weight="400" fill="#0f172a">plan_tier (STARTER|GROWTH|ENT)</text>
+  <text x="396" y="201.3" text-anchor="end" font-size="9.6" fill="#64748b">varchar</text>
+  <text x="84" y="220.5" font-size="10.5" font-weight="400" fill="#0f172a">cv_credits / updated_at</text>
+  <text x="396" y="220.5" text-anchor="end" font-size="9.6" fill="#64748b">int/date</text>
+  <rect x="36" y="320" width="368" height="170" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 348 L 36 325 Q 36 320 41 320 L 399 320 Q 404 320 404 325 L 404 348 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="339" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">wallet_transactions</text>
+  <text x="44" y="362.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="362.5" font-size="10.5" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="362.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="44" y="381.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="381.7" font-size="10.5" font-weight="400" fill="#0f172a">company_id / actor_id</text>
+  <text x="396" y="381.7" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="84" y="400.9" font-size="10.5" font-weight="400" fill="#0f172a">kind ('TOPUP' | 'AD_CLICK' | ...)</text>
+  <text x="396" y="400.9" text-anchor="end" font-size="9.6" fill="#64748b">varchar</text>
+  <text x="84" y="420.1" font-size="10.5" font-weight="400" fill="#0f172a">amount_vnd (+nạp / -CPC)</text>
+  <text x="396" y="420.1" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="84" y="439.3" font-size="10.5" font-weight="400" fill="#0f172a">balance_after_vnd</text>
+  <text x="396" y="439.3" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="84" y="458.5" font-size="10.5" font-weight="400" fill="#0f172a">reference_code (VIETQR-xxxx)</text>
+  <text x="396" y="458.5" text-anchor="end" font-size="9.6" fill="#64748b">varchar</text>
+  <text x="84" y="477.7" font-size="10.5" font-weight="400" fill="#0f172a">note / created_at</text>
+  <text x="396" y="477.7" text-anchor="end" font-size="9.6" fill="#64748b">text/date</text>
+  <rect x="586" y="82" width="368" height="132" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 110 L 586 87 Q 586 82 591 82 L 949 82 Q 954 82 954 87 L 954 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">companies</text>
+  <text x="594" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="124.5" font-size="10.5" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="124.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="594" y="143.7" font-size="9.4" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="634" y="143.7" font-size="10.5" font-weight="400" fill="#0f172a">slug</text>
+  <text x="946" y="143.7" text-anchor="end" font-size="9.6" fill="#64748b">varchar</text>
+  <text x="634" y="162.9" font-size="10.5" font-weight="400" fill="#0f172a">name / org_type</text>
+  <text x="946" y="162.9" text-anchor="end" font-size="9.6" fill="#64748b">varchar/enum</text>
+  <text x="634" y="182.1" font-size="10.5" font-weight="400" fill="#0f172a">approval_status</text>
+  <text x="946" y="182.1" text-anchor="end" font-size="9.6" fill="#64748b">enum</text>
+  <text x="634" y="201.3" font-size="10.5" font-weight="400" fill="#0f172a">is_verified</text>
+  <text x="946" y="201.3" text-anchor="end" font-size="9.6" fill="#64748b">boolean</text>
+  <rect x="586" y="278" width="368" height="305" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 306 L 586 283 Q 586 278 591 278 L 949 278 Q 954 278 954 283 L 954 306 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="297" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">ad_campaigns</text>
+  <text x="594" y="320.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="320.5" font-size="10.5" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="320.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="594" y="339.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="634" y="339.7" font-size="10.5" font-weight="400" fill="#0f172a">company_id / created_by</text>
+  <text x="946" y="339.7" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="594" y="358.9" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="634" y="358.9" font-size="10.5" font-weight="400" fill="#0f172a">target_job_id / target_post_id</text>
+  <text x="946" y="358.9" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="634" y="378.1" font-size="10.5" font-weight="400" fill="#0f172a">name / kind (BOOST_JOB|SPONS)</text>
+  <text x="946" y="378.1" text-anchor="end" font-size="9.6" fill="#64748b">varchar</text>
+  <text x="634" y="397.3" font-size="10.5" font-weight="400" fill="#0f172a">status (ACTIVE|PAUSED|EXHAUSTED)</text>
+  <text x="946" y="397.3" text-anchor="end" font-size="9.6" fill="#64748b">varchar</text>
+  <text x="634" y="416.5" font-size="10.5" font-weight="400" fill="#0f172a">delivery_mode (ALGO|MANUAL_HOT)</text>
+  <text x="946" y="416.5" text-anchor="end" font-size="9.6" fill="#64748b">varchar</text>
+  <text x="634" y="435.7" font-size="10.5" font-weight="400" fill="#0f172a">pinned_priority / manual_hot_score</text>
+  <text x="946" y="435.7" text-anchor="end" font-size="9.6" fill="#64748b">bool/int</text>
+  <text x="634" y="454.9" font-size="10.5" font-weight="400" fill="#0f172a">bid_cpc_vnd (1k..200k)</text>
+  <text x="946" y="454.9" text-anchor="end" font-size="9.6" fill="#64748b">int</text>
+  <text x="634" y="474.1" font-size="10.5" font-weight="400" fill="#0f172a">daily_budget / total_budget_vnd</text>
+  <text x="946" y="474.1" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="634" y="493.3" font-size="10.5" font-weight="400" fill="#0f172a">spent_today / spent_total_vnd</text>
+  <text x="946" y="493.3" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="634" y="512.5" font-size="10.5" font-weight="400" fill="#0f172a">target_skills / locations / reach</text>
+  <text x="946" y="512.5" text-anchor="end" font-size="9.6" fill="#64748b">json/int</text>
+  <text x="634" y="531.7" font-size="10.5" font-weight="400" fill="#0f172a">start_at / end_at</text>
+  <text x="946" y="531.7" text-anchor="end" font-size="9.6" fill="#64748b">datetime(3)</text>
+  <text x="634" y="550.9" font-size="10.5" font-weight="400" fill="#0f172a">impressions / clicks</text>
+  <text x="946" y="550.9" text-anchor="end" font-size="9.6" fill="#64748b">int/int</text>
+  <text x="634" y="570.1" font-size="10.5" font-weight="400" fill="#0f172a">conversions_count / value_vnd</text>
+  <text x="946" y="570.1" text-anchor="end" font-size="9.6" fill="#64748b">int/bigint</text>
+  <rect x="586" y="668" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 696 L 586 673 Q 586 668 591 668 L 949 668 Q 954 668 954 673 L 954 696 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="687" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">ad_campaign_daily_stats</text>
+  <text x="594" y="710.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="710.5" font-size="10.5" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="710.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="594" y="729.7" font-size="9.4" font-weight="700" fill="#1e293b">FK,UQ</text>
+  <text x="634" y="729.7" font-size="10.5" font-weight="400" fill="#0f172a">campaign_id + stat_date</text>
+  <text x="946" y="729.7" text-anchor="end" font-size="9.6" fill="#64748b">char/date</text>
+  <text x="634" y="748.9" font-size="10.5" font-weight="400" fill="#0f172a">impressions</text>
+  <text x="946" y="748.9" text-anchor="end" font-size="9.6" fill="#64748b">int</text>
+  <text x="634" y="768.1" font-size="10.5" font-weight="400" fill="#0f172a">clicks</text>
+  <text x="946" y="768.1" text-anchor="end" font-size="9.6" fill="#64748b">int</text>
+  <text x="634" y="787.3" font-size="10.5" font-weight="400" fill="#0f172a">spend_vnd</text>
+  <text x="946" y="787.3" text-anchor="end" font-size="9.6" fill="#64748b">bigint</text>
+  <text x="634" y="806.5" font-size="10.5" font-weight="400" fill="#0f172a">conversions (tăng khi ứng tuyển)</text>
+  <text x="946" y="806.5" text-anchor="end" font-size="9.6" fill="#64748b">int</text>
+  <rect x="1136" y="82" width="368" height="170" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 110 L 1136 87 Q 1136 82 1141 82 L 1499 82 Q 1504 82 1504 87 L 1504 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">posts</text>
+  <text x="1144" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1184" y="124.5" font-size="10.5" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="124.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="1144" y="143.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1184" y="143.7" font-size="10.5" font-weight="400" fill="#0f172a">author_id / company_id</text>
+  <text x="1496" y="143.7" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="1144" y="162.9" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1184" y="162.9" font-size="10.5" font-weight="400" fill="#0f172a">ad_campaign_id (nullable)</text>
+  <text x="1496" y="162.9" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="1184" y="182.1" font-size="10.5" font-weight="400" fill="#0f172a">content / visibility ('PUBLIC')</text>
+  <text x="1496" y="182.1" text-anchor="end" font-size="9.6" fill="#64748b">text/enum</text>
+  <text x="1184" y="201.3" font-size="10.5" font-weight="400" fill="#0f172a">is_sponsored (true)</text>
+  <text x="1496" y="201.3" text-anchor="end" font-size="9.6" fill="#64748b">boolean</text>
+  <text x="1184" y="220.5" font-size="10.5" font-weight="400" fill="#0f172a">like_count / comment_count</text>
+  <text x="1496" y="220.5" text-anchor="end" font-size="9.6" fill="#64748b">int/int</text>
+  <text x="1184" y="239.7" font-size="10.5" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="1496" y="239.7" text-anchor="end" font-size="9.6" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="356" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 384 L 1136 361 Q 1136 356 1141 356 L 1499 356 Q 1504 356 1504 361 L 1504 384 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="375" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">jobs</text>
+  <text x="1144" y="398.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1184" y="398.5" font-size="10.5" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="398.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="1144" y="417.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1184" y="417.7" font-size="10.5" font-weight="400" fill="#0f172a">company_id</text>
+  <text x="1496" y="417.7" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="1184" y="436.9" font-size="10.5" font-weight="400" fill="#0f172a">title / level / location</text>
+  <text x="1496" y="436.9" text-anchor="end" font-size="9.6" fill="#64748b">text/varchar</text>
+  <text x="1184" y="456.1" font-size="10.5" font-weight="400" fill="#0f172a">min_salary / max_salary (VND)</text>
+  <text x="1496" y="456.1" text-anchor="end" font-size="9.6" fill="#64748b">int/int</text>
+  <text x="1184" y="475.3" font-size="10.5" font-weight="400" fill="#0f172a">status ('ACTIVE')</text>
+  <text x="1496" y="475.3" text-anchor="end" font-size="9.6" fill="#64748b">enum</text>
+  <text x="1184" y="494.5" font-size="10.5" font-weight="400" fill="#0f172a">views_count / published_at</text>
+  <text x="1496" y="494.5" text-anchor="end" font-size="9.6" fill="#64748b">int/date</text>
+  <rect x="1136" y="648" width="368" height="113" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 676 L 1136 653 Q 1136 648 1141 648 L 1499 648 Q 1504 648 1504 653 L 1504 676 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="667" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">applications</text>
+  <text x="1144" y="690.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1184" y="690.5" font-size="10.5" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="690.5" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="1144" y="709.7" font-size="9.4" font-weight="700" fill="#1e293b">FK,UQ</text>
+  <text x="1184" y="709.7" font-size="10.5" font-weight="400" fill="#0f172a">job_id + candidate_id</text>
+  <text x="1496" y="709.7" text-anchor="end" font-size="9.6" fill="#64748b">char(36)</text>
+  <text x="1184" y="728.9" font-size="10.5" font-weight="400" fill="#0f172a">status (APPLIED|...)</text>
+  <text x="1496" y="728.9" text-anchor="end" font-size="9.6" fill="#64748b">enum</text>
+  <text x="1184" y="748.1" font-size="10.5" font-weight="400" fill="#0f172a">applied_at (ghi +1 conversion)</text>
+  <text x="1496" y="748.1" text-anchor="end" font-size="9.6" fill="#64748b">datetime(3)</text>
+  <rect x="36" y="588" width="368" height="166" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="220" y="609" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0f172a">Công thức ROI &amp; Xếp hạng Quảng cáo VIP</text>
+  <text x="46" y="630.0" font-size="9.4" font-weight="700" fill="#1e293b">Ưu tiên VIP:</text>
+  <text x="122" y="630.0" font-size="9.4" fill="#334155">delivery_mode='MANUAL_HOT' OR pinned_priority</text>
+  <text x="46" y="649.6" font-size="9.4" font-weight="700" fill="#1e293b">Trừ CPC TX:</text>
+  <text x="122" y="649.6" font-size="9.4" fill="#334155">charge = min(bid, balance); dừng nếu dư &lt;1.000đ</text>
+  <text x="46" y="669.2" font-size="9.4" font-weight="700" fill="#1e293b">CTR &amp; CPC:</text>
+  <text x="122" y="669.2" font-size="9.4" fill="#334155">CTR = clicks/imp×100 · AvgCPC = spent/clicks</text>
+  <text x="46" y="688.8" font-size="9.4" font-weight="700" fill="#1e293b">CPA &amp; Rev:</text>
+  <text x="122" y="688.8" font-size="9.4" fill="#334155">CPA = spent/conv · EstRev = conv × value_vnd</text>
+  <text x="46" y="708.4" font-size="9.4" font-weight="700" fill="#1e293b">ROI &amp; Reach:</text>
+  <text x="122" y="708.4" font-size="9.4" fill="#334155">ROI% = (EstRev - spent)/spent · Reach = imp/target</text>
+  <text x="46" y="728.0" font-size="9.4" font-weight="700" fill="#1e293b">Xu hướng:</text>
+  <text x="122" y="728.0" font-size="9.4" fill="#334155">Tổng hợp ad_campaign_daily_stats (14 ngày)</text>
+  <path d="M 586 148 L 404 148" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-one)" />
+  <rect x="435.8" y="124" width="118.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="136" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:1 ví doanh nghiệp</text>
+  <path d="M 220 233 L 220 320" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="230.4" y="267" width="135.2" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="298" y="279" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N sao kê TOPUP / CPC</text>
+  <path d="M 586 424 L 404 424" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="455.4" y="400" width="79.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="412" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">ghi trừ -CPC</text>
+  <path d="M 770 214 L 770 278" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="784.4" y="236" width="107.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="838" y="248" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N chiến dịch QC</text>
+  <path d="M 770 583 L 770 668" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="782" y="616" width="124" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="844" y="628" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N thống kê 14 ngày</text>
+  <path d="M 954 148 L 1136 148" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="997" y="124" width="96" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="136" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N bài viết DN</text>
+  <path d="M 1136 214 L 1045 214 L 1045 344 L 954 344" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-zero-one)" marker-end="url(#cf-many)" />
+  <rect x="999.8" y="268" width="90.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="280" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">SPONSORED_POST</text>
+  <path d="M 1136 434 L 954 434" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-zero-one)" marker-end="url(#cf-many)" />
+  <rect x="1013.8" y="410" width="62.4" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="422" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">BOOST_JOB</text>
+  <path d="M 1320 507 L 1320 648" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="1332" y="568" width="124" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1394" y="580" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N ứng tuyển tin QC</text>
+  <path d="M 1136 718 L 954 718" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-many)" marker-end="url(#cf-one)" />
+  <rect x="985.8" y="694" width="118.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="706" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">tăng +1 conversions</text>
+</svg>

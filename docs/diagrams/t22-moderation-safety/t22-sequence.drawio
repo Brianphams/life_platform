@@ -1,0 +1,166 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t22-mod-sequence" name="T22 Sequence - Báo cáo, Kiểm duyệt & Bộ lọc 2 tầng">
+    <mxGraphModel dx="1540" dy="1152" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1152" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lf_user" value="Thành viên" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#1e293b;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="99" y="60" width="30" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_web" value="Giao diện Web&amp;#xa;(/feed · /admin)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="304" y="70" width="196" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_api" value="API Kiểm duyệt &amp; Safety&amp;#xa;(NestJS + content-safety)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="661" y="70" width="210" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_db" value="CSDL MariaDB &amp; AI T2&amp;#xa;(TX · Cache 24h)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1028" y="70" width="192" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_admin" value="Quản trị viên" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#1e293b;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1405" y="60" width="30" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_report" value="opt Thành viên Gửi Báo cáo Vi phạm" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="164" width="1140" height="254" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_resolve" value="alt Admin Kiểm duyệt &amp; Đồng bộ 4 Hành động" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="434" width="1422" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_safety" value="opt Cấu hình &amp; Kiểm thử Bộ lọc An toàn 2 tầng" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="822" width="1422" height="292" as="geometry" />
+        </mxCell>
+        <mxCell id="msg_1" value="1. Chọn Báo cáo, 1/7 danh mục &amp; mô tả" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="226" as="sourcePoint" />
+            <mxPoint x="396" y="226" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_2" value="2. POST /api/v1/moderation/reports" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="408" y="254" as="sourcePoint" />
+            <mxPoint x="760" y="254" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_3" value="3. Kiểm tra quota 15/24h, trùng PENDING (409)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="284" as="sourcePoint" />
+            <mxPoint x="1118" y="284" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_4" value="4. Đếm DISTINCT reporter ≥3 → CRITICAL (giữ bài)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="314" as="sourcePoint" />
+            <mxPoint x="1118" y="314" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_5" value="5. TX: INSERT moderation_reports (+ HIDE cá nhân)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="344" as="sourcePoint" />
+            <mxPoint x="1118" y="344" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_6" value="6. HTTP 201 { report, autoHidden: false }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="374" as="sourcePoint" />
+            <mxPoint x="408" y="374" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_7" value="7. Thông báo đã ghi nhận chờ Admin duyệt" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="396" y="402" as="sourcePoint" />
+            <mxPoint x="120" y="402" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_8" value="8. GET /moderation/reports?status=PENDING" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1414" y="496" as="sourcePoint" />
+            <mxPoint x="772" y="496" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_9" value="9. Đọc hàng đợi ưu tiên CRITICAL &amp; bản xem trước" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="524" as="sourcePoint" />
+            <mxPoint x="1118" y="524" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_10" value="10. Trả báo cáo + groupReportCount" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="552" as="sourcePoint" />
+            <mxPoint x="1414" y="552" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_11" value="11. PATCH /moderation/reports/:id { action }" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1414" y="582" as="sourcePoint" />
+            <mxPoint x="772" y="582" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_12" value="12. TX: Khôi phục auto_hidden → sibling DISMISSED" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="648" as="sourcePoint" />
+            <mxPoint x="1118" y="648" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_13" value="13. TX: Ẩn nội dung / khóa TK &amp; thu hồi sessions" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="714" as="sourcePoint" />
+            <mxPoint x="1118" y="714" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_14" value="14. Đóng sibling → DELETED, gửi notify &amp; audit" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="744" as="sourcePoint" />
+            <mxPoint x="1118" y="744" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_15" value="15. HTTP 200 { ok: true } (+ recovery/:id)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="776" as="sourcePoint" />
+            <mxPoint x="1414" y="776" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_16" value="16. GET / PUT /admin/safety-config" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1414" y="888" as="sourcePoint" />
+            <mxPoint x="772" y="888" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_17" value="17. Lưu safety_filter_settings, cache 30s &amp; audit" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="918" as="sourcePoint" />
+            <mxPoint x="1118" y="918" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_18" value="18. POST /admin/safety-test { scope, text }" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1414" y="950" as="sourcePoint" />
+            <mxPoint x="772" y="950" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_19" value="19. Tầng 1 (0ms) → Vùng Xám gọi AI Tầng 2 (24h)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="980" as="sourcePoint" />
+            <mxPoint x="1118" y="980" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_20" value="20. HTTP 200 { zone, tier, action, risk }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="1012" as="sourcePoint" />
+            <mxPoint x="1414" y="1012" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_21" value="21. GET /admin/safety-events (30 ngày)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1414" y="1046" as="sourcePoint" />
+            <mxPoint x="772" y="1046" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_22" value="22. Trả log &amp; thống kê BLOCK/FLAG/TIER2" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="1084" as="sourcePoint" />
+            <mxPoint x="1414" y="1084" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

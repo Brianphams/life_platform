@@ -2,11 +2,13 @@ import os
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 from redis import Redis
 
 from app.routers.screening import router as screening_router
 from app.schemas import ScreenRequest, ScreeningResponse
 from app.services.cache import FileScreeningCache, ScreeningCache
+from app.services.embeddings import MODEL_NAME as EMBEDDING_MODEL_NAME, rank_documents
 from app.services.extraction import extract_text
 from app.services.screening import build_cache_key, screen_candidate
 
@@ -43,7 +45,18 @@ def _validate_upload(file: UploadFile, content: bytes) -> None:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "ai-service"}
+    return {"status": "ok", "service": "ai-service", "embedding_model": EMBEDDING_MODEL_NAME}
+
+
+class EmbedRankRequest(BaseModel):
+    query: str
+    documents: list[str]
+
+
+@app.post("/embeddings/rank")
+def embeddings_rank(request: EmbedRankRequest) -> dict:
+    scores = rank_documents(request.query, request.documents[:80])
+    return {"available": scores is not None, "model": EMBEDDING_MODEL_NAME, "scores": scores}
 
 
 @app.post("/extract")

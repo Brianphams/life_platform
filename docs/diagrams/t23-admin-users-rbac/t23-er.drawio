@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t23-rbac-er" name="T23 ER - Quản trị User, 2 Tích & Admin RBAC">
+    <mxGraphModel dx="1540" dy="876" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="876" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tbl_user_profiles" value="user_profiles" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="82" width="368" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_profiles_cols" value="PK,FK user_id (1:1) : char(36)&amp;#xa;full_name : varchar&amp;#xa;headline (Admin có thể chỉnh) : varchar(180)&amp;#xa;location / avatar_url : varchar&amp;#xa;profile_completeness : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_user_profiles">
+          <mxGeometry y="28" width="368" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_applications" value="applications" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="266" width="368" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_applications_cols" value="PK id : char(36)&amp;#xa;FK job_id / candidate_id : char(36)&amp;#xa;status (đếm CV/PV ≠ WITHDRAWN) : enum&amp;#xa;interview_scheduled_at : datetime(3)&amp;#xa;applied_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_applications">
+          <mxGeometry y="28" width="368" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_subscriptions" value="user_subscriptions" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="468" width="368" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_subscriptions_cols" value="PK id : char(36)&amp;#xa;FK,UQ user_id : char(36)&amp;#xa;plan_code (FREE|PRO|ELITE) : varchar(40)&amp;#xa;status ('ACTIVE') / expires_at : enum/date" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_user_subscriptions">
+          <mxGeometry y="28" width="368" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users" value="users" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="82" width="368" height="266" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users_cols" value="PK id : char(36)&amp;#xa;UQ email / username : varchar&amp;#xa;role (USER|CAND|REC|ADMIN) : enum&amp;#xa;admin_permissions (JSON 10 quyền) : json&amp;#xa;role_label (Nhãn hiển thị ≤80) : varchar(80)&amp;#xa;is_verified (Tích Đã xác minh) : boolean&amp;#xa;verification_status (UNV|EM|FULL) : varchar&amp;#xa;star_tier (NONE|GOLD|BLUE|GREEN) : varchar&amp;#xa;star_tier_mode ('AUTO' | 'MANUAL') : varchar&amp;#xa;can_create_company : boolean&amp;#xa;suspended_at / deleted_at : datetime(3)&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_users">
+          <mxGeometry y="28" width="368" height="238" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_admin_audit_log" value="admin_audit_log" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="468" width="368" height="151" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_admin_audit_log_cols" value="PK id : char(36)&amp;#xa;FK actor_id (Admin) : char(36)&amp;#xa;action (VERIFY|SUSP|RBAC|SYNC) : varchar(64)&amp;#xa;target_type ('USER' | 'SYSTEM') : varchar(32)&amp;#xa;target_id : char(36)&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_admin_audit_log">
+          <mxGeometry y="28" width="368" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_auth_sessions" value="auth_sessions" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="82" width="368" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_auth_sessions_cols" value="PK id : char(36)&amp;#xa;FK user_id : char(36)&amp;#xa;refresh_hash : char(64)&amp;#xa;expires_at : datetime(3)&amp;#xa;revoked_at (hủy khi SUSPEND) : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_auth_sessions">
+          <mxGeometry y="28" width="368" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_platform_settings" value="platform_settings" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="266" width="368" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_platform_settings_cols" value="PK setting_key ('user_star_tier_config') : varchar(80)&amp;#xa;setting_value (mode, blue/green CV/PV) : json&amp;#xa;FK updated_by (Admin) : char(36)&amp;#xa;updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_platform_settings">
+          <mxGeometry y="28" width="368" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_1" value="1:N nhật ký quản trị" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_admin_audit_log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_2" value="1:1 hồ sơ &amp; headline" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERmandOne;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_user_profiles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_3" value="1:N đếm CV / PV (Sao)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_applications">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_4" value="1:0..1 gói B2C" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_user_subscriptions">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="495" y="344" /><mxPoint x="495" y="524" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="rel_5" value="thu hồi khi SUSPEND" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_auth_sessions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_6" value="Admin cấu hình Sao" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_platform_settings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,126 @@
+import { createPool, type Pool, type RowDataPacket } from "mysql2/promise";
+import { databaseTls } from "./db-tls.js";
+import {
+  publicCompany,
+  publicJob,
+  pageOf,
+  type JobQuery,
+  type Job,
+  type Company,
+  type Page,
+  type RecordData,
+} from "@talentflow/contracts";
+export interface PublicRepository {
+  jobs(query: JobQuery): Promise<Page<Job>>;
+  job(id: string): Promise<Job | null>;
+  company(id: string): Promise<Company | null>;
+  companies(query: JobQuery): Promise<Page<Company>>;
+  ready(): Promise<void>;
+  close(): Promise<void>;
+}
+const active =
+  "j.status='ACTIVE' AND j.published_at IS NOT NULL AND j.published_at<=UTC_TIMESTAMP(3) AND (j.expires_at IS NULL OR j.expires_at>UTC_TIMESTAMP(3))";
+const columns = `j.id,j.title,j.description,j.job_type,j.level,j.is_remote,j.min_salary,j.max_salary,j.salary_currency,j.location,j.required_skills,j.published_at,j.expires_at,j.status,
+ c.id AS c_id,c.name AS c_name,c.description AS c_description,c.industry AS c_industry,c.address AS c_address,c.website AS c_website,c.logo_url AS c_logo_url,c.is_verified AS c_is_verified,
+ (SELECT ac.id FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_campaign_id,
+ (SELECT ac.delivery_mode FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_delivery_mode,
+ (SELECT ac.pinned_priority FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_pinned_priority,
+ (SELECT ac.manual_hot_score FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_manual_hot_score`;
+const companyColumns = "id,name,description,industry,address,website,logo_url,is_verified";
+function mapJob(row: RecordData): Job {
+  const company = publicCompany({
+    id: row.c_id,
+    name: row.c_name,
+    description: row.c_description,
+    industry: row.c_industry,
+    address: row.c_address,
+    website: row.c_website,
+    logo_url: row.c_logo_url,
+    is_verified: row.c_is_verified,
+  });
+  return publicJob(row, company);
+}
+export class MysqlPublicRepository implements PublicRepository {
+  private pool?: Pool;
+  private db(): Pool {
+    if (!this.pool) {
+      const uri = process.env.DATABASE_URL;
+      if (!uri) throw new Error("DATABASE_URL is required");
+      this.pool = createPool({
+        uri,
+        ssl: databaseTls(),
+        connectionLimit: 5,
+        timezone: "Z",
+        enableKeepAlive: true,
+        multipleStatements: false,
+      });
+    }
+    return this.pool;
+  }
+  private async rows(
+    sql: string,
+    params: string[] = [],
+  ): Promise<RowDataPacket[]> {
+    const [rows] = await this.db().execute<RowDataPacket[]>(sql, params);
+    return rows;
+  }
+  async ready() {
+    await this.rows("SELECT 1");
+  }
+  async close() {
+    await this.pool?.end();
+  }
+  async onModuleDestroy() {
+    await this.close();
+  }
+  async jobs(query: JobQuery): Promise<Page<Job>> {
+    const where = [active],
+      params: string[] = [];
+    const like = (text: string) => `%${text.replace(/[=%_]/g, "=$&")}%`;
+    if (query.q) {
+      where.push(
+        "(j.title LIKE ? ESCAPE '=' OR j.description LIKE ? ESCAPE '=')",
+      );
+      params.push(like(query.q), like(query.q));
+    }
+    if (query.location) {
+      where.push("j.location LIKE ? ESCAPE '='");
+      params.push(like(query.location));
+    }
+    if (query.companyId) {
+      where.push("j.company_id=?");
+      params.push(query.companyId);
+    }
+    const from = `FROM jobs j JOIN companies c ON c.id=j.company_id WHERE ${where.join(" AND ")}`;
+    const count = await this.rows(`SELECT COUNT(*) AS total ${from}`, params);
+    const rows = await this.rows(
+      `SELECT ${columns} ${from} ORDER BY (ad_delivery_mode='MANUAL_HOT' OR COALESCE(ad_pinned_priority,0)>0) DESC, (ad_campaign_id IS NOT NULL) DESC, COALESCE(ad_manual_hot_score,0) DESC, j.published_at DESC,j.id DESC LIMIT ${query.limit} OFFSET ${(query.page - 1) * query.limit}`,
+      params,
+    );
+    return pageOf(rows.map(mapJob), Number(count[0].total), query);
+  }
+  async job(id: string): Promise<Job | null> {
+    const rows = await this.rows(
+      `SELECT ${columns} FROM jobs j JOIN companies c ON c.id=j.company_id WHERE j.id=? AND j.status='ACTIVE' AND j.published_at IS NOT NULL AND j.published_at<=UTC_TIMESTAMP(3)`,
+      [id],
+    );
+    return rows[0] ? mapJob(rows[0]) : null;
+  }
+  async company(id: string): Promise<Company | null> {
+    const rows = await this.rows(
+      `SELECT ${companyColumns} FROM companies WHERE id=?`,
+      [id],
+    );
+    return rows[0] ? publicCompany(rows[0]) : null;
+  }
+  async companies(query: JobQuery): Promise<Page<Company>> {
+    const where = "WHERE CHAR_LENGTH(TRIM(COALESCE(description,'')))>=20";
+    const count = await this.rows(
+      `SELECT COUNT(*) AS total FROM companies ${where}`,
+    );
+    const rows = await this.rows(
+      `SELECT ${companyColumns} FROM companies ${where} ORDER BY id LIMIT ${query.limit} OFFSET ${(query.page - 1) * query.limit}`,
+    );
+    return pageOf(rows.map(publicCompany), Number(count[0].total), query);
+  }
+}

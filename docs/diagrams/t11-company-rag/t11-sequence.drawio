@@ -1,0 +1,171 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t11-rag-sequence" name="T11 Sequence - Company RAG">
+    <mxGraphModel dx="1540" dy="1116" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1116" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lf_user" value="Ứng viên / Thành viên" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;strokeColor=#334155;fillColor=#ffffff;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="58" width="36" height="1032" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_web" value="Giao diện Web&amp;#xa;(/company/[id])" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="306" y="72" width="204" height="1018" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_api" value="Intelligence API &amp; RAG&amp;#xa;(NestJS + Guardrails)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="664" y="72" width="204" height="1018" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_db" value="Cache &amp; CSDL MariaDB&amp;#xa;(chunks · cache · logs)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1022" y="72" width="204" height="1018" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_llm" value="AI Gateway &amp; LLM&amp;#xa;(Gemini / GPT · Rank)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1322" y="72" width="204" height="1018" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_rag" value="alt Cache 3 tầng vs RAG Công khai" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="376" width="1422" height="508" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_fb" value="opt Đánh giá Chất lượng Câu trả lời" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="902" width="1140" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="msg_1" value="1. Mở /company/[id] xem hồ sơ &amp; hỏi đáp" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="114" y="176" as="sourcePoint" />
+            <mxPoint x="402" y="176" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_2" value="2. GET /api/v1/companies/:id/intelligence" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="202" as="sourcePoint" />
+            <mxPoint x="760" y="202" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_3" value="3. Đồng bộ 24h &amp; đọc PUBLIC chunks + reports" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="230" as="sourcePoint" />
+            <mxPoint x="1118" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_4" value="4. HTTP 200 { topics, trustBreakdown, gợi ý }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="260" as="sourcePoint" />
+            <mxPoint x="414" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_5" value="5. Nhập câu hỏi (2–500 ký tự) hoặc chọn gợi ý" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="114" y="298" as="sourcePoint" />
+            <mxPoint x="402" y="298" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_6" value="6. POST /api/v1/companies/:id/ask { question }" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="326" as="sourcePoint" />
+            <mxPoint x="760" y="326" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_7" value="7. Kiểm tra qaQuota (30/ngày) · Tra ai_response_cache" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="354" as="sourcePoint" />
+            <mxPoint x="1118" y="354" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_8" value="8. Cache HIT (L1/L2/L3 Semantic, 0 token LLM)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1118" y="436" as="sourcePoint" />
+            <mxPoint x="772" y="436" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_9" value="9. HTTP 200 { answer, citations, cacheHit: true }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="464" as="sourcePoint" />
+            <mxPoint x="414" y="464" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_10" value="10. SELECT chunks (company_id, visibility='PUBLIC')" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="528" as="sourcePoint" />
+            <mxPoint x="1118" y="528" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_11" value="11. Trả ≤ 80 mảnh PUBLIC (cách ly 100% INTERNAL)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1118" y="556" as="sourcePoint" />
+            <mxPoint x="772" y="556" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_12" value="12. (Tùy chọn) /embeddings/rank → BM25 + RRF" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="588" as="sourcePoint" />
+            <mxPoint x="1418" y="588" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_13" value="13. Abstain Gate · scrubPii · chống Injection" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=4;endArrow=block;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="604" as="sourcePoint" />
+            <mxPoint x="772" y="624" as="targetPoint" />
+            <Array as="points"><mxPoint x="804" y="604" /><mxPoint x="804" y="624" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_14" value="14. (Nếu đủ nguồn) Gọi LLM (temp 0.15, sửa JSON)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="696" as="sourcePoint" />
+            <mxPoint x="1418" y="696" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_15" value="15. JSON { answer [S1]..[S4], keyPoints, gợi ý }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1418" y="724" as="sourcePoint" />
+            <mxPoint x="772" y="724" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_16" value="16. verifyCitations([S1]..[S4]) · Fallback" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=4;endArrow=block;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="738" as="sourcePoint" />
+            <mxPoint x="772" y="758" as="targetPoint" />
+            <Array as="points"><mxPoint x="804" y="738" /><mxPoint x="804" y="758" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_17" value="17. INSERT ai_eval_logs &amp; lưu cache (TTL 24h)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="796" as="sourcePoint" />
+            <mxPoint x="1118" y="796" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_18" value="18. HTTP 200 { answer, abstained, citations, logId }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="830" as="sourcePoint" />
+            <mxPoint x="414" y="830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_19" value="19. Hiển thị câu trả lời, thẻ [S1]..[S4] &amp; gợi ý" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="402" y="862" as="sourcePoint" />
+            <mxPoint x="114" y="862" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_20" value="20. Bấm Hữu ích (+1) hoặc Chưa chính xác (-1)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="114" y="962" as="sourcePoint" />
+            <mxPoint x="402" y="962" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_21" value="21. POST /api/v1/ai/feedback { evalLogId, rating }" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="990" as="sourcePoint" />
+            <mxPoint x="760" y="990" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_22" value="22. Xác thực phiên &amp; UPDATE ai_eval_logs.user_rating" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="1018" as="sourcePoint" />
+            <mxPoint x="1118" y="1018" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_23" value="23. HTTP 200 { ok: true, rating } → ghi nhận" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="1050" as="sourcePoint" />
+            <mxPoint x="414" y="1050" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

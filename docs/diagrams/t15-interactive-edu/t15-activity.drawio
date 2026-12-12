@@ -1,0 +1,134 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t15-edu-activity" name="T15 Activity - Học tương tác & AI Stream">
+    <mxGraphModel dx="1520" dy="1020" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lane_user" value="Người học (Learner)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="24" y="56" width="352" height="942" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_web" value="Interactive Studio UI (/career-growth)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="376" y="56" width="356" height="942" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_api" value="Edu Studio API, SSE &amp; Cache" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="732" y="56" width="384" height="942" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_ai" value="Slide RAG, LLM Stream &amp; MariaDB" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1116" y="56" width="380" height="942" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1e293b;strokeColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="187" y="109" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="d_mode" value="Hỏi Gia sư AI hay&amp;#xa;Ghi chú / Quiz?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="105" y="173" width="190" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="d_sub" value="Highlight / Mốc hay&amp;#xa;Làm Quiz / Ôn?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="105" y="533" width="190" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="a_hl_web" value="Bôi đen 2–550 ký tự trên Slide (hoặc hỏi)&amp;#xa;&amp; mở POST .../highlight-ask/stream (SSE)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="407" y="178" width="294" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_peek" value="peekHighlightStreamCache(): tra L1/L2/L3&amp;#xa;ai_response_cache TRƯỚC khi trừ hạn mức" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="765" y="177" width="318" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="d_cache" value="Cache HIT?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="834" y="286" width="180" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_sse_hit" value="Mở SSE (X-AI-Cache: HIT, 0 trừ eduAiDaily)&amp;#xa;→ phát ngay event: meta, delta &amp; done" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1148" y="290" width="316" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_quota_rag" value="Trừ hạn mức eduAiDaily (ai_daily_usage) &amp;&amp;#xa;truy xuất các Slide liên quan nhất từ&amp;#xa;bảng study_slide_embeddings (256d RAG)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="765" y="403" width="318" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="a_sse_llm" value="Mở SSE (text/event-stream, AbortController)&amp;#xa;→ stream LLM event: meta → delta → done&amp;#xa;&amp; lưu kết quả vào ai_response_cache" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1148" y="403" width="316" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="a_hl_save_web" value="Lưu Highlight 4 màu (POST .../highlights)&amp;#xa;hoặc đánh dấu Mốc / Flashcard (POST .../milestones)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="407" y="538" width="294" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_hl_save_api" value="Lưu user_study_highlights; nếu chọn màu ĐỎ&amp;#xa;(RED) tự đồng bộ mốc SLIDE_MARK_WEAK" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="765" y="537" width="318" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="a_hl_save_db" value="Cập nhật user_learning_nodes (mastery_score,&amp;#xa;status WEAK/MASTERED, streak &amp; next_review_at)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1148" y="537" width="316" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="a_quiz_web" value="Nộp Quiz cuối khóa (POST .../complete) hoặc&amp;#xa;Luyện điểm yếu (POST .../weak-drill/submit)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="407" y="656" width="294" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_grade_api" value="gradeQuizWithBreakdown(): chấm điểm &amp; phân&amp;#xa;loại từng nút kiến thức MASTERED / WEAK" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="765" y="655" width="318" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="a_tx_quiz" value="TX cập nhật user_learning_nodes &amp;&amp;#xa;user_course_progress (bestScore, badgeAwarded,&amp;#xa;status = COMPLETED / IN_PROGRESS)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1148" y="653" width="316" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="d_pass" value="Đạt Quiz khóa&amp;#xa;nền tảng?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1212" y="772" width="188" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_skill" value="Tự ghi nhận kỹ năng VERIFIED_EDU vào&amp;#xa;bảng skills &amp; user_skills trên hồ sơ cá nhân" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="765" y="776" width="318" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_final" value="Cập nhật Cây kiến thức (xanh/vàng/đỏ), hàng đợi&amp;#xa;ôn tập ngắt quãng (/review-queue) &amp; huy hiệu" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="401" y="903" width="306" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="end" value="" style="ellipse;html=1;shape=endState;fillColor=#1e293b;strokeColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="186" y="918" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="start" target="d_mode">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_2" value="[Hỏi Gia sư AI]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_mode" target="a_hl_web">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_hl_web" target="a_peek">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_peek" target="d_cache">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_5" value="[HIT · 0 quota]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_cache" target="a_sse_hit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_6" value="[MISS]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_cache" target="a_quota_rag">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_quota_rag" target="a_sse_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_8" value="[Ghi chú / Quiz]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_mode" target="d_sub">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_9" value="[Highlight / Mốc]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_sub" target="a_hl_save_web">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_hl_save_web" target="a_hl_save_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_hl_save_api" target="a_hl_save_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_12" value="[Quiz / Weak Drill]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_sub" target="a_quiz_web">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="200" y="684" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_quiz_web" target="a_grade_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_grade_api" target="a_tx_quiz">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_tx_quiz" target="d_pass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_16" value="[Đạt · Cấp skill]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_pass" target="a_skill">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_skill" target="a_final">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="924" y="920" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_bus_conv" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#334155;" edge="1" parent="1" source="d_pass" target="a_final"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1482" y="804" /><mxPoint x="1482" y="944" /></Array></mxGeometry></mxCell>
+        <mxCell id="ae_22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_final" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

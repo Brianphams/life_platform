@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1040" viewBox="0 0 1480 1040" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1480" height="1040" fill="#ffffff" />
+  <text x="740" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T07 · Sơ đồ Hoạt động (Activity Diagram) — Kết nối Mạng lưới (PYMK) &amp; Theo dõi</text>
+  <rect x="28" y="56" width="475" height="960" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="28" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="266" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Thành viên (Member)</text>
+  <rect x="503" y="56" width="475" height="960" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="503" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="741" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Giao diện Web (/network · /profile · Modal)</text>
+  <rect x="978" y="56" width="475" height="960" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="978" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="1216" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Máy chủ API &amp; CSDL (NestJS / MariaDB)</text>
+  <circle cx="266" cy="120" r="10" fill="#0f172a" />
+  <polygon points="266,165 285,184 266,203 247,184" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="237" y="188" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">Chọn tác vụ?</text>
+  <rect x="570" y="157" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="179.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Mở /network → gọi GET /connections/suggestions</text><text x="741" y="196.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; hiển thị gợi ý đồng nghiệp (Top 20 PYMK)</text>
+  <rect x="1034" y="155" width="364" height="58" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="179.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Xây đồ thị kết nối, bỏ connection_dismissals</text><text x="1216" y="196.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(30d) &amp; chấm điểm Adamic-Adar + kỹ năng/cty</text>
+  <polygon points="741,271 760,290 741,309 722,290" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="712" y="294" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">Thao tác gợi ý?</text>
+  <rect x="1034" y="265" width="364" height="50" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="285.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">POST .../dismiss → UPSERT connection_dismissals</text><text x="1216" y="302.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(ẩn gợi ý khỏi danh sách trong 30 ngày)</text>
+  <rect x="570" y="366" width="342" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="387.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Bấm 'Kết nối' → lấy CSRF &amp; gửi</text><text x="741" y="404.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">POST /api/v1/social/connections { addresseeId }</text>
+  <rect x="1034" y="363" width="364" height="58" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="387.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Kiểm tra trùng (409) → TX lưu connections</text><text x="1216" y="404.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(PENDING) &amp; gửi notifications (CONNECTION_REQUEST)</text>
+  <rect x="570" y="477" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="499.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Chấp nhận / Chặn (PATCH .../connections/:id/status)</text><text x="741" y="516.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">hoặc Hủy kết nối (DELETE .../connections/:id)</text>
+  <rect x="1034" y="475" width="364" height="58" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="499.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">TX FOR UPDATE: Xác thực quyền addressee,</text><text x="1216" y="516.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">cập nhật ACCEPTED (+ thông báo) / BLOCKED / Xóa</text>
+  <rect x="570" y="595" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="617.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Bấm số Người theo dõi / Đang theo dõi trên</text><text x="741" y="634.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">/profile · /u/[slug] → mở modal &amp; lọc nhanh</text>
+  <rect x="1034" y="594" width="364" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="617.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">GET .../follows?tab=...: Kiểm tra privacy (PUBLIC)</text><text x="1216" y="634.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; BLOCKED → trả danh sách kèm cờ theo dõi chéo</text>
+  <polygon points="1216,709 1235,728 1216,747 1197,728" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="1187" y="732" text-anchor="end" font-size="11.5" font-weight="600" fill="#334155">Theo dõi / Bỏ?</text>
+  <rect x="1034" y="805" width="364" height="58" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="829.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">POST / DELETE /social/users/:id/follow:</text><text x="1216" y="846.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Kiểm tra BLOCKED (403), ghi/xóa user_follows</text>
+  <rect x="570" y="917" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="939.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Cập nhật tức thì trạng thái nút, số lượng</text><text x="741" y="956.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Follower / Following &amp; chuông thông báo</text>
+  <circle cx="266" cy="944" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <circle cx="266" cy="944" r="7.5" fill="#0f172a" />
+  <path d="M 266 130 L 266 165" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 285 184 L 570 184" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="364.1" y="158" width="123.8" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="426" y="170.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Gợi ý PYMK &amp; Mời]</text>
+  <path d="M 912 184 L 1034 184" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 213 L 1216 238 L 741 238 L 741 271" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="922.2" y="228" width="111.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="978" y="240.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Trả Top 20 gợi ý</text>
+  <path d="M 760 290 L 1034 290" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="846.3" y="264" width="99.39999999999999" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="896" y="276.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Bỏ qua gợi ý]</text>
+  <path d="M 741 309 L 741 366" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="740.35" y="326" width="93.3" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="787" y="338.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Gửi lời mời]</text>
+  <path d="M 912 392 L 1034 392" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 266 203 L 266 504 L 570 504" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="334.75" y="478" width="166.5" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="418" y="490.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Phản hồi lời mời / Chặn]</text>
+  <path d="M 912 504 L 1034 504" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 266 504 L 266 622 L 570 622" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="325.6" y="596" width="184.79999999999998" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="418" y="608.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Theo dõi / Modal Followers]</text>
+  <path d="M 912 622 L 1034 622" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 650 L 1216 709" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 747 L 1216 805" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="1211.8" y="764" width="160.39999999999998" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1292" y="776.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Theo dõi / Bỏ theo dõi]</text>
+  <path d="M 1398 290 L 1432 290" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1398 392 L 1432 392" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1398 504 L 1432 504" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1235 728 L 1432 728" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="1265.05" y="702" width="129.89999999999998" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1330" y="714.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Chỉ xem danh sách]</text>
+  <path d="M 1432 290 L 1432 956 L 912 956" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 863 L 1216 934 L 912 934" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="977.7" y="910" width="172.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1064" y="922.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">HTTP 200 { followerCount }</text>
+  <path d="M 570 944 L 279 944" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+</svg>

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="900" viewBox="0 0 1540 900" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="cf-one" viewBox="0 0 16 16" refX="14" refY="8" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <line x1="10" y1="2" x2="10" y2="14" stroke="#334155" stroke-width="1.6" />
+      <line x1="6" y1="2" x2="6" y2="14" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-zero-one" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="6" cy="8" r="3.4" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+      <line x1="13" y1="2" x2="13" y2="14" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-many" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="4.5" cy="8" r="3" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+      <line x1="9.5" y1="8" x2="18" y2="2" stroke="#334155" stroke-width="1.5" />
+      <line x1="9.5" y1="8" x2="18" y2="8" stroke="#334155" stroke-width="1.5" />
+      <line x1="9.5" y1="8" x2="18" y2="14" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="900" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T22 · Mô hình Thực thể Liên kết con (ER Diagram) — Báo cáo vi phạm, Kiểm duyệt &amp; Bộ lọc 2 tầng</text>
+  <text x="770" y="55" text-anchor="middle" font-size="12" fill="#475569">Ký hiệu Crow's Foot (Chân quạ) · 9 bảng thực tế trong MariaDB (SocialController, AdminController &amp; content-safety.ts)</text>
+  <rect x="36" y="82" width="368" height="132" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 110 L 36 87 Q 36 82 41 82 L 399 82 Q 404 82 404 87 L 404 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">posts</text>
+  <text x="44" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="124.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="124.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="143.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="143.7" font-size="10.4" font-weight="400" fill="#0f172a">author_id</text>
+  <text x="396" y="143.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="84" y="162.9" font-size="10.4" font-weight="400" fill="#0f172a">content / visibility</text>
+  <text x="396" y="162.9" text-anchor="end" font-size="9.5" fill="#64748b">text/enum</text>
+  <text x="84" y="182.1" font-size="10.4" font-weight="400" fill="#0f172a">deleted_at (ẩn mềm / khôi phục)</text>
+  <text x="396" y="182.1" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <text x="84" y="201.3" font-size="10.4" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="396" y="201.3" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="36" y="268" width="368" height="132" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 296 L 36 273 Q 36 268 41 268 L 399 268 Q 404 268 404 273 L 404 296 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="287" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">comments</text>
+  <text x="44" y="310.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="310.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="310.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="329.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="329.7" font-size="10.4" font-weight="400" fill="#0f172a">post_id / author_id</text>
+  <text x="396" y="329.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="84" y="348.9" font-size="10.4" font-weight="400" fill="#0f172a">content</text>
+  <text x="396" y="348.9" text-anchor="end" font-size="9.5" fill="#64748b">text</text>
+  <text x="84" y="368.1" font-size="10.4" font-weight="400" fill="#0f172a">deleted_at (ẩn mềm / khôi phục)</text>
+  <text x="396" y="368.1" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <text x="84" y="387.3" font-size="10.4" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="396" y="387.3" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="36" y="472" width="368" height="132" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 500 L 36 477 Q 36 472 41 472 L 399 472 Q 404 472 404 477 L 404 500 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="491" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">auth_sessions</text>
+  <text x="44" y="514.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="514.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="514.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="533.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="533.7" font-size="10.4" font-weight="400" fill="#0f172a">user_id</text>
+  <text x="396" y="533.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="84" y="552.9" font-size="10.4" font-weight="400" fill="#0f172a">refresh_hash</text>
+  <text x="396" y="552.9" text-anchor="end" font-size="9.5" fill="#64748b">char(64)</text>
+  <text x="84" y="572.1" font-size="10.4" font-weight="400" fill="#0f172a">expires_at</text>
+  <text x="396" y="572.1" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <text x="84" y="591.3" font-size="10.4" font-weight="400" fill="#0f172a">revoked_at (thu hồi khi SUSPEND)</text>
+  <text x="396" y="591.3" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="36" y="690" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 718 L 36 695 Q 36 690 41 690 L 399 690 Q 404 690 404 695 L 404 718 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="709" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">notifications</text>
+  <text x="44" y="732.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="732.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="732.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="751.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="751.7" font-size="10.4" font-weight="400" fill="#0f172a">user_id (tác giả / người báo)</text>
+  <text x="396" y="751.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="84" y="770.9" font-size="10.4" font-weight="400" fill="#0f172a">type ('SYSTEM')</text>
+  <text x="396" y="770.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="84" y="790.1" font-size="10.4" font-weight="400" fill="#0f172a">title / body</text>
+  <text x="396" y="790.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar/text</text>
+  <text x="84" y="809.3" font-size="10.4" font-weight="400" fill="#0f172a">data ({ reportId, action })</text>
+  <text x="396" y="809.3" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <text x="84" y="828.5" font-size="10.4" font-weight="400" fill="#0f172a">is_read / created_at</text>
+  <text x="396" y="828.5" text-anchor="end" font-size="9.5" fill="#64748b">bool/date</text>
+  <rect x="586" y="82" width="368" height="266" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 110 L 586 87 Q 586 82 591 82 L 949 82 Q 954 82 954 87 L 954 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">moderation_reports</text>
+  <text x="594" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="124.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="124.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="594" y="143.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="634" y="143.7" font-size="10.4" font-weight="400" fill="#0f172a">reporter_id / resolved_by</text>
+  <text x="946" y="143.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="634" y="162.9" font-size="10.4" font-weight="400" fill="#0f172a">target_type (POST|CMT|PROF|JOB...)</text>
+  <text x="946" y="162.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="182.1" font-size="10.4" font-weight="400" fill="#0f172a">target_id</text>
+  <text x="946" y="182.1" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="634" y="201.3" font-size="10.4" font-weight="400" fill="#0f172a">category (7 danh mục vi phạm)</text>
+  <text x="946" y="201.3" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="220.5" font-size="10.4" font-weight="400" fill="#0f172a">severity (LOW|MED|HIGH|CRITICAL)</text>
+  <text x="946" y="220.5" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="239.7" font-size="10.4" font-weight="400" fill="#0f172a">source (USER|AUTO_FILTER|AI_FLAG)</text>
+  <text x="946" y="239.7" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="258.9" font-size="10.4" font-weight="400" fill="#0f172a">auto_hidden (0 khi user báo)</text>
+  <text x="946" y="258.9" text-anchor="end" font-size="9.5" fill="#64748b">boolean</text>
+  <text x="634" y="278.1" font-size="10.4" font-weight="400" fill="#0f172a">status (PENDING|DISMISSED|DEL)</text>
+  <text x="946" y="278.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="297.3" font-size="10.4" font-weight="400" fill="#0f172a">resolution_action (KEEP|HIDE|...)</text>
+  <text x="946" y="297.3" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="316.5" font-size="10.4" font-weight="400" fill="#0f172a">reason / details / ai_triage</text>
+  <text x="946" y="316.5" text-anchor="end" font-size="9.5" fill="#64748b">text/json</text>
+  <text x="634" y="335.7" font-size="10.4" font-weight="400" fill="#0f172a">resolved_at / created_at</text>
+  <text x="946" y="335.7" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="586" y="448" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 476 L 586 453 Q 586 448 591 448 L 949 448 Q 954 448 954 453 L 954 476 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="467" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">users</text>
+  <text x="594" y="490.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="490.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="490.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="594" y="509.7" font-size="9.4" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="634" y="509.7" font-size="10.4" font-weight="400" fill="#0f172a">email / username</text>
+  <text x="946" y="509.7" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="528.9" font-size="10.4" font-weight="400" fill="#0f172a">role (USER|CAND|REC|ADMIN)</text>
+  <text x="946" y="528.9" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="634" y="548.1" font-size="10.4" font-weight="400" fill="#0f172a">admin_permissions (MOD|SAFETY)</text>
+  <text x="946" y="548.1" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <text x="634" y="567.3" font-size="10.4" font-weight="400" fill="#0f172a">suspended_at (khóa vi phạm)</text>
+  <text x="946" y="567.3" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <text x="634" y="586.5" font-size="10.4" font-weight="400" fill="#0f172a">deleted_at</text>
+  <text x="946" y="586.5" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="586" y="690" width="368" height="132" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 718 L 586 695 Q 586 690 591 690 L 949 690 Q 954 690 954 695 L 954 718 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="709" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">admin_audit_log</text>
+  <text x="594" y="732.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="732.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="732.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="594" y="751.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="634" y="751.7" font-size="10.4" font-weight="400" fill="#0f172a">actor_id (Admin)</text>
+  <text x="946" y="751.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="634" y="770.9" font-size="10.4" font-weight="400" fill="#0f172a">action (REPORT_*|SAFETY_CFG)</text>
+  <text x="946" y="770.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar(64)</text>
+  <text x="634" y="790.1" font-size="10.4" font-weight="400" fill="#0f172a">target_type / target_id</text>
+  <text x="946" y="790.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar/char</text>
+  <text x="634" y="809.3" font-size="10.4" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="946" y="809.3" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="82" width="368" height="190" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 110 L 1136 87 Q 1136 82 1141 82 L 1499 82 Q 1504 82 1504 87 L 1504 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">content_safety_events</text>
+  <text x="1144" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1184" y="124.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="124.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="1144" y="143.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1184" y="143.7" font-size="10.4" font-weight="400" fill="#0f172a">user_id / target_id</text>
+  <text x="1496" y="143.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="1184" y="162.9" font-size="10.4" font-weight="400" fill="#0f172a">scope (8 phạm vi kiểm soát)</text>
+  <text x="1496" y="162.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar(32)</text>
+  <text x="1184" y="182.1" font-size="10.4" font-weight="400" fill="#0f172a">action (ALLOW|FLAG|HOLD|BLOCK)</text>
+  <text x="1496" y="182.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar(24)</text>
+  <text x="1184" y="201.3" font-size="10.4" font-weight="400" fill="#0f172a">tier (TIER1 | TIER2) · risk_score</text>
+  <text x="1496" y="201.3" text-anchor="end" font-size="9.5" fill="#64748b">varchar/int</text>
+  <text x="1184" y="220.5" font-size="10.4" font-weight="400" fill="#0f172a">categories / matched_rules</text>
+  <text x="1496" y="220.5" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <text x="1184" y="239.7" font-size="10.4" font-weight="400" fill="#0f172a">reason / excerpt</text>
+  <text x="1496" y="239.7" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="1184" y="258.9" font-size="10.4" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="1496" y="258.9" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="368" width="368" height="113" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 396 L 1136 373 Q 1136 368 1141 368 L 1499 368 Q 1504 368 1504 373 L 1504 396 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="387" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">safety_filter_settings</text>
+  <text x="1144" y="410.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1184" y="410.5" font-size="10.4" font-weight="600" fill="#0f172a">id ('default')</text>
+  <text x="1496" y="410.5" text-anchor="end" font-size="9.5" fill="#64748b">varchar(32)</text>
+  <text x="1184" y="429.7" font-size="10.4" font-weight="400" fill="#0f172a">config (ngưỡng 25/70, 4 danh sách)</text>
+  <text x="1496" y="429.7" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <text x="1144" y="448.9" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1184" y="448.9" font-size="10.4" font-weight="400" fill="#0f172a">updated_by (Admin)</text>
+  <text x="1496" y="448.9" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="1184" y="468.1" font-size="10.4" font-weight="400" fill="#0f172a">updated_at (RAM cache 30 giây)</text>
+  <text x="1496" y="468.1" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="548" width="368" height="204" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="1320" y="569" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0f172a">Kiến trúc Bộ lọc 2 tầng &amp; Chính sách Kiểm duyệt</text>
+  <text x="1146" y="590.0" font-size="9.3" font-weight="700" fill="#1e293b">Tầng 1 (0ms):</text>
+  <text x="1244" y="590.0" font-size="9.3" fill="#334155">Lexicon + Whitelist + Biến thể + Custom Lists</text>
+  <text x="1146" y="612.0" font-size="9.3" font-weight="700" fill="#1e293b">Vùng Xanh (&lt;25):</text>
+  <text x="1244" y="612.0" font-size="9.3" fill="#334155">ALLOW tức thì · không cần gọi AI Tầng 2</text>
+  <text x="1146" y="634.0" font-size="9.3" font-weight="700" fill="#1e293b">Vùng Xám (25–69):</text>
+  <text x="1244" y="634.0" font-size="9.3" fill="#334155">Gọi AI Tầng 2 (cache 24h) → ALLOW|FLAG|HOLD</text>
+  <text x="1146" y="656.0" font-size="9.3" font-weight="700" fill="#1e293b">Vùng Đỏ (≥70):</text>
+  <text x="1244" y="656.0" font-size="9.3" fill="#334155">BLOCK ngay lập tức (HTTP 400) + ghi sự kiện</text>
+  <text x="1146" y="678.0" font-size="9.3" font-weight="700" fill="#1e293b">Báo cáo cộng đồng:</text>
+  <text x="1244" y="678.0" font-size="9.3" fill="#334155">Tối đa 15 lượt/24h · chặn trùng PENDING (409)</text>
+  <text x="1146" y="700.0" font-size="9.3" font-weight="700" fill="#1e293b">Nâng CRITICAL:</text>
+  <text x="1244" y="700.0" font-size="9.3" fill="#334155">≥3 người báo cáo cùng mục tiêu (KHÔNG tự xóa)</text>
+  <text x="1146" y="722.0" font-size="9.3" font-weight="700" fill="#1e293b">4 Hành động:</text>
+  <text x="1244" y="722.0" font-size="9.3" fill="#334155">KEEP · HIDE_CONTENT · WARN · SUSPEND_AUTHOR</text>
+  <line x1="1320" y1="481" x2="1320" y2="548" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" />
+  <path d="M 220 214 L 220 268" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="233.6" y="231" width="84.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="276" y="243" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N bình luận</text>
+  <path d="M 770 448 L 770 348" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="780.8" y="388" width="118.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="840" y="400" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N báo cáo / duyệt</text>
+  <path d="M 770 599 L 770 690" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="781.2" y="635" width="129.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="846" y="647" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N nhật ký kiểm toán</text>
+  <path d="M 404 148 L 586 148" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="452.6" y="124" width="84.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="136" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">mục tiêu POST</text>
+  <path d="M 404 314 L 586 314" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="444.2" y="290" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="302" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">mục tiêu COMMENT</text>
+  <path d="M 586 534 L 404 534" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="435.8" y="510" width="118.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="522" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">thu hồi khi SUSPEND</text>
+  <path d="M 586 580 L 495 580 L 495 766 L 404 766" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="438.6" y="662" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="674" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">cảnh báo / kết quả</text>
+  <path d="M 954 188 L 1136 188" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-many)" marker-end="url(#cf-zero-one)" />
+  <rect x="980.2" y="164" width="129.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="176" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">AI_FLAG / AUTO_FILTER</text>
+  <path d="M 954 504 L 1045 504 L 1045 424 L 1136 424" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="994.2" y="454" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="466" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">Admin tinh chỉnh</text>
+</svg>

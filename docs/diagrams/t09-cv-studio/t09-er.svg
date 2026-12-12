@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="980" viewBox="0 0 1540 980" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="cf-one" viewBox="0 0 14 14" refX="7" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <line x1="5" y1="2" x2="5" y2="12" stroke="#334155" stroke-width="1.6" />
+      <line x1="9" y1="2" x2="9" y2="12" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-many" viewBox="0 0 18 14" refX="15" refY="7" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="4" cy="7" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+      <path d="M 8 7 L 17 2 M 8 7 L 17 7 M 8 7 L 17 12" fill="none" stroke="#334155" stroke-width="1.5" />
+    </marker>
+    <marker id="er-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="980" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T09 · Mô hình Thực thể Liên kết con (ER Diagram) — Lưu trữ CV, Tự điền Hồ sơ &amp; CV Studio</text>
+  <text x="770" y="56" text-anchor="middle" font-size="12" fill="#475569">Ký hiệu Crow's Foot (Chân quạ) · 9 bảng thực tế trong MariaDB (CvController &amp; ToolsController)</text>
+  <rect x="46" y="88" width="390" height="145" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3" />
+  <rect x="46" y="88" width="390" height="30" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.3" />
+  <line x1="46" y1="118" x2="436" y2="118" stroke="#334155" stroke-width="1.2" />
+  <text x="241" y="108" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">stored_files</text>
+  <text x="56" y="135" font-size="10.5" font-weight="700" fill="#0f172a">PK</text>
+  <text x="102" y="135" font-size="11.4" font-weight="600" fill="#111827">storage_key (&lt;uuid&gt;.pdf|docx)</text>
+  <text x="426" y="135" text-anchor="end" font-size="10.3" fill="#64748b">varchar(500)</text>
+  <text x="56" y="156" font-size="10.5" font-weight="700" fill="#475569">FK</text>
+  <text x="102" y="156" font-size="11.4" font-weight="400" fill="#111827">owner_id</text>
+  <text x="426" y="156" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="102" y="177" font-size="11.4" font-weight="400" fill="#111827">original_name / mime_type</text>
+  <text x="426" y="177" text-anchor="end" font-size="10.3" fill="#64748b">varchar</text>
+  <text x="102" y="198" font-size="11.4" font-weight="400" fill="#111827">size_bytes (≤3MB) / sha256</text>
+  <text x="426" y="198" text-anchor="end" font-size="10.3" fill="#64748b">bigint/char</text>
+  <text x="102" y="219" font-size="11.4" font-weight="400" fill="#111827">visibility ('PRIVATE')</text>
+  <text x="426" y="219" text-anchor="end" font-size="10.3" fill="#64748b">varchar(16)</text>
+  <rect x="46" y="348" width="390" height="166" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <rect x="46" y="348" width="390" height="30" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />
+  <line x1="46" y1="378" x2="436" y2="378" stroke="#334155" stroke-width="1.2" />
+  <text x="241" y="368" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">cv_files</text>
+  <text x="56" y="395" font-size="10.5" font-weight="700" fill="#0f172a">PK</text>
+  <text x="102" y="395" font-size="11.4" font-weight="600" fill="#111827">id</text>
+  <text x="426" y="395" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="56" y="416" font-size="10.5" font-weight="700" fill="#475569">FK</text>
+  <text x="102" y="416" font-size="11.4" font-weight="400" fill="#111827">user_id</text>
+  <text x="426" y="416" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="102" y="437" font-size="11.4" font-weight="400" fill="#111827">file_url (/api/v1/files/:key)</text>
+  <text x="426" y="437" text-anchor="end" font-size="10.3" fill="#64748b">varchar</text>
+  <text x="102" y="458" font-size="11.4" font-weight="400" fill="#111827">file_name / file_size</text>
+  <text x="426" y="458" text-anchor="end" font-size="10.3" fill="#64748b">varchar/big</text>
+  <text x="102" y="479" font-size="11.4" font-weight="400" fill="#111827">is_primary (CV chính)</text>
+  <text x="426" y="479" text-anchor="end" font-size="10.3" fill="#64748b">boolean</text>
+  <text x="102" y="500" font-size="11.4" font-weight="400" fill="#111827">extracted_text (≤200k ký tự)</text>
+  <text x="426" y="500" text-anchor="end" font-size="10.3" fill="#64748b">longtext</text>
+  <rect x="46" y="626" width="390" height="124" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3" />
+  <rect x="46" y="626" width="390" height="30" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.3" />
+  <line x1="46" y1="656" x2="436" y2="656" stroke="#334155" stroke-width="1.2" />
+  <text x="241" y="646" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">applications</text>
+  <text x="56" y="673" font-size="10.5" font-weight="700" fill="#0f172a">PK</text>
+  <text x="102" y="673" font-size="11.4" font-weight="600" fill="#111827">id</text>
+  <text x="426" y="673" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="56" y="694" font-size="10.5" font-weight="700" fill="#475569">FK</text>
+  <text x="102" y="694" font-size="11.4" font-weight="400" fill="#111827">job_id / candidate_id</text>
+  <text x="426" y="694" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="56" y="715" font-size="10.5" font-weight="700" fill="#475569">FK</text>
+  <text x="102" y="715" font-size="11.4" font-weight="400" fill="#111827">cv_file_id (chặn xóa CV đã nộp)</text>
+  <text x="426" y="715" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="102" y="736" font-size="11.4" font-weight="400" fill="#111827">status / applied_at</text>
+  <text x="426" y="736" text-anchor="end" font-size="10.3" fill="#64748b">enum/date</text>
+  <rect x="575" y="88" width="390" height="124" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <rect x="575" y="88" width="390" height="30" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />
+  <line x1="575" y1="118" x2="965" y2="118" stroke="#334155" stroke-width="1.2" />
+  <text x="770" y="108" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">users</text>
+  <text x="585" y="135" font-size="10.5" font-weight="700" fill="#0f172a">PK</text>
+  <text x="631" y="135" font-size="11.4" font-weight="600" fill="#111827">id</text>
+  <text x="955" y="135" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="585" y="156" font-size="10.5" font-weight="700" fill="#475569">UQ</text>
+  <text x="631" y="156" font-size="11.4" font-weight="400" fill="#111827">email / username</text>
+  <text x="955" y="156" text-anchor="end" font-size="10.3" fill="#64748b">varchar</text>
+  <text x="631" y="177" font-size="11.4" font-weight="400" fill="#111827">role ('CANDIDATE'|...)</text>
+  <text x="955" y="177" text-anchor="end" font-size="10.3" fill="#64748b">enum</text>
+  <text x="631" y="198" font-size="11.4" font-weight="400" fill="#111827">is_verified</text>
+  <text x="955" y="198" text-anchor="end" font-size="10.3" fill="#64748b">boolean</text>
+  <rect x="575" y="348" width="390" height="166" rx="5" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <rect x="575" y="348" width="390" height="30" rx="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.8" />
+  <line x1="575" y1="378" x2="965" y2="378" stroke="#334155" stroke-width="1.2" />
+  <text x="770" y="368" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">generated_cvs</text>
+  <text x="585" y="395" font-size="10.5" font-weight="700" fill="#0f172a">PK</text>
+  <text x="631" y="395" font-size="11.4" font-weight="600" fill="#111827">id</text>
+  <text x="955" y="395" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="585" y="416" font-size="10.5" font-weight="700" fill="#475569">FK</text>
+  <text x="631" y="416" font-size="11.4" font-weight="400" fill="#111827">user_id</text>
+  <text x="955" y="416" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="631" y="437" font-size="11.4" font-weight="400" fill="#111827">title (≤120 ký tự)</text>
+  <text x="955" y="437" text-anchor="end" font-size="10.3" fill="#64748b">varchar(120)</text>
+  <text x="631" y="458" font-size="11.4" font-weight="400" fill="#111827">template_id (22 mẫu ATS/Studio)</text>
+  <text x="955" y="458" text-anchor="end" font-size="10.3" fill="#64748b">varchar(64)</text>
+  <text x="631" y="479" font-size="11.4" font-weight="400" fill="#111827">data (json ≤250KB)</text>
+  <text x="955" y="479" text-anchor="end" font-size="10.3" fill="#64748b">json</text>
+  <text x="631" y="500" font-size="11.4" font-weight="400" fill="#111827">is_primary / updated_at</text>
+  <text x="955" y="500" text-anchor="end" font-size="10.3" fill="#64748b">bool/date</text>
+  <rect x="575" y="626" width="390" height="124" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3" />
+  <rect x="575" y="626" width="390" height="30" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.3" />
+  <line x1="575" y1="656" x2="965" y2="656" stroke="#334155" stroke-width="1.2" />
+  <text x="770" y="646" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">user_profiles</text>
+  <text x="585" y="673" font-size="10.5" font-weight="700" fill="#0f172a">PK,FK</text>
+  <text x="631" y="673" font-size="11.4" font-weight="600" fill="#111827">user_id</text>
+  <text x="955" y="673" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="631" y="694" font-size="11.4" font-weight="400" fill="#111827">full_name / headline</text>
+  <text x="955" y="694" text-anchor="end" font-size="10.3" fill="#64748b">varchar</text>
+  <text x="631" y="715" font-size="11.4" font-weight="400" fill="#111827">languages (json · autofill CV)</text>
+  <text x="955" y="715" text-anchor="end" font-size="10.3" fill="#64748b">json</text>
+  <text x="631" y="736" font-size="11.4" font-weight="400" fill="#111827">profile_completeness</text>
+  <text x="955" y="736" text-anchor="end" font-size="10.3" fill="#64748b">int</text>
+  <rect x="1104" y="88" width="390" height="145" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3" />
+  <rect x="1104" y="88" width="390" height="30" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.3" />
+  <line x1="1104" y1="118" x2="1494" y2="118" stroke="#334155" stroke-width="1.2" />
+  <text x="1299" y="108" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">certifications</text>
+  <text x="1114" y="135" font-size="10.5" font-weight="700" fill="#0f172a">PK</text>
+  <text x="1160" y="135" font-size="11.4" font-weight="600" fill="#111827">id</text>
+  <text x="1484" y="135" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="1114" y="156" font-size="10.5" font-weight="700" fill="#475569">FK</text>
+  <text x="1160" y="156" font-size="11.4" font-weight="400" fill="#111827">user_id</text>
+  <text x="1484" y="156" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="1160" y="177" font-size="11.4" font-weight="400" fill="#111827">name (từ autofill CV)</text>
+  <text x="1484" y="177" text-anchor="end" font-size="10.3" fill="#64748b">varchar</text>
+  <text x="1160" y="198" font-size="11.4" font-weight="400" fill="#111827">issuer ('From CV')</text>
+  <text x="1484" y="198" text-anchor="end" font-size="10.3" fill="#64748b">varchar</text>
+  <text x="1160" y="219" font-size="11.4" font-weight="400" fill="#111827">created_at</text>
+  <text x="1484" y="219" text-anchor="end" font-size="10.3" fill="#64748b">datetime(3)</text>
+  <rect x="1104" y="348" width="390" height="124" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3" />
+  <rect x="1104" y="348" width="390" height="30" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.3" />
+  <line x1="1104" y1="378" x2="1494" y2="378" stroke="#334155" stroke-width="1.2" />
+  <text x="1299" y="368" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">user_skills</text>
+  <text x="1114" y="395" font-size="10.5" font-weight="700" fill="#0f172a">PK,FK</text>
+  <text x="1160" y="395" font-size="11.4" font-weight="600" fill="#111827">user_id</text>
+  <text x="1484" y="395" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="1114" y="416" font-size="10.5" font-weight="700" fill="#0f172a">PK,FK</text>
+  <text x="1160" y="416" font-size="11.4" font-weight="600" fill="#111827">skill_id</text>
+  <text x="1484" y="416" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="1160" y="437" font-size="11.4" font-weight="400" fill="#111827">level ('INTERMEDIATE')</text>
+  <text x="1484" y="437" text-anchor="end" font-size="10.3" fill="#64748b">enum</text>
+  <text x="1160" y="458" font-size="11.4" font-weight="400" fill="#111827">years_exp</text>
+  <text x="1484" y="458" text-anchor="end" font-size="10.3" fill="#64748b">decimal</text>
+  <rect x="1104" y="626" width="390" height="103" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.3" />
+  <rect x="1104" y="626" width="390" height="30" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.3" />
+  <line x1="1104" y1="656" x2="1494" y2="656" stroke="#334155" stroke-width="1.2" />
+  <text x="1299" y="646" text-anchor="middle" font-size="13.2" font-weight="700" fill="#0f172a">skills</text>
+  <text x="1114" y="673" font-size="10.5" font-weight="700" fill="#0f172a">PK</text>
+  <text x="1160" y="673" font-size="11.4" font-weight="600" fill="#111827">id</text>
+  <text x="1484" y="673" text-anchor="end" font-size="10.3" fill="#64748b">char(36)</text>
+  <text x="1114" y="694" font-size="10.5" font-weight="700" fill="#475569">UQ</text>
+  <text x="1160" y="694" font-size="11.4" font-weight="400" fill="#111827">name (40+ kỹ năng chuẩn)</text>
+  <text x="1484" y="694" text-anchor="end" font-size="10.3" fill="#64748b">varchar(100)</text>
+  <text x="1160" y="715" font-size="11.4" font-weight="400" fill="#111827">category</text>
+  <text x="1484" y="715" text-anchor="end" font-size="10.3" fill="#64748b">varchar(64)</text>
+  <path d="M 575 144 L 436 144" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="458.4" y="119" width="93.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="505" y="130.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:N sở hữu tệp</text>
+  <path d="M 241 233 L 241 348" fill="none" stroke="#334155" stroke-width="1.25" stroke-dasharray="6 4" marker-start="none" marker-end="url(#er-open)" />
+  <rect x="237.2" y="282" width="139.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="307" y="293.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">file_url → storage_key</text>
+  <path d="M 241 514 L 241 626" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="240.3" y="561" width="145.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="313" y="572.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:N đính kèm (chặn xóa)</text>
+  <path d="M 575 178 L 484 178 L 484 431 L 436 431" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="449" y="297" width="70" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="484" y="308.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:N tải CV</text>
+  <path d="M 575 200 L 536 200 L 536 688 L 575 688" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-one)" />
+  <rect x="503.9" y="557" width="64.19999999999999" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="536" y="568.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:1 hồ sơ</text>
+  <path d="M 770 212 L 770 348" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="774.3" y="271" width="87.39999999999999" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="818" y="282.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:N CV Studio</text>
+  <path d="M 965 144 L 1104 144" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="990.3" y="119" width="87.39999999999999" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="1034" y="130.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:N chứng chỉ</text>
+  <path d="M 965 184 L 1034 184 L 1034 410 L 1104 410" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="964.2" y="297" width="139.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="1034" y="308.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:N kỹ năng (autofill)</text>
+  <path d="M 1299 626 L 1299 472" fill="none" stroke="#334155" stroke-width="1.25" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="1301" y="540" width="128" height="16" rx="2" fill="#ffffff" fill-opacity="0.96" />
+  <text x="1365" y="551.5" text-anchor="middle" font-size="10.6" font-weight="600" fill="#334155">1:N danh mục kỹ năng</text>
+  <rect x="46" y="836" width="1448" height="96" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="68" y="864" font-size="11.8" font-weight="700" fill="#0f172a">Ghi chú kỹ thuật T09:</text>
+  <text x="210" y="864" font-size="11.5" fill="#334155">• Tệp CV tải lên (≤ 3 MB, kiểm tra Magic Bytes %PDF- / PK) được lưu PRIVATE trong stored_files (băm SHA-256); cấm xóa cv_files nếu đã gắn với bản ghi applications.</text>
+  <text x="210" y="886" font-size="11.5" fill="#334155">• Chức năng Tự điền (POST .../autofill) trích xuất từ cv_files.extracted_text và ghi đồng thời vào user_skills/skills, user_profiles.languages và certifications trong 1 Transaction.</text>
+  <text x="210" y="908" font-size="11.5" fill="#334155">• CV Studio (generated_cvs) hỗ trợ 22 mẫu ATS/Studio (≤ 250 KB JSON), cho phép tối ưu câu mô tả bằng POST /cv-studio/enhance-bullet và đặt CV chính (is_primary).</text>
+</svg>

@@ -1,0 +1,160 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t23-rbac-activity" name="T23 Activity - Quản trị User, 2 Tích & Admin RBAC">
+    <mxGraphModel dx="1520" dy="1016" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1016" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lane_admin" value="Quản trị viên (Cổng /admin)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="24" y="56" width="352" height="938" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_api" value="API Quản trị &amp; RBAC (NestJS)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="376" y="56" width="356" height="938" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_rules" value="Bộ Quy tắc Tích &amp; Bảo vệ RBAC" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="732" y="56" width="384" height="938" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_db" value="CSDL MariaDB (TX &amp; Audit Log)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1116" y="56" width="380" height="938" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1e293b;strokeColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="187" y="109" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="d_op" value="Chọn thao tác&amp;#xa;Quản trị User?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="82" y="162" width="236" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_act_api" value="PATCH /api/v1/admin/users/:id&amp;#xa;Quyền USER_MANAGE · Hành động:&amp;#xa;SUSPEND | RESTORE | VERIFY | UNVERIFY" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="402" y="166" width="304" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="d_act_ok" value="Hợp lệ &amp; không&amp;#xa;khóa mình/ADM?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="810" y="163" width="228" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="a_act_err" value="Trả HTTP 400 (Chặn tự khóa bản thân&amp;#xa;hoặc khóa tài khoản ADMIN khác)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1145" y="170" width="322" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="a_act_tx" value="TX FOR UPDATE: SUSPEND đặt suspended_at&amp;#xa;&amp; thu hồi mọi auth_sessions · VERIFY đổi&amp;#xa;verification_status &amp; star_tier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="761" y="270" width="326" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_act_db" value="Cập nhật users, auth_sessions &amp; ghi&amp;#xa;admin_audit_log (SUSPEND..UNVERIFY)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1145" y="272" width="322" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="d_op2" value="2 loại Tích&amp;#xa;hay Admin RBAC?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="83" y="382" width="234" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_meta_api" value="PATCH .../profile-meta hoặc&amp;#xa;PUT /star-tiers/config · POST /sync&amp;#xa;Tách riêng Tích Xác minh &amp; Tích Sao" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="402" y="386" width="304" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="d_mode" value="Chế độ sao&amp;#xa;AUTO hay MANUAL?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="811" y="383" width="226" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="a_man_db" value="Lưu trực tiếp star_tier (NONE|GOLD|BLUE|&amp;#xa;GREEN), role_label, can_create_company" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1145" y="388" width="322" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="a_auto_calc" value="Đọc user_star_tier_config (HYBRID / CV / PV)&amp;#xa;&amp; đếm applications → tính GOLD /&amp;#xa;BLUE (≥5 CV|1 PV) / GREEN (≥20 CV&amp;2 PV)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="761" y="490" width="326" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_auto_db" value="Cập nhật users, user_profiles, platform_settings&amp;#xa;&amp; ghi admin_audit_log (META / STAR_SYNC)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1145" y="491" width="322" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rbac_ui" value="Mở hộp thoại Phân quyền RBAC (quyền&amp;#xa;ROLE_GRANT) · Chọn 6 preset hoặc 10 quyền" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="54" y="611" width="292" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rbac_api" value="PUT /api/v1/admin/users/:id/permissions&amp;#xa;Chuẩn hóa role, roleLabel &amp; permissions[]" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="402" y="611" width="304" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="d_guard" value="Đạt 3 cổng bảo vệ&amp;#xa;RBAC an toàn?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="807" y="606" width="234" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rbac_err" value="Chặn HTTP 400: leo thang quyền, tự gỡ&amp;#xa;ROLE_GRANT, hoặc hạ Super Admin cuối" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1145" y="611" width="322" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rbac_tx" value="TX FOR UPDATE: Khóa users, kiểm đếm&amp;#xa;remainingSupers ≥ 1 trước khi hạ quyền" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="761" y="715" width="326" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rbac_db" value="UPDATE users (role, admin_permissions,&amp;#xa;role_label) &amp; ghi ROLE_PERMISSIONS_UPDATE" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1145" y="715" width="322" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_done_ui" value="Tải lại bảng thành viên (/admin/users)&amp;#xa;hiển thị 2 loại tích &amp; huy hiệu vai trò mới" style="rounded=1;whiteSpace=wrap;html=1;arcSize=18;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="54" y="842" width="292" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="end" value="" style="ellipse;html=1;shape=endState;fillColor=#1e293b;strokeColor=#1e293b;" vertex="1" parent="1">
+          <mxGeometry x="186" y="942" width="28" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="start" target="d_op">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_2" value="[Khóa / Xác minh]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_op" target="a_act_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_act_api" target="d_act_ok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_4" value="[Bị chặn]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_act_ok" target="a_act_err">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_5" value="[Hợp lệ]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_act_ok" target="a_act_tx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_act_tx" target="a_act_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_7" value="[Tích / RBAC]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_op" target="d_op2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_8" value="[2 loại Tích]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_op2" target="a_meta_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_meta_api" target="d_mode">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_10" value="[MANUAL]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_mode" target="a_man_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_11" value="[AUTO / Sync]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_mode" target="a_auto_calc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_auto_calc" target="a_auto_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_13" value="[Admin RBAC]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_op2" target="a_rbac_ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_rbac_ui" target="a_rbac_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_rbac_api" target="d_guard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_16" value="[Vi phạm]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_guard" target="a_rbac_err">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_17" value="[Hợp lệ]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_guard" target="a_rbac_tx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_rbac_tx" target="a_rbac_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_bus_a_act_db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;" edge="1" parent="1" source="a_act_db" target="a_done_ui">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1484" y="298" /><mxPoint x="1484" y="868" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="edge_bus_a_man_db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;" edge="1" parent="1" source="a_man_db" target="a_done_ui">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1484" y="414" /><mxPoint x="1484" y="868" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="edge_bus_a_auto_db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;" edge="1" parent="1" source="a_auto_db" target="a_done_ui">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1484" y="518" /><mxPoint x="1484" y="868" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="edge_bus_a_rbac_err" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;" edge="1" parent="1" source="a_rbac_err" target="a_done_ui">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1484" y="638" /><mxPoint x="1484" y="868" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="edge_bus_a_rbac_db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;" edge="1" parent="1" source="a_rbac_db" target="a_done_ui">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1484" y="742" /><mxPoint x="1484" y="868" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="edge_bus_a_act_err" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;" edge="1" parent="1" source="a_act_err" target="a_done_ui">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1484" y="194" /><mxPoint x="1484" y="868" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="edge_19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;fontColor=#1e293b;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_done_ui" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

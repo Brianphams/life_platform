@@ -24,7 +24,7 @@ class ScreeningCache:
 
 
 class FileScreeningCache:
-    """TTL cache for the PHP/local runtime, without a Redis dependency."""
+    """TTL cache for local development, without a Redis dependency."""
 
     def __init__(self, directory: str, ttl_seconds: int) -> None:
         self.directory = Path(directory)

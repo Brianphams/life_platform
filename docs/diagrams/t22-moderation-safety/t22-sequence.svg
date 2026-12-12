@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1152" viewBox="0 0 1540 1152" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="seq-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="seq-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="1152" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T22 · Sơ đồ Tuần tự (Sequence Diagram) — Gửi báo cáo vi phạm, Kiểm duyệt &amp; Bộ lọc 2 tầng</text>
+  <line x1="114" y1="144" x2="114" y2="1130" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <circle cx="114" cy="70" r="9.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="79.5" x2="114" y2="103" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="100" y1="88" x2="128" y2="88" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="103" x2="103" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="114" y1="103" x2="125" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <text x="114" y="136.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Thành viên</text>
+  <line x1="402" y1="144" x2="402" y2="1130" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="304" y="70" width="196" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="402" y="91.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">Giao diện Web</text><text x="402" y="107.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">(/feed · /admin)</text>
+  <line x1="766" y1="144" x2="766" y2="1130" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="661" y="70" width="210" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="766" y="91.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">API Kiểm duyệt &amp; Safety</text><text x="766" y="107.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">(NestJS + content-safety)</text>
+  <line x1="1124" y1="144" x2="1124" y2="1130" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1028" y="70" width="192" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1124" y="91.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">CSDL MariaDB &amp; AI T2</text><text x="1124" y="107.0" text-anchor="middle" font-size="11.9" font-weight="700" fill="#0f172a">(TX · Cache 24h)</text>
+  <line x1="1420" y1="144" x2="1420" y2="1130" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <circle cx="1420" cy="70" r="9.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="1420" y1="79.5" x2="1420" y2="103" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="1406" y1="88" x2="1434" y2="88" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="1420" y1="103" x2="1409" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <line x1="1420" y1="103" x2="1431" y2="119" stroke="#1e293b" stroke-width="1.6" />
+  <text x="1420" y="136.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Quản trị viên</text>
+  <rect x="64" y="164" width="1140" height="254" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,164 112,164 112,180 103,188 64,188" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="168" width="195" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="180" font-size="11.2" font-weight="700" fill="#334155">Thành viên Gửi Báo cáo Vi phạm</text>
+  <rect x="118" y="192" width="205.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="204" font-size="10.9" font-weight="600" fill="#1e293b">[Quota ≤15/24h · Không tự xóa bài]</text>
+  <rect x="64" y="434" width="1422" height="370" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,434 112,434 112,450 103,458 64,458" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="450" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">alt</text>
+  <rect x="118" y="438" width="243.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="450" font-size="11.2" font-weight="700" fill="#334155">Admin Kiểm duyệt &amp; Đồng bộ 4 Hành động</text>
+  <rect x="118" y="462" width="205.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="474" font-size="10.9" font-weight="600" fill="#1e293b">[MODERATION_REPORTS · 4 hành động]</text>
+  <line x1="64" y1="600" x2="1486" y2="600" stroke="#64748b" stroke-width="1.15" stroke-dasharray="6 4" />
+  <rect x="118" y="606" width="188.70000000000002" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="618" font-size="10.9" font-weight="600" fill="#1e293b">[KEEP → Giữ &amp; Khôi phục nếu ẩn]</text>
+  <line x1="64" y1="666" x2="1486" y2="666" stroke="#64748b" stroke-width="1.15" stroke-dasharray="6 4" />
+  <rect x="118" y="672" width="211.5" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="684" font-size="10.9" font-weight="600" fill="#1e293b">[HIDE | WARN | SUSPEND → Gỡ / Khóa]</text>
+  <rect x="64" y="822" width="1422" height="292" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,822 112,822 112,838 103,846 64,846" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="838" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="826" width="262.1" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="838" font-size="11.2" font-weight="700" fill="#334155">Cấu hình &amp; Kiểm thử Bộ lọc An toàn 2 tầng</text>
+  <rect x="118" y="850" width="200.1" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="862" font-size="10.9" font-weight="600" fill="#1e293b">[SAFETY_FILTER · Rule T1 + AI T2]</text>
+  <rect x="396" y="222" width="12" height="186" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="250" width="12" height="130" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="280" width="12" height="72" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="492" width="12" height="290" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="520" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="642" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="708" width="12" height="42" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="884" width="12" height="210" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="914" width="12" height="16" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="974" width="12" height="18" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <line x1="120" y1="226" x2="396" y2="226" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="143.7" y="207" width="228.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="219" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">1. Chọn Báo cáo, 1/7 danh mục &amp; mô tả</text>
+  <line x1="408" y1="254" x2="760" y2="254" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="478.4" y="235" width="211.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="247" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">2. POST /api/v1/moderation/reports</text>
+  <line x1="772" y1="284" x2="1118" y2="284" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="807.5" y="265" width="275" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="277" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">3. Kiểm tra quota 15/24h, trùng PENDING (409)</text>
+  <line x1="772" y1="314" x2="1118" y2="314" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="295" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="307" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">4. Đếm DISTINCT reporter ≥3 → CRITICAL (giữ bài)</text>
+  <line x1="772" y1="344" x2="1118" y2="344" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="325" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="337" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">5. TX: INSERT moderation_reports (+ HIDE cá nhân)</text>
+  <line x1="760" y1="374" x2="408" y2="374" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="458.1" y="355" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="584" y="367" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">6. HTTP 201 { report, autoHidden: false }</text>
+  <line x1="396" y1="402" x2="120" y2="402" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="135" y="383" width="246" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="395" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">7. Thông báo đã ghi nhận chờ Admin duyệt</text>
+  <line x1="1414" y1="496" x2="772" y2="496" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1146.1" y="477" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="489" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">8. GET /moderation/reports?status=PENDING</text>
+  <line x1="772" y1="524" x2="1118" y2="524" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="505" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="517" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">9. Đọc hàng đợi ưu tiên CRITICAL &amp; bản xem trước</text>
+  <line x1="772" y1="552" x2="1414" y2="552" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1166.4" y="533" width="211.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="545" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">10. Trả báo cáo + groupReportCount</text>
+  <line x1="1414" y1="582" x2="772" y2="582" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1137.4" y="563" width="269.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="575" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">11. PATCH /moderation/reports/:id { action }</text>
+  <line x1="772" y1="648" x2="1118" y2="648" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="629" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="641" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">12. TX: Khôi phục auto_hidden → sibling DISMISSED</text>
+  <line x1="772" y1="714" x2="1118" y2="714" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="695" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="707" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">13. TX: Ẩn nội dung / khóa TK &amp; thu hồi sessions</text>
+  <line x1="772" y1="744" x2="1118" y2="744" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="804.6" y="725" width="280.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="737" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">14. Đóng sibling → DELETED, gửi notify &amp; audit</text>
+  <line x1="772" y1="776" x2="1414" y2="776" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1143.2" y="757" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="769" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">15. HTTP 200 { ok: true } (+ recovery/:id)</text>
+  <line x1="1414" y1="888" x2="772" y2="888" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1166.4" y="869" width="211.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="881" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">16. GET / PUT /admin/safety-config</text>
+  <line x1="772" y1="918" x2="1118" y2="918" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="899" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="911" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">17. Lưu safety_filter_settings, cache 30s &amp; audit</text>
+  <line x1="1414" y1="950" x2="772" y2="950" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1140.3" y="931" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="943" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">18. POST /admin/safety-test { scope, text }</text>
+  <line x1="772" y1="980" x2="1118" y2="980" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="801.7" y="961" width="286.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="973" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">19. Tầng 1 (0ms) → Vùng Xám gọi AI Tầng 2 (24h)</text>
+  <line x1="772" y1="1012" x2="1414" y2="1012" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1146.1" y="993" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="1005" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">20. HTTP 200 { zone, tier, action, risk }</text>
+  <line x1="1414" y1="1046" x2="772" y2="1046" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1154.8" y="1027" width="234.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="1039" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">21. GET /admin/safety-events (30 ngày)</text>
+  <line x1="772" y1="1084" x2="1414" y2="1084" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1151.9" y="1065" width="240.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="1077" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">22. Trả log &amp; thống kê BLOCK/FLAG/TIER2</text>
+</svg>

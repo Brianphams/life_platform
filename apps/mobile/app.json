@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "HMB Life",
+    "slug": "hmb-life",
+    "version": "1.0.0",
+    "scheme": "hmblife",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "vn.hmb.life",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "vn.hmb.life"
+    },
+    "plugins": ["expo-router", "expo-secure-store", "expo-notifications"]
+  }
+}

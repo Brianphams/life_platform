@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t19-lms-er" name="T19 ER - Tài liệu Nội bộ & Company LMS">
+    <mxGraphModel dx="1540" dy="928" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="928" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tbl_company_knowledge_chunks" value="company_knowledge_chunks" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="82" width="368" height="249" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_company_knowledge_chunks_cols" value="PK id : char(36)&amp;#xa;FK company_id : char(36)&amp;#xa;topic (ONBOARDING|CULT|COMP...) : varchar&amp;#xa;title (Tiêu đề + Mục Markdown) : varchar&amp;#xa;content (≤650ch, đã lọc Inject) : text&amp;#xa;source_url ('internal://workspace/...') : varchar&amp;#xa;UQ content_hash (SHA-256) : char(64)&amp;#xa;verified (1) · visibility ('INTERNAL') : bool/enum&amp;#xa;trust_tier ('INTERNAL_ONBOARDING') : varchar&amp;#xa;status ('ACTIVE' | 'ARCHIVED') : varchar&amp;#xa;crawled_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_company_knowledge_chunks">
+          <mxGeometry y="28" width="368" height="221" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_employee_onboardings" value="employee_onboardings" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="548" width="368" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_employee_onboardings_cols" value="PK id : char(36)&amp;#xa;FK company_id : char(36)&amp;#xa;FK user_id (Nhân sự mới) : char(36)&amp;#xa;FK application_id (nullable) : char(36)&amp;#xa;FK manager_id / trainer_id : char(36)&amp;#xa;job_title / start_date : varchar/date&amp;#xa;status (PRE_BOARD..GRADUATED) : varchar&amp;#xa;checklist (3–4 mục mặc định) : json&amp;#xa;milestones_30_60_90 (30/60/90) : json&amp;#xa;progress (0..100%) / created_at : int/date" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_employee_onboardings">
+          <mxGeometry y="28" width="368" height="202" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_companies" value="companies" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="82" width="368" height="133" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_companies_cols" value="PK id : char(36)&amp;#xa;UQ slug : varchar&amp;#xa;name / org_type : varchar/enum&amp;#xa;approval_status : enum&amp;#xa;is_verified : boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_companies">
+          <mxGeometry y="28" width="368" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_company_members" value="company_members" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="296" width="368" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_company_members_cols" value="PK,FK company_id : char(36)&amp;#xa;PK,FK user_id : char(36)&amp;#xa;role (OWNER|ADMIN|HR|TRAINER) : enum&amp;#xa;department : varchar(120)&amp;#xa;permissions (ORG_ONB / ORG_LMS) : json&amp;#xa;joined_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_company_members">
+          <mxGeometry y="28" width="368" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users" value="users" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="548" width="368" height="133" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users_cols" value="PK id : char(36)&amp;#xa;UQ email / username (@handle) : varchar&amp;#xa;role (USER|CANDIDATE|REC|ADMIN) : enum&amp;#xa;deleted_at (IS NULL) : datetime(3)&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_users">
+          <mxGeometry y="28" width="368" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_learning_courses" value="learning_courses" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="82" width="368" height="249" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_learning_courses_cols" value="PK id : char(36)&amp;#xa;FK company_id (khóa nội bộ DN) : char(36)&amp;#xa;title (≤220 ký tự) : varchar(255)&amp;#xa;UQ slug ('internal-&lt;12hex&gt;') : varchar(255)&amp;#xa;category ('ONBOARDING_LMS') : varchar&amp;#xa;skill_name (≤120) / level ('INTERNAL') : varchar&amp;#xa;duration_minutes (10..600) : int&amp;#xa;summary (≤2000 ký tự) : text&amp;#xa;modules / quiz : json&amp;#xa;is_public (0 = ẩn công khai) : boolean&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_learning_courses">
+          <mxGeometry y="28" width="368" height="221" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_course_progress" value="user_course_progress" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="548" width="368" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_course_progress_cols" value="PK,FK user_id (Nhân sự học) : char(36)&amp;#xa;PK,FK course_id (Company LMS) : char(36)&amp;#xa;completed_modules : json&amp;#xa;quiz_score (nullable) : int&amp;#xa;badge_awarded : boolean&amp;#xa;status (IN_PROGRESS|COMPLETED) : varchar&amp;#xa;completed_at / updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_user_course_progress">
+          <mxGeometry y="28" width="368" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_1" value="1:N quản trị HR / L&amp;D" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_companies" target="tbl_company_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_2" value="N:1 tài khoản" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_company_members" target="tbl_users">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_3" value="1:N sổ tay INTERNAL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_companies" target="tbl_company_knowledge_chunks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_4" value="1:N lộ trình 30-60-90" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_companies" target="tbl_employee_onboardings">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="495" y="194" /><mxPoint x="495" y="604" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="rel_5" value="1:N nhân sự / quản lý" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_employee_onboardings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_6" value="1:N khóa LMS nội bộ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_companies" target="tbl_learning_courses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_7" value="1:N tiến độ học &amp; Quiz" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_learning_courses" target="tbl_user_course_progress">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_8" value="1:N học viên nội bộ" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_user_course_progress">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

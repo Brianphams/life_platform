@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1168" viewBox="0 0 1540 1168" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="seq-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="seq-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="1168" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T14 · Sơ đồ Tuần tự (Sequence Diagram) — Tạo bộ Slide NotebookLM đa nguồn, Giữ hình gốc &amp; Embed</text>
+  <line x1="108" y1="142" x2="108" y2="1142" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  
+      <g stroke="#334155" stroke-width="1.4" stroke-linecap="round" fill="none">
+        <circle cx="108" cy="68" r="9.5" fill="#ffffff" />
+        <line x1="108" y1="77.5" x2="108" y2="102" />
+        <line x1="94" y1="85" x2="122" y2="85" />
+        <line x1="108" y1="102" x2="97" y2="120" />
+        <line x1="108" y1="102" x2="119" y2="120" />
+      </g>
+      <text x="108" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Người học</text>
+  <line x1="408" y1="142" x2="408" y2="1142" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="305" y="72" width="206" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="408" y="93.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">NotebookLM Studio UI</text><text x="408" y="109.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(/career-growth)</text>
+  <line x1="766" y1="142" x2="766" y2="1142" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="663" y="72" width="206" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="766" y="93.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Edu Studio API</text><text x="766" y="109.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(NestJS + Extractor)</text>
+  <line x1="1124" y1="142" x2="1124" y2="1142" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1021" y="72" width="206" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1124" y="93.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">CSDL &amp; Đĩa SHA-256</text><text x="1124" y="109.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(MariaDB · study-sources)</text>
+  <line x1="1424" y1="142" x2="1424" y2="1142" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1321" y="72" width="206" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1424" y="93.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">AI, Vision &amp; Embed</text><text x="1424" y="109.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(LLM · Vision · 256d)</text>
+  <rect x="64" y="164" width="1422" height="312" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,164 112,164 112,180 103,188 64,188" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">loop</text>
+  <rect x="118" y="168" width="195" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="180" font-size="11.3" font-weight="700" fill="#334155">Trích xuất Đa nguồn (1..8 tệp)</text>
+  <rect x="118" y="192" width="188.70000000000002" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="204" font-size="11" font-weight="600" fill="#1e293b">[Mỗi tệp ≤ 8 MB hoặc URL nguồn]</text>
+  <rect x="64" y="832" width="1140" height="174" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,832 112,832 112,848 103,856 64,856" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="848" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="836" width="188.89999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="848" font-size="11.3" font-weight="700" fill="#334155">Tải Hình gốc (ETag 304 Cache)</text>
+  <rect x="118" y="860" width="200.1" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="872" font-size="11" font-weight="600" fill="#1e293b">[Khi hiển thị PDF_PAGE / Ảnh gốc]</text>
+  <rect x="64" y="1020" width="1140" height="110" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,1020 112,1020 112,1036 103,1044 64,1044" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="1036" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="1024" width="158.39999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="1036" font-size="11.3" font-weight="700" fill="#334155">Xóa Bộ học liệu tùy biến</text>
+  <rect x="118" y="1048" width="171.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="1060" font-size="11" font-weight="600" fill="#1e293b">[Chủ sở hữu / Admin bấm Xóa]</text>
+  <rect x="402" y="224" width="12" height="240" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="252" width="12" height="208" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="322" width="12" height="34" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1418" y="380" width="12" height="16" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="410" width="12" height="18" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="402" y="514" width="12" height="304" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="542" width="12" height="272" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="570" width="12" height="36" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1418" y="630" width="12" height="34" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="688" width="12" height="18" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1418" y="720" width="12" height="32" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="776" width="12" height="18" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="402" y="892" width="12" height="102" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="896" width="12" height="66" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="922" width="12" height="18" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="402" y="1076" width="12" height="42" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="1080" width="12" height="34" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="1102" width="12" height="12" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <line x1="114" y1="228" x2="402" y2="228" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="140.8" y="209" width="234.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="221" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">1. Chọn PDF/PPTX/DOCX/Ảnh hoặc dán URL</text>
+  <line x1="414" y1="256" x2="760" y2="256" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="449.5" y="237" width="275" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="249" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">2. POST /study-decks/extract-source (50/ngày)</text>
+  <path d="M 772 270 L 804 270 L 804 290 L 772 290" fill="none" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="810" y="271" width="255.6" height="17" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="814" y="283" font-size="11.1" font-weight="500" fill="#0f172a">3. Magic Bytes · ZIP Bomb · SSRF · SHA-256</text>
+  <line x1="772" y1="326" x2="1118" y2="326" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="816.2" y="307" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="319" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">4. Tra cứu study_source_assets theo sha256</text>
+  <line x1="1118" y1="354" x2="772" y2="354" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="807.5" y="335" width="275" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="347" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">5. HIT (trả manifest ngay) / MISS (trích mới)</text>
+  <line x1="772" y1="384" x2="1418" y2="384" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1151.9" y="365" width="240.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="377" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">6. (MISS) PPTX→PDF · unpdf · Vision OCR</text>
+  <line x1="772" y1="414" x2="1118" y2="414" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="816.2" y="395" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="407" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">7. Lưu study-sources/&lt;sha256&gt;/ &amp; upsert DB</text>
+  <line x1="760" y1="452" x2="414" y2="452" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="435" y="433" width="304" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="445" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">8. HTTP 200 { extractedText, sha256, visualPages }</text>
+  <line x1="114" y1="518" x2="402" y2="518" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="129.2" y="499" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="511" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">9. Nhập tiêu đề, chọn 5–12 slide &amp; bấm Tạo</text>
+  <line x1="414" y1="546" x2="760" y2="546" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="440.8" y="527" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="539" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">10. POST /api/v1/career-edu/study-decks/generate</text>
+  <line x1="772" y1="574" x2="1118" y2="574" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="555" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="567" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">11. Safety T1 · Trừ studyDeckMonthly · Tra cache</text>
+  <line x1="1118" y1="602" x2="772" y2="602" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="804.6" y="583" width="280.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="595" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">12. Kết quả ai_response_cache (STUDY_DECK_GEN)</text>
+  <line x1="772" y1="632" x2="1418" y2="632" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1151.9" y="613" width="240.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="625" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">13. (MISS) LLM sinh Slides, Tree &amp; Quiz</text>
+  <line x1="1418" y1="660" x2="772" y2="660" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1137.4" y="641" width="269.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="653" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">14. JSON gắn visualAsset giữ nguyên hình gốc</text>
+  <line x1="772" y1="692" x2="1118" y2="692" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="824.9" y="673" width="240.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="685" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">15. INSERT user_study_decks &amp; lưu cache</text>
+  <line x1="772" y1="722" x2="1418" y2="722" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1140.3" y="703" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="715" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">16. computeBatchEmbeddings() (1 batch 256d)</text>
+  <line x1="1418" y1="750" x2="772" y2="750" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1143.2" y="731" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="743" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">17. Trả mảng vector 256 chiều chuẩn hóa L2</text>
+  <line x1="772" y1="780" x2="1118" y2="780" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="798.8" y="761" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="773" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">18. UPSERT study_slide_embeddings (content_hash)</text>
+  <line x1="760" y1="810" x2="414" y2="810" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="437.9" y="791" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="803" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">19. HTTP 201 { id, slideCount, preservedVisuals }</text>
+  <line x1="414" y1="896" x2="760" y2="896" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="452.4" y="877" width="269.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="889" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">20. GET /career-edu/assets/:sha256/:fileName</text>
+  <line x1="772" y1="926" x2="1118" y2="926" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="804.6" y="907" width="280.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="919" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">21. Kiểm tra path-traversal &amp; đọc tệp trên đĩa</text>
+  <line x1="760" y1="956" x2="414" y2="956" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="455.3" y="937" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="949" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">22. HTTP 200 binary / 304 (ETag, immutable)</text>
+  <line x1="402" y1="988" x2="114" y2="988" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="137.9" y="969" width="240.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="981" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">23. Hiển thị Slide hình gốc, Cây &amp; Quiz</text>
+  <line x1="414" y1="1082" x2="760" y2="1082" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="449.5" y="1063" width="275" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="1075" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">24. DELETE /api/v1/career-edu/study-decks/:id</text>
+  <line x1="772" y1="1110" x2="1118" y2="1110" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="801.7" y="1091" width="286.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="1103" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">25. Xóa learning_nodes, slide_embeddings &amp; deck</text>
+</svg>

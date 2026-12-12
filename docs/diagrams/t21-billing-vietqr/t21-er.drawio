@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t21-billing-er" name="T21 ER - Gói dịch vụ & VietQR">
+    <mxGraphModel dx="1540" dy="936" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="936" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tbl_user_subscriptions" value="user_subscriptions" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="82" width="368" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_subscriptions_cols" value="PK id : char(36)&amp;#xa;FK,UQ user_id (1:0..1 B2C) : char(36)&amp;#xa;FK plan_code : varchar(40)&amp;#xa;billing_cycle (MON|YEAR|LIFE) : enum&amp;#xa;status (ACTIVE|EXP|CANCEL) : enum&amp;#xa;started_at / expires_at : datetime(3)&amp;#xa;FK granted_by (Admin / user) : char(36)&amp;#xa;updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_user_subscriptions">
+          <mxGeometry y="28" width="368" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users" value="users" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="346" width="368" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users_cols" value="PK id : char(36)&amp;#xa;UQ email / username : varchar&amp;#xa;role (USER|CAND|REC|ADMIN) : enum&amp;#xa;admin_permissions (MONETIZE) : json" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_users">
+          <mxGeometry y="28" width="368" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ai_daily_usage" value="ai_daily_usage" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="530" width="368" height="113" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ai_daily_usage_cols" value="PK,FK user_id : char(36)&amp;#xa;PK usage_date (UTC_DATE) : date&amp;#xa;PK feature (7 khóa AI quota) : varchar(40)&amp;#xa;used_count / updated_at : int/date" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_ai_daily_usage">
+          <mxGeometry y="28" width="368" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_notifications" value="notifications" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="726" width="368" height="151" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_notifications_cols" value="PK id : char(36)&amp;#xa;FK user_id : char(36)&amp;#xa;type ('SUBSCRIPTION_ACTIVE') : varchar&amp;#xa;title / body : varchar/text&amp;#xa;data ({ planCode, url }) : json&amp;#xa;is_read / created_at : bool/date" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_notifications">
+          <mxGeometry y="28" width="368" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_subscription_plans" value="subscription_plans" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="82" width="368" height="209" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_subscription_plans_cols" value="PK code (FREE|PRO|ELITE|STR|GRW|ENT) : varchar(40)&amp;#xa;audience ('B2C' | 'B2B') : enum&amp;#xa;name / tagline : varchar&amp;#xa;price_monthly_vnd : bigint&amp;#xa;price_yearly_vnd (-25%) : bigint&amp;#xa;quotas (JSON 7 AI / cvCredits) : json&amp;#xa;features (JSON danh sách) : json&amp;#xa;sort_order / is_active : int/bool&amp;#xa;updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_subscription_plans">
+          <mxGeometry y="28" width="368" height="181" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_billing_orders" value="billing_orders" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="346" width="368" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_billing_orders_cols" value="PK id : char(36)&amp;#xa;FK user_id / company_id (B2B) : char(36)&amp;#xa;FK plan_code · audience (B2C|B2B) : varchar/enum&amp;#xa;billing_cycle (MONTHLY|YEARLY) : enum&amp;#xa;amount_vnd : bigint&amp;#xa;payment_method (VIETQR|WAL|GRT) : enum&amp;#xa;UQ reference_code (HMBLIFE-xxx) : varchar(64)&amp;#xa;status (PENDING|PAID|REJ|CANC) : enum&amp;#xa;note / approved_by : varchar/char&amp;#xa;paid_at / created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_billing_orders">
+          <mxGeometry y="28" width="368" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_admin_audit_log" value="admin_audit_log" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="726" width="368" height="151" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_admin_audit_log_cols" value="PK id : char(36)&amp;#xa;FK actor_id (Admin) : char(36)&amp;#xa;action (ORDER_APPROVE|REJECT|...) : varchar(64)&amp;#xa;target_type ('BILLING_ORDER'|PLAN) : varchar(32)&amp;#xa;target_id : char(36)&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_admin_audit_log">
+          <mxGeometry y="28" width="368" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_company_wallets" value="company_wallets" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="346" width="368" height="151" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_company_wallets_cols" value="PK,FK company_id (B2B) : char(36)&amp;#xa;balance_vnd : bigint&amp;#xa;total_deposited / spent_vnd : bigint&amp;#xa;plan_tier (STARTER|GROWTH|ENT) : varchar&amp;#xa;cv_credits (+monthlyCvCredits) : int&amp;#xa;updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_company_wallets">
+          <mxGeometry y="28" width="368" height="123" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_wallet_transactions" value="wallet_transactions" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="626" width="368" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_wallet_transactions_cols" value="PK id : char(36)&amp;#xa;FK company_id / actor_id : char(36)&amp;#xa;kind ('PLAN_UPGRADE') : varchar&amp;#xa;amount_vnd (-amountVnd) : bigint&amp;#xa;balance_after_vnd : bigint&amp;#xa;reference_code (HMBLIFE-B2B-x) : varchar&amp;#xa;note / created_at : text/date" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_wallet_transactions">
+          <mxGeometry y="28" width="368" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_1" value="1:0..1 gói cá nhân" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_user_subscriptions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_2" value="1:N bộ đếm hạn mức" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_ai_daily_usage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_3" value="1:N đơn mua gói" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_subscription_plans" target="tbl_billing_orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_4" value="1:N nhật ký đối soát" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_billing_orders" target="tbl_admin_audit_log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_5" value="1:N gói B2C hiệu lực" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_subscription_plans" target="tbl_user_subscriptions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_6" value="1:N tạo đơn hàng" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_billing_orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_7" value="1:N báo kích hoạt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_billing_orders" target="tbl_notifications">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="495" y="540" /><mxPoint x="495" y="804" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="rel_8" value="B2B nâng tier / trừ ví" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_company_wallets" target="tbl_billing_orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_9" value="PLAN_UPGRADE (-VND)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_billing_orders" target="tbl_wallet_transactions">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1045" y="540" /><mxPoint x="1045" y="706" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="rel_10" value="1:N sao kê nâng cấp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_company_wallets" target="tbl_wallet_transactions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,7 +1,5 @@
 # Local toolchain
 .tools/
-apps/php/vendor/
-apps/php/storage/
 apps/ai-service/.screening-cache/
 .screening-cache/
 
@@ -14,7 +12,6 @@ venv/
 
 # Environment files
 .env
-.env.php
 .env.local
 .env.*.local
 
@@ -26,3 +23,17 @@ Thumbs.db
 
 # Logs
 *.log
+
+# TypeScript workspaces
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+.npm-cache/
+.local/
+.vercel/
+.vercel
+.env*

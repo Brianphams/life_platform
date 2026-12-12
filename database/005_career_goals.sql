@@ -1,0 +1,20 @@
+CREATE TABLE career_goals (
+  id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  user_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  title VARCHAR(300) NOT NULL,
+  target_role VARCHAR(160) NOT NULL,
+  target_salary VARCHAR(120) NULL,
+  target_company VARCHAR(160) NULL,
+  deadline DATE NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'IN_PROGRESS',
+  progress TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  milestones JSON NOT NULL,
+  skill_gaps JSON NOT NULL,
+  ai_advice JSON NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  KEY career_goals_user_updated (user_id, updated_at),
+  CONSTRAINT career_goals_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT career_goals_status_check CHECK (status IN ('IN_PROGRESS','COMPLETED')),
+  CONSTRAINT career_goals_progress_check CHECK (progress <= 100)
+) ENGINE=InnoDB;

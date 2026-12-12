@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1040" viewBox="0 0 1560 1040" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="cf-one" viewBox="0 0 14 14" refX="7" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <line x1="5" y1="2" x2="5" y2="12" stroke="#334155" stroke-width="1.6" />
+      <line x1="9" y1="2" x2="9" y2="12" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-zero-one" viewBox="0 0 18 14" refX="14" refY="7" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="5" cy="7" r="3" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+      <line x1="12" y1="2" x2="12" y2="12" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-many" viewBox="0 0 18 14" refX="15" refY="7" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="4" cy="7" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+      <path d="M 8 7 L 17 2 M 8 7 L 17 7 M 8 7 L 17 12" fill="none" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1560" height="1040" fill="#ffffff" />
+  <text x="780" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T10 · Mô hình Thực thể Liên kết con (ER Diagram) — Ứng tuyển, Sàng lọc AI, Lưu tin &amp; Theo dõi đơn</text>
+  <text x="780" y="55" text-anchor="middle" font-size="12" fill="#475569">Ký hiệu Crow's Foot (Chân quạ) · 11 bảng thực tế trong MariaDB (RecruitmentController, Worker &amp; ToolsController)</text>
+  <rect x="28" y="82" width="308" height="134" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 28 110 L 28 87 Q 28 82 33 82 L 331 82 Q 336 82 336 87 L 336 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="182" y="101" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">notifications</text>
+  <text x="36" y="125.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="72" y="125.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="328" y="125.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="36" y="144.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="72" y="144.5" font-size="10.7" font-weight="400" fill="#0f172a">user_id</text>
+  <text x="328" y="144.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="72" y="164.0" font-size="10.7" font-weight="400" fill="#0f172a">type (AI_SCREENING_DONE|...)</text>
+  <text x="328" y="164.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="72" y="183.5" font-size="10.7" font-weight="400" fill="#0f172a">title / body / data</text>
+  <text x="328" y="183.5" text-anchor="end" font-size="9.8" fill="#64748b">text/json</text>
+  <text x="72" y="203.0" font-size="10.7" font-weight="400" fill="#0f172a">is_read / created_at</text>
+  <text x="328" y="203.0" text-anchor="end" font-size="9.8" fill="#64748b">bool/date</text>
+  <rect x="28" y="278" width="308" height="95" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 28 306 L 28 283 Q 28 278 33 278 L 331 278 Q 336 278 336 283 L 336 306 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="182" y="297" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">saved_external_jobs</text>
+  <text x="36" y="321.0" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="72" y="321.0" font-size="10.7" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="328" y="321.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="36" y="340.5" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="72" y="340.5" font-size="10.7" font-weight="600" fill="#0f172a">external_job_id</text>
+  <text x="328" y="340.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="72" y="360.0" font-size="10.7" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="328" y="360.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="28" y="446" width="308" height="153" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 28 474 L 28 451 Q 28 446 33 446 L 331 446 Q 336 446 336 451 L 336 474 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="182" y="465" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">external_jobs</text>
+  <text x="36" y="489.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="72" y="489.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="328" y="489.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="72" y="508.5" font-size="10.7" font-weight="400" fill="#0f172a">source (topcv|itviec|...)</text>
+  <text x="328" y="508.5" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="72" y="528.0" font-size="10.7" font-weight="400" fill="#0f172a">title / company</text>
+  <text x="328" y="528.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="72" y="547.5" font-size="10.7" font-weight="400" fill="#0f172a">salary / location</text>
+  <text x="328" y="547.5" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="72" y="567.0" font-size="10.7" font-weight="400" fill="#0f172a">url / jd / skills</text>
+  <text x="328" y="567.0" text-anchor="end" font-size="9.8" fill="#64748b">text/json</text>
+  <text x="72" y="586.5" font-size="10.7" font-weight="400" fill="#0f172a">is_active / crawled_at</text>
+  <text x="328" y="586.5" text-anchor="end" font-size="9.8" fill="#64748b">bool/date</text>
+  <rect x="28" y="752" width="308" height="95" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 28 780 L 28 757 Q 28 752 33 752 L 331 752 Q 336 752 336 757 L 336 780 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="182" y="771" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">saved_jobs</text>
+  <text x="36" y="795.0" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="72" y="795.0" font-size="10.7" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="328" y="795.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="36" y="814.5" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="72" y="814.5" font-size="10.7" font-weight="600" fill="#0f172a">job_id</text>
+  <text x="328" y="814.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="72" y="834.0" font-size="10.7" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="328" y="834.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="614" y="82" width="330" height="153" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 614 110 L 614 87 Q 614 82 619 82 L 939 82 Q 944 82 944 87 L 944 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="779" y="101" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">users</text>
+  <text x="622" y="125.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="658" y="125.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="936" y="125.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="622" y="144.5" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="658" y="144.5" font-size="10.7" font-weight="400" fill="#0f172a">email / username</text>
+  <text x="936" y="144.5" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="658" y="164.0" font-size="10.7" font-weight="400" fill="#0f172a">role (CANDIDATE|RECRUITER|...)</text>
+  <text x="936" y="164.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="658" y="183.5" font-size="10.7" font-weight="400" fill="#0f172a">star_tier (NONE|GREEN|BLUE|GOLD)</text>
+  <text x="936" y="183.5" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="658" y="203.0" font-size="10.7" font-weight="400" fill="#0f172a">verification_status</text>
+  <text x="936" y="203.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="658" y="222.5" font-size="10.7" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="936" y="222.5" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="614" y="304" width="330" height="192" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 614 332 L 614 309 Q 614 304 619 304 L 939 304 Q 944 304 944 309 L 944 332 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="779" y="323" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">jobs</text>
+  <text x="622" y="347.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="658" y="347.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="936" y="347.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="622" y="366.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="658" y="366.5" font-size="10.7" font-weight="400" fill="#0f172a">company_id / created_by</text>
+  <text x="936" y="366.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="658" y="386.0" font-size="10.7" font-weight="400" fill="#0f172a">title / description</text>
+  <text x="936" y="386.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar/text</text>
+  <text x="658" y="405.5" font-size="10.7" font-weight="400" fill="#0f172a">job_type / level / is_remote</text>
+  <text x="936" y="405.5" text-anchor="end" font-size="9.8" fill="#64748b">varchar/bool</text>
+  <text x="658" y="425.0" font-size="10.7" font-weight="400" fill="#0f172a">min_salary / max_salary</text>
+  <text x="936" y="425.0" text-anchor="end" font-size="9.8" fill="#64748b">int</text>
+  <text x="658" y="444.5" font-size="10.7" font-weight="400" fill="#0f172a">location / required_skills</text>
+  <text x="936" y="444.5" text-anchor="end" font-size="9.8" fill="#64748b">varchar/json</text>
+  <text x="658" y="464.0" font-size="10.7" font-weight="400" fill="#0f172a">status (DRAFT|ACTIVE|CLOSED)</text>
+  <text x="936" y="464.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="658" y="483.5" font-size="10.7" font-weight="400" fill="#0f172a">published_at / expires_at</text>
+  <text x="936" y="483.5" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="614" y="576" width="330" height="251" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 614 604 L 614 581 Q 614 576 619 576 L 939 576 Q 944 576 944 581 L 944 604 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="779" y="595" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">applications</text>
+  <text x="622" y="619.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="658" y="619.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="936" y="619.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="622" y="638.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="658" y="638.5" font-size="10.7" font-weight="400" fill="#0f172a">job_id (UQ theo candidate)</text>
+  <text x="936" y="638.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="622" y="658.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="658" y="658.0" font-size="10.7" font-weight="400" fill="#0f172a">candidate_id</text>
+  <text x="936" y="658.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="622" y="677.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="658" y="677.5" font-size="10.7" font-weight="400" fill="#0f172a">cv_file_id</text>
+  <text x="936" y="677.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="622" y="697.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="658" y="697.0" font-size="10.7" font-weight="400" fill="#0f172a">assigned_hr_id (tải thấp nhất)</text>
+  <text x="936" y="697.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="658" y="716.5" font-size="10.7" font-weight="400" fill="#0f172a">cover_letter</text>
+  <text x="936" y="716.5" text-anchor="end" font-size="9.8" fill="#64748b">text</text>
+  <text x="658" y="736.0" font-size="10.7" font-weight="400" fill="#0f172a">status (APPLIED..HIRED|WITHDRAWN)</text>
+  <text x="936" y="736.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="658" y="755.5" font-size="10.7" font-weight="400" fill="#0f172a">sla_due_at (+48 giờ)</text>
+  <text x="936" y="755.5" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <text x="658" y="775.0" font-size="10.7" font-weight="400" fill="#0f172a">first_contacted_at</text>
+  <text x="936" y="775.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <text x="658" y="794.5" font-size="10.7" font-weight="400" fill="#0f172a">interview_scheduled_at</text>
+  <text x="936" y="794.5" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <text x="658" y="814.0" font-size="10.7" font-weight="400" fill="#0f172a">applied_at / rejection_reason</text>
+  <text x="936" y="814.0" text-anchor="end" font-size="9.8" fill="#64748b">date/varchar</text>
+  <rect x="1226" y="82" width="306" height="153" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1226 110 L 1226 87 Q 1226 82 1231 82 L 1527 82 Q 1532 82 1532 87 L 1532 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1379" y="101" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">cv_files</text>
+  <text x="1234" y="125.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1270" y="125.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="1524" y="125.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1234" y="144.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1270" y="144.5" font-size="10.7" font-weight="400" fill="#0f172a">user_id</text>
+  <text x="1524" y="144.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1270" y="164.0" font-size="10.7" font-weight="400" fill="#0f172a">file_url</text>
+  <text x="1524" y="164.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="1270" y="183.5" font-size="10.7" font-weight="400" fill="#0f172a">file_name / file_size</text>
+  <text x="1524" y="183.5" text-anchor="end" font-size="9.8" fill="#64748b">varchar/big</text>
+  <text x="1270" y="203.0" font-size="10.7" font-weight="400" fill="#0f172a">is_primary</text>
+  <text x="1524" y="203.0" text-anchor="end" font-size="9.8" fill="#64748b">boolean</text>
+  <text x="1270" y="222.5" font-size="10.7" font-weight="400" fill="#0f172a">extracted_text (≤200k)</text>
+  <text x="1524" y="222.5" text-anchor="end" font-size="9.8" fill="#64748b">longtext</text>
+  <rect x="1226" y="282" width="306" height="173" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1226 310 L 1226 287 Q 1226 282 1231 282 L 1527 282 Q 1532 282 1532 287 L 1532 310 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1379" y="301" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">ai_screening_results</text>
+  <text x="1234" y="325.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1270" y="325.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="1524" y="325.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1234" y="344.5" font-size="9.5" font-weight="700" fill="#1e293b">FK,UQ</text>
+  <text x="1270" y="344.5" font-size="10.7" font-weight="400" fill="#0f172a">application_id</text>
+  <text x="1524" y="344.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1270" y="364.0" font-size="10.7" font-weight="400" fill="#0f172a">overall_score / grade</text>
+  <text x="1524" y="364.0" text-anchor="end" font-size="9.8" fill="#64748b">decimal/char</text>
+  <text x="1270" y="383.5" font-size="10.7" font-weight="400" fill="#0f172a">skill / exp / edu / other_score</text>
+  <text x="1524" y="383.5" text-anchor="end" font-size="9.8" fill="#64748b">decimal</text>
+  <text x="1270" y="403.0" font-size="10.7" font-weight="400" fill="#0f172a">matched_skills / missing_skills</text>
+  <text x="1524" y="403.0" text-anchor="end" font-size="9.8" fill="#64748b">json</text>
+  <text x="1270" y="422.5" font-size="10.7" font-weight="400" fill="#0f172a">strengths / concerns / explanation</text>
+  <text x="1524" y="422.5" text-anchor="end" font-size="9.8" fill="#64748b">json/text</text>
+  <text x="1270" y="442.0" font-size="10.7" font-weight="400" fill="#0f172a">model_version / processing_ms</text>
+  <text x="1524" y="442.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar/int</text>
+  <rect x="1226" y="502" width="306" height="134" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1226 530 L 1226 507 Q 1226 502 1231 502 L 1527 502 Q 1532 502 1532 507 L 1532 530 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1379" y="521" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">application_status_history</text>
+  <text x="1234" y="545.0" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="1270" y="545.0" font-size="10.7" font-weight="600" fill="#0f172a">application_id</text>
+  <text x="1524" y="545.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1234" y="564.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1270" y="564.5" font-size="10.7" font-weight="600" fill="#0f172a">changed_at</text>
+  <text x="1524" y="564.5" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <text x="1234" y="584.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1270" y="584.0" font-size="10.7" font-weight="600" fill="#0f172a">to_status</text>
+  <text x="1524" y="584.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="1270" y="603.5" font-size="10.7" font-weight="400" fill="#0f172a">from_status / changed_by</text>
+  <text x="1524" y="603.5" text-anchor="end" font-size="9.8" fill="#64748b">enum/char</text>
+  <text x="1270" y="623.0" font-size="10.7" font-weight="400" fill="#0f172a">note</text>
+  <text x="1524" y="623.0" text-anchor="end" font-size="9.8" fill="#64748b">text</text>
+  <rect x="1226" y="684" width="306" height="192" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1226 712 L 1226 689 Q 1226 684 1231 684 L 1527 684 Q 1532 684 1532 689 L 1532 712 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1379" y="703" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">offers</text>
+  <text x="1234" y="727.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1270" y="727.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="1524" y="727.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1234" y="746.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1270" y="746.5" font-size="10.7" font-weight="400" fill="#0f172a">application_id</text>
+  <text x="1524" y="746.5" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1270" y="766.0" font-size="10.7" font-weight="400" fill="#0f172a">salary_amount / currency</text>
+  <text x="1524" y="766.0" text-anchor="end" font-size="9.8" fill="#64748b">int/varchar</text>
+  <text x="1270" y="785.5" font-size="10.7" font-weight="400" fill="#0f172a">start_date / response_deadline</text>
+  <text x="1524" y="785.5" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <text x="1270" y="805.0" font-size="10.7" font-weight="400" fill="#0f172a">status (PENDING|ACCEPTED|...)</text>
+  <text x="1524" y="805.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="1270" y="824.5" font-size="10.7" font-weight="400" fill="#0f172a">decline_reason / note</text>
+  <text x="1524" y="824.5" text-anchor="end" font-size="9.8" fill="#64748b">text</text>
+  <text x="1270" y="844.0" font-size="10.7" font-weight="400" fill="#0f172a">created_by</text>
+  <text x="1524" y="844.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1270" y="863.5" font-size="10.7" font-weight="400" fill="#0f172a">responded_at / updated_at</text>
+  <text x="1524" y="863.5" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <path d="M 614 148 L 336 148" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="418.6" y="126" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="475" y="138" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N nhận thông báo</text>
+  <path d="M 614 186 L 454 186 L 454 326 L 336 326" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="477.6" y="164" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="534" y="176" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N lưu việc ngoài</text>
+  <path d="M 182 446 L 182 373" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="198.4" y="400" width="79.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="238" y="412" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N được lưu</text>
+  <path d="M 614 216 L 516 216 L 516 786 L 336 786" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="369.6" y="764" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="426" y="776" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N lưu tin nội bộ</text>
+  <path d="M 614 452 L 562 452 L 562 822 L 336 822" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="397.2" y="800" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="448" y="812" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N tin được lưu</text>
+  <path d="M 779 235 L 779 304" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="789.8" y="260" width="146.39999999999998" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="863" y="272" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N tạo tin (created_by)</text>
+  <path d="M 779 496 L 779 576" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="790.6" y="526" width="140.79999999999998" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="861" y="538" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N nhận hồ sơ (job_id)</text>
+  <path d="M 944 136 L 1226 136" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="1014.6" y="114" width="140.79999999999998" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1085" y="126" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N sở hữu CV (user_id)</text>
+  <path d="M 944 184 L 996 184 L 996 616 L 944 616" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="996.4" y="162" width="107.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1050" y="174" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N ứng viên / HR</text>
+  <path d="M 1226 214 L 1054 214 L 1054 666 L 944 666" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="1092" y="192" width="96" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1140" y="204" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N đính kèm CV</text>
+  <path d="M 944 716 L 1114 716 L 1114 370 L 1226 370" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-zero-one)" />
+  <rect x="1124.8" y="348" width="90.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1170" y="360" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:0..1 điểm AI</text>
+  <path d="M 944 766 L 1170 766 L 1170 570 L 1226 570" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="981" y="744" width="152" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1057" y="756" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:1..N lịch sử trạng thái</text>
+  <path d="M 944 812 L 1226 812" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-zero-one)" />
+  <rect x="989.4" y="790" width="191.2" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1085" y="802" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:0..1 thư mời nhận việc (Offer)</text>
+  <rect x="28" y="920" width="1504" height="96" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="50" y="948" font-size="11.8" font-weight="700" fill="#0f172a">Ghi chú kỹ thuật T10:</text>
+  <text x="192" y="948" font-size="11.4" fill="#334155">• Nộp hồ sơ (POST /applications) khóa jobs (FOR UPDATE), chống nộp trùng (job_id, candidate_id), gán HR tải thấp nhất (sla_due_at = +48h) &amp; đẩy task_queue (kind='SCREEN').</text>
+  <text x="192" y="970" font-size="11.4" fill="#334155">• Worker AI claim hàng đợi bằng FOR UPDATE SKIP LOCKED (tối đa 3 lần thử), lưu ai_screening_results, chuyển trạng thái sang HR_REVIEW &amp; gửi thông báo AI_SCREENING_DONE.</text>
+  <text x="192" y="992" font-size="11.4" fill="#334155">• Ứng viên có thể rút đơn (WITHDRAWN, tự từ chối Offer PENDING), nộp lại (POST .../reapply), lưu tin (saved_jobs / saved_external_jobs / job_alerts) hoặc nhận Offer (tạo employee_onboardings).</text>
+</svg>

@@ -5,12 +5,13 @@ weights) are unavailable, all helpers degrade to a no-op so the rule-based
 pipeline keeps working without semantic enrichment.
 """
 import logging
+import os
 from functools import lru_cache
 from typing import List, Optional
 
 logger = logging.getLogger(__name__)
 
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+MODEL_NAME = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
 SIMILARITY_THRESHOLD = 0.72
 
 
@@ -56,3 +57,22 @@ def semantic_matches(candidates: List[str], reference: List[str]) -> List[str]:
         if best >= SIMILARITY_THRESHOLD:
             matched.append(cand)
     return matched
+
+
+def rank_documents(query: str, documents: List[str]) -> Optional[List[float]]:
+    """Return dense multilingual cosine similarity scores for each document against query."""
+    model = _load_model()
+    if model is None or not query.strip() or not documents:
+        return None
+    try:
+        prefix_q = f"query: {query}" if "e5" in MODEL_NAME.lower() else query
+        prefix_d = [
+            f"passage: {doc}" if "e5" in MODEL_NAME.lower() else doc
+            for doc in documents
+        ]
+        q_emb = model.encode([prefix_q], convert_to_numpy=True)[0]
+        d_embs = model.encode(prefix_d, convert_to_numpy=True)
+        return [round(max(0.0, _cosine(q_emb, d_embs[i])), 4) for i in range(len(documents))]
+    except Exception as exc:  # pragma: no cover
+        logger.warning("Embedding rank failed: %s", exc)
+        return None

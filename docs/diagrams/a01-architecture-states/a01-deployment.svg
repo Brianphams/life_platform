@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="940" viewBox="0 0 1540 940" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="dep-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="940" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">A01.1 · Sơ đồ Triển khai (UML Deployment Diagram) — Kiến trúc Hạ tầng &amp; Vận hành HMB Life</text>
+  <text x="770" y="55" text-anchor="middle" font-size="11.8" fill="#475569">Mô hình triển khai thực tế theo scripts/host-life.mjs, apps/web (:3200), apps/api (:3102), apps/ai-service (:8000) và MariaDB (:3306)</text>
+  <polygon points="32,102 44,90 306,90 294,102" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="294,102 306,90 306,384 294,396" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="32" y="102" width="262" height="294" fill="#fafafa" stroke="#334155" stroke-width="1.35" />
+  <line x1="32" y1="144" x2="294" y2="144" stroke="#cbd5e1" stroke-width="1" />
+  <text x="163" y="118" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;device&gt;&gt;</text>
+  <text x="163" y="136" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Thiết bị Người dùng</text>
+  <rect x="48" y="158" width="230" height="108" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 260 165 L 268 165 L 272 169 L 272 179 L 260 179 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 268 165 L 268 169 L 272 169" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="58" y="176" font-size="11.1" font-weight="700" fill="#0f172a">Trình duyệt Web (Desktop / Mobile)</text>
+  <text x="58" y="192" font-size="9.9" fill="#334155">• Giao diện React / Next.js SPA</text>
+  <text x="58" y="206.5" font-size="9.9" fill="#334155">• Web Audio API (VoiceRecorder)</text>
+  <text x="58" y="221" font-size="9.9" fill="#334155">• Browser SpeechSynthesis Fallback</text>
+  <text x="58" y="235.5" font-size="9.9" fill="#334155">• SSE EventSource (Gia sư AI Stream)</text>
+  <text x="58" y="250" font-size="9.9" fill="#334155">• HTTP-only Cookies &amp; CSRF Token</text>
+  <rect x="48" y="280" width="230" height="100" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 260 287 L 268 287 L 272 291 L 272 301 L 260 301 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 268 287 L 268 291 L 272 291" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="58" y="298" font-size="11.1" font-weight="700" fill="#0f172a">4 Nhóm Tác nhân Truy cập</text>
+  <text x="58" y="314" font-size="9.9" fill="#334155">• Khách vãng lai (Guest)</text>
+  <text x="58" y="328.5" font-size="9.9" fill="#334155">• Thành viên / Ứng viên / Học viên</text>
+  <text x="58" y="343" font-size="9.9" fill="#334155">• Doanh nghiệp / HR (Org RBAC 10 quyền)</text>
+  <text x="58" y="357.5" font-size="9.9" fill="#334155">• Quản trị viên (Admin RBAC 10 quyền)</text>
+  <polygon points="32,476 44,464 306,464 294,476" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="294,476 306,464 306,750 294,762" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="32" y="476" width="262" height="286" fill="#fafafa" stroke="#334155" stroke-width="1.35" />
+  <line x1="32" y1="518" x2="294" y2="518" stroke="#cbd5e1" stroke-width="1" />
+  <text x="163" y="492" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;cloud / edge&gt;&gt;</text>
+  <text x="163" y="510" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Cổng HTTPS Công khai</text>
+  <rect x="48" y="534" width="230" height="112" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 260 541 L 268 541 L 272 545 L 272 555 L 260 555 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 268 541 L 268 545 L 272 545" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="58" y="552" font-size="11.1" font-weight="700" fill="#0f172a">ngrok HTTPS Edge / Reverse Proxy</text>
+  <text x="58" y="568" font-size="9.9" fill="#334155">• Kết thúc TLS 1.3 (LIFE_PUBLIC_URL)</text>
+  <text x="58" y="582.5" font-size="9.9" fill="#334155">• Bảo vệ origin &amp; tiêu đề bảo mật</text>
+  <text x="58" y="597" font-size="9.9" fill="#334155">• Chuyển tiếp mọi yêu cầu Web/API</text>
+  <text x="58" y="611.5" font-size="9.9" fill="#334155">  về cổng loopback 127.0.0.1:3200</text>
+  <text x="58" y="626" font-size="9.9" fill="#334155">• Không mở trực tiếp DB / AI ra Internet</text>
+  <rect x="48" y="660" width="230" height="86" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 260 667 L 268 667 L 272 671 L 272 681 L 260 681 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 268 667 L 268 671 L 272 671" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="58" y="678" font-size="11.1" font-weight="700" fill="#0f172a">Chính sách Bảo mật Tầng Biên</text>
+  <text x="58" y="694" font-size="9.9" fill="#334155">• X-Content-Type-Options: nosniff</text>
+  <text x="58" y="708.5" font-size="9.9" fill="#334155">• Referrer-Policy: strict-origin</text>
+  <text x="58" y="723" font-size="9.9" fill="#334155">• Rate Limit đăng nhập &amp; báo cáo</text>
+  <polygon points="368,94 382,80 1082,80 1068,94" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="1068,94 1082,80 1082,766 1068,780" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="368" y="94" width="700" height="686" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <line x1="368" y1="136" x2="1068" y2="136" stroke="#cbd5e1" stroke-width="1" />
+  <text x="718" y="110" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;server · Windows / Linux Host&gt;&gt;</text>
+  <text x="718" y="128" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Máy chủ Ứng dụng HMB Life (scripts/host-life.mjs · Process Supervisor)</text>
+  <polygon points="392,162 401,153 691,153 682,162" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="682,162 691,153 691,401 682,410" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="392" y="162" width="290" height="248" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <line x1="392" y1="204" x2="682" y2="204" stroke="#cbd5e1" stroke-width="1" />
+  <text x="537" y="178" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;executionEnvironment&gt;&gt;</text>
+  <text x="537" y="196" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Node.js 22 · Next.js (:3200)</text>
+  <rect x="406" y="218" width="262" height="104" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 650 225 L 658 225 L 662 229 L 662 239 L 650 239 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 658 225 L 658 229 L 662 229" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="416" y="236" font-size="11.1" font-weight="700" fill="#0f172a">@talentflow/web (apps/web)</text>
+  <text x="416" y="252" font-size="9.9" fill="#334155">• 26 nhóm route App Router (/feed,</text>
+  <text x="416" y="266.5" font-size="9.9" fill="#334155">  /jobs, /ai-coach, /workspace, /admin)</text>
+  <text x="416" y="281" font-size="9.9" fill="#334155">• SSR + Client Proxy (PUBLIC_API_ORIGIN)</text>
+  <text x="416" y="295.5" font-size="9.9" fill="#334155">• Hot-reload theo .next/BUILD_ID (4s)</text>
+  <rect x="406" y="334" width="262" height="62" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 650 341 L 658 341 L 662 345 L 662 355 L 650 355 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 658 341 L 658 345 L 662 345" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="416" y="352" font-size="11.1" font-weight="700" fill="#0f172a">Tối ưu Giao diện &amp; Đa chủ đề</text>
+  <text x="416" y="368" font-size="9.9" fill="#334155">• 5 gam màu + Sáng/Tối/Thiết bị</text>
+  <text x="416" y="382.5" font-size="9.9" fill="#334155">• Khung xem PDF/Slide giữ hình gốc</text>
+  <polygon points="748,162 757,153 1055,153 1046,162" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="1046,162 1055,153 1055,497 1046,506" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="748" y="162" width="298" height="344" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <line x1="748" y1="204" x2="1046" y2="204" stroke="#cbd5e1" stroke-width="1" />
+  <text x="897" y="178" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;executionEnvironment&gt;&gt;</text>
+  <text x="897" y="196" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Node.js 22 · NestJS (:3102)</text>
+  <rect x="762" y="218" width="270" height="128" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1014 225 L 1022 225 L 1026 229 L 1026 239 L 1014 239 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1022 225 L 1022 229 L 1026 229" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="772" y="236" font-size="11.1" font-weight="700" fill="#0f172a">@talentflow/api (dist/main.js)</text>
+  <text x="772" y="252" font-size="9.9" fill="#334155">• 12 Domain Controllers (REST + SSE)</text>
+  <text x="772" y="266.5" font-size="9.9" fill="#334155">• AiGateway (CircuitBreaker 5 lỗi/60s)</text>
+  <text x="772" y="281" font-size="9.9" fill="#334155">• AiCache L1 RAM LRU (≤600 mục, &lt;1ms)</text>
+  <text x="772" y="295.5" font-size="9.9" fill="#334155">• ContentSafety 2 tầng &amp; RankingEngine</text>
+  <text x="772" y="310" font-size="9.9" fill="#334155">• Dual RBAC (10 Admin + 10 Org quyền)</text>
+  <text x="772" y="324.5" font-size="9.9" fill="#334155">• Tự khởi động lại khi dist/main.js đổi</text>
+  <rect x="762" y="358" width="270" height="74" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1014 365 L 1022 365 L 1026 369 L 1026 379 L 1014 379 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1022 365 L 1022 369 L 1026 369" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="772" y="376" font-size="11.1" font-weight="700" fill="#0f172a">Background Worker (worker.ts)</text>
+  <text x="772" y="392" font-size="9.9" fill="#334155">• Poll task_queue (SKIP LOCKED, retry ≤3)</text>
+  <text x="772" y="406.5" font-size="9.9" fill="#334155">• Xử lý SCREEN, CRAWL &amp; ALERTS bất đồng bộ</text>
+  <rect x="762" y="442" width="270" height="50" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1014 449 L 1022 449 L 1026 453 L 1026 463 L 1014 463 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1022 449 L 1022 453 L 1026 453" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="772" y="460" font-size="11.1" font-weight="700" fill="#0f172a">@talentflow/contracts</text>
+  <text x="772" y="476" font-size="9.9" fill="#334155">• Kiểu dữ liệu &amp; schema dùng chung Web/API</text>
+  <polygon points="392,476 401,467 691,467 682,476" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="682,476 691,467 691,745 682,754" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="392" y="476" width="290" height="278" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <line x1="392" y1="518" x2="682" y2="518" stroke="#cbd5e1" stroke-width="1" />
+  <text x="537" y="492" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;executionEnvironment&gt;&gt;</text>
+  <text x="537" y="510" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Python · FastAPI (:8000)</text>
+  <rect x="406" y="532" width="262" height="114" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 650 539 L 658 539 L 662 543 L 662 553 L 650 553 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 658 539 L 658 543 L 662 543" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="416" y="550" font-size="11.1" font-weight="700" fill="#0f172a">apps/ai-service (CV Screening)</text>
+  <text x="416" y="566" font-size="9.9" fill="#334155">• POST /extract: trích xuất PDF / DOCX</text>
+  <text x="416" y="580.5" font-size="9.9" fill="#334155">• POST /screen: chấm khớp CV–JD</text>
+  <text x="416" y="595" font-size="9.9" fill="#334155">  (40% KN · 30% Exp · 20% HV · 10% Ngữ cảnh)</text>
+  <text x="416" y="609.5" font-size="9.9" fill="#334155">• Xếp hạng A+ → D &amp; điểm thiếu hụt</text>
+  <text x="416" y="624" font-size="9.9" fill="#334155">• SHA-256 Cache kết quả 24 giờ</text>
+  <rect x="406" y="658" width="262" height="80" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 650 665 L 658 665 L 662 669 L 662 679 L 650 679 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 658 665 L 658 669 L 662 669" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="416" y="676" font-size="11.1" font-weight="700" fill="#0f172a">Bộ phân tích &amp; Vector cục bộ</text>
+  <text x="416" y="692" font-size="9.9" fill="#334155">• parsers.py, scoring.py, embeddings.py</text>
+  <text x="416" y="706.5" font-size="9.9" fill="#334155">• Đóng gói sẵn Dockerfile &amp; pytest suite</text>
+  <text x="416" y="721" font-size="9.9" fill="#334155">• Dự phòng deterministic khi offline</text>
+  <polygon points="748,566 757,557 1055,557 1046,566" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="1046,566 1055,557 1055,745 1046,754" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="748" y="566" width="298" height="188" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <line x1="748" y1="608" x2="1046" y2="608" stroke="#cbd5e1" stroke-width="1" />
+  <text x="897" y="582" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;storage&gt;&gt;</text>
+  <text x="897" y="600" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Lưu trữ Cục bộ (.local/private)</text>
+  <rect x="762" y="622" width="270" height="118" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1014 629 L 1022 629 L 1026 633 L 1026 643 L 1014 643 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1022 629 L 1022 633 L 1026 633" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="772" y="640" font-size="11.1" font-weight="700" fill="#0f172a">Tệp cấu hình, Đệm âm thanh &amp; Tài sản</text>
+  <text x="772" y="656" font-size="9.9" fill="#334155">• ai-config.json (quyền 0600, che API Key)</text>
+  <text x="772" y="670.5" font-size="9.9" fill="#334155">• tts-cache/ (đệm giọng đọc ≤150 WAV/MP3)</text>
+  <text x="772" y="685" font-size="9.9" fill="#334155">• study-assets/ (ảnh &amp; trang slide gốc)</text>
+  <text x="772" y="699.5" font-size="9.9" fill="#334155">• cv_uploads/ (tệp CV PDF/DOCX an toàn)</text>
+  <text x="772" y="714" font-size="9.9" fill="#334155">• .local/life-logs/ (nhật ký tiến trình)</text>
+  <polygon points="1144,102 1156,90 1510,90 1498,102" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="1498,102 1510,90 1510,410 1498,422" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="1144" y="102" width="354" height="320" fill="#fafafa" stroke="#334155" stroke-width="1.35" />
+  <line x1="1144" y1="144" x2="1498" y2="144" stroke="#cbd5e1" stroke-width="1" />
+  <text x="1321" y="118" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;database · 127.0.0.1:3306&gt;&gt;</text>
+  <text x="1321" y="136" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">MariaDB 10.x (CSDL talentflow)</text>
+  <rect x="1160" y="160" width="322" height="118" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1464 167 L 1472 167 L 1476 171 L 1476 181 L 1464 181 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1472 167 L 1472 171 L 1476 171" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="1170" y="178" font-size="11.1" font-weight="700" fill="#0f172a">84 Bảng InnoDB (15 tệp Migration SQL)</text>
+  <text x="1170" y="194" font-size="9.9" fill="#334155">• Giao dịch ACID &amp; khóa dòng FOR UPDATE</text>
+  <text x="1170" y="208.5" font-size="9.9" fill="#334155">• Tách biệt rõ 6 nhóm nghiệp vụ (T01–T24)</text>
+  <text x="1170" y="223" font-size="9.9" fill="#334155">• Lưu phiên auth_sessions &amp; admin_audit_log</text>
+  <text x="1170" y="237.5" font-size="9.9" fill="#334155">• Lưu tệp nhị phân stored_file_contents</text>
+  <text x="1170" y="252" font-size="9.9" fill="#334155">• Hàng đợi task_queue (FOR UPDATE SKIP LOCKED)</text>
+  <rect x="1160" y="290" width="322" height="114" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1464 297 L 1472 297 L 1476 301 L 1476 311 L 1464 311 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1472 297 L 1472 301 L 1476 301" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="1170" y="308" font-size="11.1" font-weight="700" fill="#0f172a">Tầng AI Cache L2/L3 &amp; Vector Embedding</text>
+  <text x="1170" y="324" font-size="9.9" fill="#334155">• ai_response_cache (L2 SHA-256 Exact &amp;</text>
+  <text x="1170" y="338.5" font-size="9.9" fill="#334155">  L3 Cosine 256 chiều cho 9 tác vụ AI)</text>
+  <text x="1170" y="353" font-size="9.9" fill="#334155">• study_slide_embeddings (vector slide 256d)</text>
+  <text x="1170" y="367.5" font-size="9.9" fill="#334155">• ai_eval_logs (độ trễ, token, trích dẫn)</text>
+  <polygon points="1144,488 1156,476 1510,476 1498,488" fill="#f1f5f9" stroke="#334155" stroke-width="1.25" />
+  <polygon points="1498,488 1510,476 1510,768 1498,780" fill="#e2e8f0" stroke="#334155" stroke-width="1.25" />
+  <rect x="1144" y="488" width="354" height="292" fill="#fafafa" stroke="#334155" stroke-width="1.35" />
+  <line x1="1144" y1="530" x2="1498" y2="530" stroke="#cbd5e1" stroke-width="1" />
+  <text x="1321" y="504" text-anchor="middle" font-size="10.2" font-style="italic" fill="#475569">&lt;&lt;external cloud services&gt;&gt;</text>
+  <text x="1321" y="522" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">Nhà cung cấp AI &amp; Thanh toán</text>
+  <rect x="1160" y="544" width="322" height="74" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1464 551 L 1472 551 L 1476 555 L 1476 565 L 1464 565 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1472 551 L 1472 555 L 1476 555" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="1170" y="562" font-size="11.1" font-weight="700" fill="#0f172a">OpenAI Cloud API (HTTPS)</text>
+  <text x="1170" y="578" font-size="9.9" fill="#334155">• gpt-5.6-luna / gpt-5.4-mini (Text &amp; JSON)</text>
+  <text x="1170" y="592.5" font-size="9.9" fill="#334155">• text-embedding-3-small (256 chiều)</text>
+  <rect x="1160" y="628" width="322" height="74" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1464 635 L 1472 635 L 1476 639 L 1476 649 L 1464 649 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1472 635 L 1472 639 L 1476 639" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="1170" y="646" font-size="11.1" font-weight="700" fill="#0f172a">Google Gemini API (HTTPS)</text>
+  <text x="1170" y="662" font-size="9.9" fill="#334155">• Gemini 3.5 / 3.1 Flash-Lite (Text &amp; STT)</text>
+  <text x="1170" y="676.5" font-size="9.9" fill="#334155">• Gemini 3.8 Flash-Lite TTS (Giọng Việt Top 1)</text>
+  <rect x="1160" y="712" width="322" height="54" rx="5" fill="#ffffff" stroke="#475569" stroke-width="1.15" />
+  <path d="M 1464 719 L 1472 719 L 1476 723 L 1476 733 L 1464 733 Z" fill="#f8fafc" stroke="#475569" stroke-width="1" />
+  <path d="M 1472 719 L 1472 723 L 1476 723" fill="none" stroke="#475569" stroke-width="0.9" />
+  <text x="1170" y="730" font-size="11.1" font-weight="700" fill="#0f172a">VietQR / Ngân hàng MB Bank</text>
+  <text x="1170" y="746" font-size="9.9" fill="#334155">• Sinh mã QR chuyển khoản &amp; đối chiếu Admin</text>
+  <path d="M 163 396 L 163 464" fill="none" stroke="#1e293b" stroke-width="1.35" marker-start="url(#dep-arrow)" marker-end="url(#dep-arrow)" />
+  <rect x="174.625" y="420" width="98.75" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="224" y="432.5" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">HTTPS / TLS 1.3</text>
+  <path d="M 306 574 L 336 574 L 336 286 L 392 286" fill="none" stroke="#1e293b" stroke-width="1.35" marker-start="url(#dep-arrow)" marker-end="url(#dep-arrow)" />
+  <rect x="300.75" y="424" width="70.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="336" y="436.5" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">HTTP :3200</text>
+  <path d="M 691 286 L 748 286" fill="none" stroke="#1e293b" stroke-width="1.35" marker-start="url(#dep-arrow)" marker-end="url(#dep-arrow)" />
+  <rect x="690.4" y="258" width="59.2" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="720" y="270.5" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">REST/SSE</text>
+  <path d="M 748 438 L 720 438 L 720 594 L 691 594" fill="none" stroke="#1e293b" stroke-width="1.35" marker-start="url(#dep-arrow)" marker-end="url(#dep-arrow)" />
+  <rect x="684.75" y="504" width="70.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="720" y="516.5" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">HTTP :8000</text>
+  <path d="M 897 506 L 897 557" fill="none" stroke="#1e293b" stroke-width="1.35" marker-start="url(#dep-arrow)" marker-end="url(#dep-arrow)" />
+  <rect x="912.275" y="522" width="87.45" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="956" y="534.5" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">FS I/O (0600)</text>
+  <path d="M 1055 276 L 1144 276" fill="none" stroke="#1e293b" stroke-width="1.35" marker-start="url(#dep-arrow)" marker-end="url(#dep-arrow)" />
+  <rect x="1067.575" y="248" width="64.85" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1100" y="260.5" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">SQL :3306</text>
+  <path d="M 1055 444 L 1106 444 L 1106 614 L 1144 614" fill="none" stroke="#1e293b" stroke-width="1.35" stroke-dasharray="6 4" marker-start="url(#dep-arrow)" marker-end="url(#dep-arrow)" />
+  <rect x="1073.575" y="516" width="64.85" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1106" y="528.5" text-anchor="middle" font-size="10.2" font-weight="600" fill="#1e293b">HTTPS API</text>
+  <rect x="32" y="814" width="1466" height="102" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="765" y="836" text-anchor="middle" font-size="11.6" font-weight="700" fill="#0f172a">Ranh giới Bảo mật &amp; Cơ chế Giám sát Triển khai Thực tế (host-life.mjs · ai-gateway.ts)</text>
+  <text x="48" y="858" font-size="9.9" font-weight="700" fill="#1e293b">Cô lập Loopback 127.0.0.1:</text>
+  <text x="242" y="858" font-size="9.9" fill="#334155">MariaDB (:3306), NestJS API (:3102) và FastAPI (:8000) chỉ lắng nghe trên loopback nội bộ; duy nhất cổng Web (:3200) nối ra HTTPS Edge.</text>
+  <text x="48" y="878" font-size="9.9" font-weight="700" fill="#1e293b">Zero Audio Retention &amp; Key 0600:</text>
+  <text x="242" y="878" font-size="9.9" fill="#334155">Âm thanh phỏng vấn STT xử lý trực tiếp trên RAM (không lưu file ghi âm); khóa OpenAI/Gemini lưu tại .local/private/ai-config.json (0600).</text>
+  <text x="48" y="898" font-size="9.9" font-weight="700" fill="#1e293b">Tự phục hồi &amp; Hot-Reload:</text>
+  <text x="242" y="898" font-size="9.9" fill="#334155">host-life.mjs tự động giám sát và khởi động lại mysqld/api/web sau 5s nếu ngắt; tự reload khi phát hiện BUILD_ID hoặc dist/main.js mới (chu kỳ 4s).</text>
+</svg>

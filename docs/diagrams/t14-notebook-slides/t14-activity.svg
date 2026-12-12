@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1030" viewBox="0 0 1520 1030" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1520" height="1030" fill="#ffffff" />
+  <text x="760" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T14 · Sơ đồ Hoạt động (Activity Diagram) — Tạo bộ Slide NotebookLM đa nguồn (Giữ hình gốc &amp; Embed)</text>
+  <rect x="24" y="56" width="352" height="952" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="24" y="56" width="352" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="200" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Người học (User)</text>
+  <rect x="376" y="56" width="356" height="952" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="376" y="56" width="356" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="554" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">NotebookLM Studio UI (/career-growth)</text>
+  <rect x="732" y="56" width="384" height="952" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="732" y="56" width="384" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="924" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">API Bóc tách, An toàn &amp; Hạn mức</text>
+  <rect x="1116" y="56" width="380" height="952" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="1116" y="56" width="380" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="1306" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Lưu trữ SHA-256, AI &amp; MariaDB</text>
+  <circle cx="200" cy="122" r="13" fill="#1e293b" />
+  <rect x="54" y="168" width="292" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="200" y="192.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Tải tối đa 8 nguồn (PDF/PPTX/DOCX/Ảnh ≤8MB),</text><text x="200" y="207.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">dán URL hoặc ghi chú văn bản (≤ 120k ký tự)</text>
+  <rect x="407" y="169" width="294" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="192.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Gửi từng tài liệu qua POST .../extract-source</text><text x="554" y="207.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(hạn mức 50 nguồn/ngày theo tài khoản)</text>
+  <rect x="765" y="167" width="318" height="58" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="184.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Kiểm tra Magic Bytes, chống ZIP Bomb</text><text x="924" y="199.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(≤350 tệp / 24MB), chống SSRF URL &amp;</text><text x="924" y="215.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">tính mã băm SHA-256 nội dung tệp</text>
+  <rect x="1148" y="169" width="316" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="192.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Tra cứu study_source_assets theo sha256</text><text x="1306" y="207.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; xác minh tệp gốc tồn tại trên đĩa</text>
+  <polygon points="1306,278 1399,310 1306,342 1213,310" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="306.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">SHA-256 đã lưu</text><text x="1306" y="320.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">trước đó?</text>
+  <rect x="765" y="277" width="318" height="66" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="298.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">PPTX→PDF (PowerPoint/LibreOffice) · PDF (unpdf)</text><text x="924" y="313.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">· Ảnh (Gemini Vision OCR) → lưu study-sources/</text><text x="924" y="329.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&lt;sha256&gt;/ &amp; ghi visual_manifest_json vào DB</text>
+  <rect x="407" y="401" width="294" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="424.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Đặt tiêu đề (3–180 ký tự), số slide (5–12),</text><text x="554" y="439.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">phong cách &amp; gửi POST /study-decks/generate</text>
+  <rect x="765" y="398" width="318" height="60" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="424.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Kiểm duyệt An toàn Tầng 1 (evaluateContentSafety)</text><text x="924" y="439.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; trừ hạn mức studyDeckMonthly (ai_daily_usage)</text>
+  <polygon points="924,510 1017,542 924,574 831,542" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="538.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">An toàn &amp; còn</text><text x="924" y="552.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">hạn mức tháng?</text>
+  <rect x="415" y="516" width="278" height="52" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="538.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Báo lỗi HTTP 400 (nội dung vi phạm)</text><text x="554" y="553.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">hoặc HTTP 429 (hết lượt tạo tháng)</text>
+  <rect x="1148" y="514" width="316" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="538.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Tra cứu ai_response_cache theo nội dung</text><text x="1306" y="553.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">tổng hợp (task_type='STUDY_DECK_GEN')</text>
+  <polygon points="1306,625 1397,656 1306,687 1215,656" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="659.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Cache Deck HIT?</text>
+  <rect x="765" y="623" width="318" height="66" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="644.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">generateCustomStudyDeck(): ghép giữ hình gốc</text><text x="924" y="659.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(≤60 trang PDF_PAGE / IMAGE / PPTX), gọi LLM</text><text x="924" y="675.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">sinh Slides, Cây kiến thức &amp; Quiz (có fallback)</text>
+  <rect x="1148" y="746" width="316" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="770.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Lưu bộ học liệu vào user_study_decks</text><text x="1306" y="785.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; cập nhật kết quả vào ai_response_cache</text>
+  <rect x="1148" y="857" width="316" height="62" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="876.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">indexCourseSlideEmbeddings(): 1 batch 256d</text><text x="1306" y="891.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(OpenAI/Gemini/Local-256) theo content_hash</text><text x="1306" y="907.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">→ upsert bảng study_slide_embeddings</text>
+  <rect x="765" y="859" width="318" height="58" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="876.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Phục vụ hình gốc GET /career-edu/assets/:sha256</text><text x="924" y="891.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">/:fileName (chống path-traversal, ETag 304,</text><text x="924" y="907.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">immutable, X-Content-Type-Options: nosniff)</text>
+  <rect x="405" y="860" width="298" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="884.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Mở NotebookLM Studio tương tác (Slide giữ</text><text x="554" y="899.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">hình gốc, Cây kiến thức &amp; Quiz sẵn sàng)</text>
+  <circle cx="200" cy="968" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <circle cx="200" cy="968" r="8.5" fill="#1e293b" />
+  <path d="M 200 135 L 200 168" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 346 196 L 407 196" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 701 196 L 765 196" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1083 196 L 1148 196" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1306 223 L 1306 278" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1213 310 L 1083 310" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1096.4" y="285" width="103.2" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1148" y="297.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[MISS · Bóc mới]</text>
+  <path d="M 1306 342 L 1306 372 L 554 372 L 554 401" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1312.95" y="346" width="86.10000000000001" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1356" y="358.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[HIT · 0 OCR]</text>
+  <path d="M 924 343 L 924 372" fill="none" stroke="#334155" stroke-width="1.28" />
+  <path d="M 701 428 L 765 428" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 924 458 L 924 510" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 831 542 L 693 542" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="726.65" y="517" width="74.7" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="764" y="529.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[400 / 429]</text>
+  <path d="M 415 542 L 200 542 L 200 954" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="207.25" y="744" width="97.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="256" y="756.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">Dừng tạo bộ học</text>
+  <path d="M 1017 542 L 1148 542" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1053.2" y="517" width="57.6" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1082" y="529.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Hợp lệ]</text>
+  <path d="M 1306 570 L 1306 625" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1306 687 L 1306 746" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1309.25" y="706" width="97.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1358" y="718.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[HIT · 0 token]</text>
+  <path d="M 1215 656 L 1083 656" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1126.9" y="631" width="46.2" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1150" y="643.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[MISS]</text>
+  <path d="M 924 689 L 924 774 L 1148 774" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1306 802 L 1306 857" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1148 888 L 1083 888" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 765 888 L 703 888" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 554 916 L 554 968 L 214 968" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+</svg>
