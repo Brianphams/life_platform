@@ -1,0 +1,185 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t14-notebook-sequence" name="T14 Sequence - Slide NotebookLM">
+    <mxGraphModel dx="1540" dy="1168" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1168" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lf_user" value="Người học" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;strokeColor=#334155;fillColor=#ffffff;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="58" width="36" height="1084" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_web" value="NotebookLM Studio UI&amp;#xa;(/career-growth)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="72" width="206" height="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_api" value="Edu Studio API&amp;#xa;(NestJS + Extractor)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="663" y="72" width="206" height="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_store" value="CSDL &amp; Đĩa SHA-256&amp;#xa;(MariaDB · study-sources)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1021" y="72" width="206" height="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_ai" value="AI, Vision &amp; Embed&amp;#xa;(LLM · Vision · 256d)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1321" y="72" width="206" height="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_extract" value="loop Trích xuất Đa nguồn (1..8 tệp)" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="164" width="1422" height="312" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_assets" value="opt Tải Hình gốc (ETag 304 Cache)" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="832" width="1140" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_del" value="opt Xóa Bộ học liệu tùy biến" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="1020" width="1140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="msg_1" value="1. Chọn PDF/PPTX/DOCX/Ảnh hoặc dán URL" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="114" y="228" as="sourcePoint" />
+            <mxPoint x="402" y="228" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_2" value="2. POST /study-decks/extract-source (50/ngày)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="256" as="sourcePoint" />
+            <mxPoint x="760" y="256" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_3" value="3. Magic Bytes · ZIP Bomb · SSRF · SHA-256" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=4;endArrow=block;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="270" as="sourcePoint" />
+            <mxPoint x="772" y="290" as="targetPoint" />
+            <Array as="points"><mxPoint x="804" y="270" /><mxPoint x="804" y="290" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_4" value="4. Tra cứu study_source_assets theo sha256" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="326" as="sourcePoint" />
+            <mxPoint x="1118" y="326" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_5" value="5. HIT (trả manifest ngay) / MISS (trích mới)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1118" y="354" as="sourcePoint" />
+            <mxPoint x="772" y="354" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_6" value="6. (MISS) PPTX→PDF · unpdf · Vision OCR" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="384" as="sourcePoint" />
+            <mxPoint x="1418" y="384" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_7" value="7. Lưu study-sources/&lt;sha256&gt;/ &amp; upsert DB" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="414" as="sourcePoint" />
+            <mxPoint x="1118" y="414" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_8" value="8. HTTP 200 { extractedText, sha256, visualPages }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="452" as="sourcePoint" />
+            <mxPoint x="414" y="452" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_9" value="9. Nhập tiêu đề, chọn 5–12 slide &amp; bấm Tạo" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="114" y="518" as="sourcePoint" />
+            <mxPoint x="402" y="518" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_10" value="10. POST /api/v1/career-edu/study-decks/generate" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="546" as="sourcePoint" />
+            <mxPoint x="760" y="546" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_11" value="11. Safety T1 · Trừ studyDeckMonthly · Tra cache" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="574" as="sourcePoint" />
+            <mxPoint x="1118" y="574" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_12" value="12. Kết quả ai_response_cache (STUDY_DECK_GEN)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1118" y="602" as="sourcePoint" />
+            <mxPoint x="772" y="602" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_13" value="13. (MISS) LLM sinh Slides, Tree &amp; Quiz" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="632" as="sourcePoint" />
+            <mxPoint x="1418" y="632" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_14" value="14. JSON gắn visualAsset giữ nguyên hình gốc" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1418" y="660" as="sourcePoint" />
+            <mxPoint x="772" y="660" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_15" value="15. INSERT user_study_decks &amp; lưu cache" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="692" as="sourcePoint" />
+            <mxPoint x="1118" y="692" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_16" value="16. computeBatchEmbeddings() (1 batch 256d)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="722" as="sourcePoint" />
+            <mxPoint x="1418" y="722" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_17" value="17. Trả mảng vector 256 chiều chuẩn hóa L2" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1418" y="750" as="sourcePoint" />
+            <mxPoint x="772" y="750" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_18" value="18. UPSERT study_slide_embeddings (content_hash)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="780" as="sourcePoint" />
+            <mxPoint x="1118" y="780" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_19" value="19. HTTP 201 { id, slideCount, preservedVisuals }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="810" as="sourcePoint" />
+            <mxPoint x="414" y="810" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_20" value="20. GET /career-edu/assets/:sha256/:fileName" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="896" as="sourcePoint" />
+            <mxPoint x="760" y="896" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_21" value="21. Kiểm tra path-traversal &amp; đọc tệp trên đĩa" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="926" as="sourcePoint" />
+            <mxPoint x="1118" y="926" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_22" value="22. HTTP 200 binary / 304 (ETag, immutable)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="956" as="sourcePoint" />
+            <mxPoint x="414" y="956" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_23" value="23. Hiển thị Slide hình gốc, Cây &amp; Quiz" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="402" y="988" as="sourcePoint" />
+            <mxPoint x="114" y="988" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_24" value="24. DELETE /api/v1/career-edu/study-decks/:id" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="414" y="1082" as="sourcePoint" />
+            <mxPoint x="760" y="1082" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_25" value="25. Xóa learning_nodes, slide_embeddings &amp; deck" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="1110" as="sourcePoint" />
+            <mxPoint x="1118" y="1110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

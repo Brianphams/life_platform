@@ -1,0 +1,183 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t02-login-sequence" name="T02 Sequence - Dang nhap & Phien">
+    <mxGraphModel dx="1520" dy="1116" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1116" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lf_member" value="Thành viên" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;strokeColor=#334155;fillColor=#ffffff;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="102" y="58" width="36" height="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_web" value="Giao diện Web&amp;#xa;(Next.js /auth/sign-in)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="371" y="72" width="208" height="1016" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_api" value="IdentityController&amp;#xa;(NestJS API)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="806" y="72" width="208" height="1016" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_db" value="CSDL MariaDB&amp;#xa;(users / auth_sessions)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1246" y="72" width="208" height="1016" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_login" value="alt Kết quả xác thực Đăng nhập" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="66" y="396" width="1390" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_refresh" value="alt Kết quả kiểm tra Refresh Token (Transaction FOR UPDATE)" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="384" y="720" width="1072" height="156" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_logout" value="opt Đăng xuất chủ động (SignOutButton)" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="66" y="894" width="1390" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="msg_1" value="1. Nhập Email hoặc @username + Mật khẩu" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="126" y="170" as="sourcePoint" />
+            <mxPoint x="469" y="170" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_2" value="2. GET /api/v1/auth/csrf" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="481" y="198" as="sourcePoint" />
+            <mxPoint x="904" y="198" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_3" value="3. Set-Cookie csrf_token + trả { csrfToken }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="224" as="sourcePoint" />
+            <mxPoint x="481" y="224" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_4" value="4. POST /api/v1/auth/login (X-CSRF-Token + payload)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="481" y="254" as="sourcePoint" />
+            <mxPoint x="904" y="254" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_5" value="5. Xác thực Origin, CSRF (HMAC) &amp; Rate Limit (12/15p)" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=4;endArrow=block;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="264" as="sourcePoint" />
+            <mxPoint x="916" y="286" as="targetPoint" />
+            <Array as="points"><mxPoint x="954" y="264" /><mxPoint x="954" y="286" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_6" value="6. Tra users (email/username) &amp; fallback username_redirects" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="316" as="sourcePoint" />
+            <mxPoint x="1344" y="316" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_7" value="7. Trả bản ghi user (deleted_at / suspended_at IS NULL)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1344" y="342" as="sourcePoint" />
+            <mxPoint x="916" y="342" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_8" value="8. So khớp mật khẩu bằng bcryptjs.compare() (constant-time)" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=4;endArrow=block;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="354" as="sourcePoint" />
+            <mxPoint x="916" y="376" as="targetPoint" />
+            <Array as="points"><mxPoint x="954" y="354" /><mxPoint x="954" y="376" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_9" value="9a. HTTP 401 Unauthorized hoặc 429 Too Many Requests" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="462" as="sourcePoint" />
+            <mxPoint x="481" y="462" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_10" value="9b. INSERT auth_sessions (access_hash 1h, refresh_hash 30d)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="518" as="sourcePoint" />
+            <mxPoint x="1344" y="518" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_11" value="9c. Set-Cookie access_token &amp; refresh_token (HTTP-only) · 200" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="542" as="sourcePoint" />
+            <mxPoint x="481" y="542" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_12" value="10. GET /api/v1/auth/me (tự động gửi Cookie access_token)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="481" y="568" as="sourcePoint" />
+            <mxPoint x="904" y="568" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_13" value="11. Xác thực phiên &amp; tải company_members, company_invitations" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="592" as="sourcePoint" />
+            <mxPoint x="1344" y="592" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_14" value="12. Trả { user, adminPermissions, companies[], pendingInvites }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="614" as="sourcePoint" />
+            <mxPoint x="481" y="614" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_15" value="13. Điều hướng sang ?next=... hoặc /feed" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="469" y="636" as="sourcePoint" />
+            <mxPoint x="126" y="636" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_16" value="14. POST /api/v1/auth/refresh (Cookie refresh_token + CSRF)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="481" y="678" as="sourcePoint" />
+            <mxPoint x="904" y="678" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_17" value="15. BEGIN TX: SELECT auth_sessions WHERE id=? FOR UPDATE" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="704" as="sourcePoint" />
+            <mxPoint x="1344" y="704" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_18" value="16a. Thu hồi phiên cũ (revoked_at) &amp; INSERT auth_sessions mới" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="778" as="sourcePoint" />
+            <mxPoint x="1344" y="778" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_19" value="16b. Set-Cookie access_token &amp; refresh_token mới · HTTP 200" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="800" as="sourcePoint" />
+            <mxPoint x="481" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_20" value="16c. HTTP 401 Unauthorized → Web chuyển /auth/sign-in?next=..." style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="860" as="sourcePoint" />
+            <mxPoint x="481" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_21" value="17. Bấm nút Đăng xuất" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="126" y="964" as="sourcePoint" />
+            <mxPoint x="469" y="964" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_22" value="18. GET /auth/csrf → POST /api/v1/auth/logout" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="481" y="990" as="sourcePoint" />
+            <mxPoint x="904" y="990" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_23" value="19. UPDATE auth_sessions SET revoked_at = UTC_TIMESTAMP(3)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="916" y="1014" as="sourcePoint" />
+            <mxPoint x="1344" y="1014" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_24" value="20. Xóa Cookie access_token &amp; refresh_token (maxAge = 0)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="904" y="1038" as="sourcePoint" />
+            <mxPoint x="481" y="1038" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_25" value="21. Điều hướng về /auth/sign-in (window.location.replace)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="469" y="1060" as="sourcePoint" />
+            <mxPoint x="126" y="1060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

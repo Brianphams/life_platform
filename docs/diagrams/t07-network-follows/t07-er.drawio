@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t07-network-er" name="T07 ER - Ket noi & Theo doi">
+    <mxGraphModel dx="1540" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ent_connections" value="connections" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="46" y="88" width="390" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_connections_cols" value="[PK] id : char(36)&amp;#xa;[FK] requester_id : char(36)&amp;#xa;[FK] addressee_id : char(36)&amp;#xa;status (PENDING|ACCEPTED|BLOCKED) : enum" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_connections">
+          <mxGeometry y="28" width="390" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_connection_dismissals" value="connection_dismissals" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="46" y="344" width="390" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_connection_dismissals_cols" value="[PK,FK] user_id : char(36)&amp;#xa;[PK,FK] dismissed_user_id : char(36)&amp;#xa;created_at (ẩn gợi ý 30 ngày) : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_connection_dismissals">
+          <mxGeometry y="28" width="390" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_privacy_settings" value="privacy_settings" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="46" y="598" width="390" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_privacy_settings_cols" value="[PK,FK] user_id : char(36)&amp;#xa;profile_visibility (PUBLIC|...) : varchar(20)&amp;#xa;show_connections : boolean&amp;#xa;allow_messages : varchar(20)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_privacy_settings">
+          <mxGeometry y="28" width="390" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_users" value="users" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="575" y="88" width="390" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_users_cols" value="[PK] id : char(36)&amp;#xa;[UQ] username : varchar(64)&amp;#xa;is_verified / star_tier : bool/enum&amp;#xa;verification_status : enum&amp;#xa;deleted_at / suspended_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_users">
+          <mxGeometry y="28" width="390" height="117" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_user_profiles" value="user_profiles" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="575" y="356" width="390" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_user_profiles_cols" value="[PK,FK] user_id : char(36)&amp;#xa;full_name : varchar(120)&amp;#xa;[UQ] public_slug : varchar(64)&amp;#xa;headline / location : varchar&amp;#xa;avatar_url : varchar" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_user_profiles">
+          <mxGeometry y="28" width="390" height="117" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_notifications" value="notifications" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="575" y="616" width="390" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_notifications_cols" value="[PK] id : char(36)&amp;#xa;[FK] user_id : char(36)&amp;#xa;type (CONNECTION_REQUEST|ACCEPTED) : varchar&amp;#xa;title / body / data (json) : text/json&amp;#xa;is_read / created_at : bool/date" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_notifications">
+          <mxGeometry y="28" width="390" height="117" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_user_follows" value="user_follows" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1104" y="88" width="390" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_user_follows_cols" value="[PK,FK] follower_id : char(36)&amp;#xa;[PK,FK] followed_id : char(36)&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_user_follows">
+          <mxGeometry y="28" width="390" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_company_followers" value="company_followers" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1104" y="344" width="390" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_company_followers_cols" value="[PK,FK] user_id : char(36)&amp;#xa;[PK,FK] company_id : char(36)&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_company_followers">
+          <mxGeometry y="28" width="390" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_companies" value="companies" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1104" y="598" width="390" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_companies_cols" value="[PK] id : char(36)&amp;#xa;name / slug : varchar&amp;#xa;industry / is_verified : varchar/bool&amp;#xa;approval_status : varchar(20)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_companies">
+          <mxGeometry y="28" width="390" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="er_1" value="1:N kết nối (2 chiều)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_connections">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_2" value="1:N bỏ qua" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_connection_dismissals">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="480" y="182" /><mxPoint x="480" y="395.5" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_3" value="1:1 riêng tư" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERmandOne;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_privacy_settings">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="528" y="210" /><mxPoint x="528" y="660" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_4" value="1:1 hồ sơ hiển thị" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERmandOne;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_user_profiles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_5" value="1:N theo dõi (1 chiều)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_user_follows">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_6" value="1:N theo dõi DN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_company_followers">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1060" y="182" /><mxPoint x="1060" y="395.5" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_7" value="1:N thông báo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_notifications">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1004" y="210" /><mxPoint x="1004" y="688.5" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_8" value="1:N người theo dõi DN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_companies" target="ent_company_followers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

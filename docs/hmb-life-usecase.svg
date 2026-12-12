@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1130" viewBox="0 0 1520 1130" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="uml-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 L 2.2 5 z" fill="#4b5563" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1520" height="1130" fill="#ffffff" />
+  <rect x="251" y="26" width="480" height="508" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" />
+  <text x="491" y="51" text-anchor="middle" font-size="14.5" font-weight="700" fill="#111827">Nền tảng &amp; Cộng đồng</text>
+  
+  <g stroke="#374151" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="108" cy="244" r="10.5" fill="#ffffff" />
+    <line x1="108" y1="254.5" x2="108" y2="284" />
+    <line x1="92" y1="264" x2="124" y2="264" />
+    <line x1="108" y1="284" x2="95" y2="306" />
+    <line x1="108" y1="284" x2="121" y2="306" />
+  </g>
+  <text x="108" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">Thành viên / Khách</text>
+  <path d="M 132.0 251.6 C 190.0 240.3, 235.0 90.0, 277.0 90.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="90" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="94.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Đăng ký &amp; Đăng nhập tài khoản</text>
+  <path d="M 132.0 254.7 C 190.0 246.7, 235.0 141.0, 277.0 141.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="141" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="145.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Khôi phục mật khẩu</text>
+  <path d="M 132.0 257.8 C 190.0 253.2, 235.0 192.0, 277.0 192.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="192" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="196.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Quản lý hồ sơ cá nhân &amp; cài đặt</text>
+  <path d="M 132.0 260.9 C 190.0 259.6, 235.0 243.0, 277.0 243.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="243" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="247.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Tìm kiếm việc làm, công ty &amp; thành viên</text>
+  <path d="M 132.0 264.0 C 190.0 266.1, 235.0 294.0, 277.0 294.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="294" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="298.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Đăng &amp; tương tác bài viết bảng tin</text>
+  <path d="M 132.0 267.1 C 190.0 272.6, 235.0 345.0, 277.0 345.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="345" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="349.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Kết nối &amp; theo dõi mạng lưới</text>
+  <path d="M 132.0 270.2 C 190.0 279.0, 235.0 396.0, 277.0 396.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="396" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="400.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Nhắn tin trực tiếp 1-1 &amp; trò chuyện nhóm</text>
+  <path d="M 132.0 273.3 C 190.0 285.5, 235.0 447.0, 277.0 447.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="447" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="451.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Gửi báo cáo nội dung &amp; tài khoản vi phạm</text>
+  <path d="M 132.0 276.4 C 190.0 291.9, 235.0 498.0, 277.0 498.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="498" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="502.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Nâng cấp gói dịch vụ &amp; thanh toán VietQR</text>
+  <rect x="1002" y="26" width="480" height="508" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" />
+  <text x="1242" y="51" text-anchor="middle" font-size="14.5" font-weight="700" fill="#111827">Sự nghiệp &amp; AI Ứng viên</text>
+  
+  <g stroke="#374151" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="859" cy="244" r="10.5" fill="#ffffff" />
+    <line x1="859" y1="254.5" x2="859" y2="284" />
+    <line x1="843" y1="264" x2="875" y2="264" />
+    <line x1="859" y1="284" x2="846" y2="306" />
+    <line x1="859" y1="284" x2="872" y2="306" />
+  </g>
+  <text x="859" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">Ứng viên</text>
+  <path d="M 883.0 251.6 C 941.0 240.3, 986.0 90.0, 1028.0 90.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="90" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="94.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Tạo, chỉnh sửa &amp; xuất hồ sơ CV</text>
+  <path d="M 883.0 254.7 C 941.0 246.7, 986.0 141.0, 1028.0 141.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="141" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="145.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Phân tích &amp; tối ưu nội dung CV bằng AI</text>
+  <path d="M 883.0 257.8 C 941.0 253.2, 986.0 192.0, 1028.0 192.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="192" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="196.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Ứng tuyển việc làm &amp; theo dõi trạng thái</text>
+  <path d="M 883.0 260.9 C 941.0 259.6, 986.0 243.0, 1028.0 243.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="243" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="247.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Lưu &amp; tổng hợp việc làm quan tâm</text>
+  <path d="M 883.0 264.0 C 941.0 266.1, 986.0 294.0, 1028.0 294.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="294" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="298.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Hỏi đáp tri thức doanh nghiệp (Company RAG)</text>
+  <path d="M 883.0 267.1 C 941.0 272.6, 986.0 345.0, 1028.0 345.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="345" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="349.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Luyện phỏng vấn thử AI (Giọng nói &amp; Văn bản)</text>
+  <path d="M 883.0 270.2 C 941.0 279.0, 986.0 396.0, 1028.0 396.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="396" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="400.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Ôn tập ngân hàng 120 câu hỏi phỏng vấn</text>
+  <path d="M 883.0 273.3 C 941.0 285.5, 986.0 447.0, 1028.0 447.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="447" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="451.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Học kỹ năng &amp; tạo Slide NotebookLM (Gia sư AI)</text>
+  <path d="M 883.0 276.4 C 941.0 291.9, 986.0 498.0, 1028.0 498.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="498" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="502.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Theo dõi lộ trình hội nhập 30-60-90 &amp; Sổ tay nội bộ</text>
+  <rect x="251" y="572" width="480" height="508" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" />
+  <text x="491" y="597" text-anchor="middle" font-size="14.5" font-weight="700" fill="#111827">Doanh nghiệp &amp; Tuyển dụng</text>
+  
+  <g stroke="#374151" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="108" cy="790" r="10.5" fill="#ffffff" />
+    <line x1="108" y1="800.5" x2="108" y2="830" />
+    <line x1="92" y1="810" x2="124" y2="810" />
+    <line x1="108" y1="830" x2="95" y2="852" />
+    <line x1="108" y1="830" x2="121" y2="852" />
+  </g>
+  <text x="108" y="874" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">Doanh nghiệp / HR</text>
+  <path d="M 132.0 797.6 C 190.0 786.3, 235.0 636.0, 277.0 636.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="636" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="640.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Đăng ký &amp; cập nhật hồ sơ doanh nghiệp</text>
+  <path d="M 132.0 800.7 C 190.0 792.7, 235.0 687.0, 277.0 687.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="687" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="691.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Mời nhân sự &amp; phân quyền tổ chức (Org RBAC)</text>
+  <path d="M 132.0 803.8 C 190.0 799.2, 235.0 738.0, 277.0 738.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="738" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="742.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Đăng &amp; quản lý tin tuyển dụng</text>
+  <path d="M 132.0 806.9 C 190.0 805.6, 235.0 789.0, 277.0 789.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="789" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="793.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Sàng lọc CV ứng viên bằng AI</text>
+  <path d="M 132.0 810.0 C 190.0 812.1, 235.0 840.0, 277.0 840.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="840" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="844.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Điều phối HR xử lý hồ sơ &amp; theo dõi SLA</text>
+  <path d="M 132.0 813.1 C 190.0 818.6, 235.0 891.0, 277.0 891.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="891" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="895.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Chấm phiếu phỏng vấn (Scorecard) &amp; gửi Offer</text>
+  <path d="M 132.0 816.2 C 190.0 825.0, 235.0 942.0, 277.0 942.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="942" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="946.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Tạo bộ câu hỏi phỏng vấn chuẩn hóa (HR Kit)</text>
+  <path d="M 132.0 819.3 C 190.0 831.5, 235.0 993.0, 277.0 993.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="993" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="997.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Quản lý sổ tay hội nhập &amp; đào tạo nội bộ (LMS)</text>
+  <path d="M 132.0 822.4 C 190.0 837.9, 235.0 1044.0, 277.0 1044.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="491" cy="1044" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="491" y="1048.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Nạp ví, chạy Quảng cáo VIP &amp; xem báo cáo ROI</text>
+  <rect x="1002" y="572" width="480" height="508" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" />
+  <text x="1242" y="597" text-anchor="middle" font-size="14.5" font-weight="700" fill="#111827">Quản trị &amp; Kiểm duyệt Hệ thống</text>
+  
+  <g stroke="#374151" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="859" cy="790" r="10.5" fill="#ffffff" />
+    <line x1="859" y1="800.5" x2="859" y2="830" />
+    <line x1="843" y1="810" x2="875" y2="810" />
+    <line x1="859" y1="830" x2="846" y2="852" />
+    <line x1="859" y1="830" x2="872" y2="852" />
+  </g>
+  <text x="859" y="874" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">Quản trị viên</text>
+  <path d="M 883.0 797.6 C 941.0 786.3, 986.0 636.0, 1028.0 636.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="636" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="640.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Quản lý &amp; khóa/mở tài khoản thành viên</text>
+  <path d="M 883.0 800.7 C 941.0 792.7, 986.0 687.0, 1028.0 687.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="687" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="691.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Xác minh danh tính &amp; cấp 2 loại tích</text>
+  <path d="M 883.0 803.8 C 941.0 799.2, 986.0 738.0, 1028.0 738.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="738" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="742.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Phân quyền quản trị hệ thống (Admin RBAC)</text>
+  <path d="M 883.0 806.9 C 941.0 805.6, 986.0 789.0, 1028.0 789.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="789" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="793.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Xử lý báo cáo vi phạm &amp; yêu cầu khôi phục</text>
+  <path d="M 883.0 810.0 C 941.0 812.1, 986.0 840.0, 1028.0 840.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="840" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="844.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Cấu hình Bộ lọc nội dung thông minh 2 tầng</text>
+  <path d="M 883.0 813.1 C 941.0 818.6, 986.0 891.0, 1028.0 891.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="891" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="895.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Duyệt đăng ký doanh nghiệp mới</text>
+  <path d="M 883.0 816.2 C 941.0 825.0, 986.0 942.0, 1028.0 942.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="942" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="946.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Duyệt chiến dịch Quảng cáo VIP &amp; gói dịch vụ</text>
+  <path d="M 883.0 819.3 C 941.0 831.5, 986.0 993.0, 1028.0 993.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="993" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="997.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Xác nhận đơn thanh toán &amp; quản lý ví</text>
+  <path d="M 883.0 822.4 C 941.0 837.9, 986.0 1044.0, 1028.0 1044.0" fill="none" stroke="#4b5563" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+  <ellipse cx="1242" cy="1044" rx="212" ry="18.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.05" />
+  <text x="1242" y="1048.2" text-anchor="middle" font-size="12" font-weight="500" fill="#111827">Cấu hình AI (Gemini / GPT), Cache &amp; Audit Log</text>
+  <text x="760" y="1114" text-anchor="middle" font-size="12" font-style="italic" fill="#4b5563">Ghi chú: Tác nhân Ứng viên và Doanh nghiệp / HR kế thừa toàn bộ chức năng nền tảng của Thành viên / Khách (Nền tảng &amp; Cộng đồng).</text>
+</svg>

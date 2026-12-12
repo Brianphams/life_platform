@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="994" viewBox="0 0 1540 994" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="cf-one" viewBox="0 0 14 14" refX="7" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <line x1="5" y1="2" x2="5" y2="12" stroke="#334155" stroke-width="1.6" />
+      <line x1="9" y1="2" x2="9" y2="12" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-zero-one" viewBox="0 0 18 14" refX="14" refY="7" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="5" cy="7" r="3" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+      <line x1="12" y1="2" x2="12" y2="12" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-many" viewBox="0 0 18 14" refX="15" refY="7" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="4" cy="7" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+      <path d="M 8 7 L 17 2 M 8 7 L 17 7 M 8 7 L 17 12" fill="none" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="994" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T15 · Mô hình Thực thể Liên kết con (ER Diagram) — Cây kiến thức, Gia sư AI Stream, Highlight &amp; Quiz</text>
+  <text x="770" y="55" text-anchor="middle" font-size="12" fill="#475569">Ký hiệu Crow's Foot (Chân quạ) · 10 bảng thực tế trong MariaDB (012_edu_notebook_studio.sql, 013_highlights &amp; 015_cache)</text>
+  <rect x="36" y="82" width="368" height="112" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 110 L 36 87 Q 36 82 41 82 L 399 82 Q 404 82 404 87 L 404 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="101" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">user_skills</text>
+  <text x="44" y="124.5" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="80" y="124.5" font-size="10.6" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="396" y="124.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="44" y="143.5" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="80" y="143.5" font-size="10.6" font-weight="600" fill="#0f172a">skill_id</text>
+  <text x="396" y="143.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="80" y="162.5" font-size="10.6" font-weight="400" fill="#0f172a">level ('INTERMEDIATE')</text>
+  <text x="396" y="162.5" text-anchor="end" font-size="9.7" fill="#64748b">enum</text>
+  <text x="80" y="181.5" font-size="10.6" font-weight="400" fill="#0f172a">years_exp (1.0)</text>
+  <text x="396" y="181.5" text-anchor="end" font-size="9.7" fill="#64748b">decimal</text>
+  <rect x="36" y="244" width="368" height="93" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 272 L 36 249 Q 36 244 41 244 L 399 244 Q 404 244 404 249 L 404 272 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="263" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">skills</text>
+  <text x="44" y="286.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="80" y="286.5" font-size="10.6" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="286.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="44" y="305.5" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="80" y="305.5" font-size="10.6" font-weight="400" fill="#0f172a">name (studio.skillName)</text>
+  <text x="396" y="305.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar</text>
+  <text x="80" y="324.5" font-size="10.6" font-weight="400" fill="#0f172a">category ('VERIFIED_EDU')</text>
+  <text x="396" y="324.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar</text>
+  <rect x="36" y="392" width="368" height="169" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 420 L 36 397 Q 36 392 41 392 L 399 392 Q 404 392 404 397 L 404 420 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="411" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">user_course_progress</text>
+  <text x="44" y="434.5" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="80" y="434.5" font-size="10.6" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="396" y="434.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="44" y="453.5" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="80" y="453.5" font-size="10.6" font-weight="600" fill="#0f172a">course_id</text>
+  <text x="396" y="453.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="80" y="472.5" font-size="10.6" font-weight="400" fill="#0f172a">completed_modules</text>
+  <text x="396" y="472.5" text-anchor="end" font-size="9.7" fill="#64748b">json</text>
+  <text x="80" y="491.5" font-size="10.6" font-weight="400" fill="#0f172a">quiz_score (bestScore)</text>
+  <text x="396" y="491.5" text-anchor="end" font-size="9.7" fill="#64748b">int</text>
+  <text x="80" y="510.5" font-size="10.6" font-weight="400" fill="#0f172a">badge_awarded</text>
+  <text x="396" y="510.5" text-anchor="end" font-size="9.7" fill="#64748b">boolean</text>
+  <text x="80" y="529.5" font-size="10.6" font-weight="400" fill="#0f172a">status (IN_PROGRESS|COMPLETED)</text>
+  <text x="396" y="529.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar</text>
+  <text x="80" y="548.5" font-size="10.6" font-weight="400" fill="#0f172a">completed_at / updated_at</text>
+  <text x="396" y="548.5" text-anchor="end" font-size="9.7" fill="#64748b">datetime(3)</text>
+  <rect x="36" y="620" width="368" height="188" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 648 L 36 625 Q 36 620 41 620 L 399 620 Q 404 620 404 625 L 404 648 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="639" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">ai_response_cache</text>
+  <text x="44" y="662.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="80" y="662.5" font-size="10.6" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="662.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="44" y="681.5" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="80" y="681.5" font-size="10.6" font-weight="400" fill="#0f172a">cache_key (SHA-256)</text>
+  <text x="396" y="681.5" text-anchor="end" font-size="9.7" fill="#64748b">char(64)</text>
+  <text x="80" y="700.5" font-size="10.6" font-weight="400" fill="#0f172a">task_type ('EDU_HIGHLIGHT_STREAM')</text>
+  <text x="396" y="700.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(48)</text>
+  <text x="80" y="719.5" font-size="10.6" font-weight="400" fill="#0f172a">scope_key / query_text</text>
+  <text x="396" y="719.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar/text</text>
+  <text x="80" y="738.5" font-size="10.6" font-weight="400" fill="#0f172a">embedding_json (L3 Semantic)</text>
+  <text x="396" y="738.5" text-anchor="end" font-size="9.7" fill="#64748b">medtext</text>
+  <text x="80" y="757.5" font-size="10.6" font-weight="400" fill="#0f172a">response_text / response_json</text>
+  <text x="396" y="757.5" text-anchor="end" font-size="9.7" fill="#64748b">med/long</text>
+  <text x="80" y="776.5" font-size="10.6" font-weight="400" fill="#0f172a">hit_count / tokens_saved</text>
+  <text x="396" y="776.5" text-anchor="end" font-size="9.7" fill="#64748b">int/bigint</text>
+  <text x="80" y="795.5" font-size="10.6" font-weight="400" fill="#0f172a">expires_at</text>
+  <text x="396" y="795.5" text-anchor="end" font-size="9.7" fill="#64748b">datetime(3)</text>
+  <rect x="586" y="82" width="368" height="131" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 110 L 586 87 Q 586 82 591 82 L 949 82 Q 954 82 954 87 L 954 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="101" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">users</text>
+  <text x="594" y="124.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="630" y="124.5" font-size="10.6" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="124.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="594" y="143.5" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="630" y="143.5" font-size="10.6" font-weight="400" fill="#0f172a">email / username</text>
+  <text x="946" y="143.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar</text>
+  <text x="630" y="162.5" font-size="10.6" font-weight="400" fill="#0f172a">role (USER|CANDIDATE|ADMIN)</text>
+  <text x="946" y="162.5" text-anchor="end" font-size="9.7" fill="#64748b">enum</text>
+  <text x="630" y="181.5" font-size="10.6" font-weight="400" fill="#0f172a">star_tier / is_verified</text>
+  <text x="946" y="181.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar/bool</text>
+  <text x="630" y="200.5" font-size="10.6" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="946" y="200.5" text-anchor="end" font-size="9.7" fill="#64748b">datetime(3)</text>
+  <rect x="586" y="316" width="368" height="207" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 344 L 586 321 Q 586 316 591 316 L 949 316 Q 954 316 954 321 L 954 344 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="335" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">learning_courses</text>
+  <text x="594" y="358.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="630" y="358.5" font-size="10.6" font-weight="600" fill="#0f172a">id (hoặc user_study_decks.id)</text>
+  <text x="946" y="358.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="594" y="377.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="630" y="377.5" font-size="10.6" font-weight="400" fill="#0f172a">company_id (NULL cho public)</text>
+  <text x="946" y="377.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="594" y="396.5" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="630" y="396.5" font-size="10.6" font-weight="400" fill="#0f172a">slug</text>
+  <text x="946" y="396.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar</text>
+  <text x="630" y="415.5" font-size="10.6" font-weight="400" fill="#0f172a">title / category / skill_name</text>
+  <text x="946" y="415.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar</text>
+  <text x="630" y="434.5" font-size="10.6" font-weight="400" fill="#0f172a">duration_minutes / level</text>
+  <text x="946" y="434.5" text-anchor="end" font-size="9.7" fill="#64748b">int/varchar</text>
+  <text x="630" y="453.5" font-size="10.6" font-weight="400" fill="#0f172a">modules / slides (JSON)</text>
+  <text x="946" y="453.5" text-anchor="end" font-size="9.7" fill="#64748b">json</text>
+  <text x="630" y="472.5" font-size="10.6" font-weight="400" fill="#0f172a">knowledge_tree (Cây kiến thức)</text>
+  <text x="946" y="472.5" text-anchor="end" font-size="9.7" fill="#64748b">json</text>
+  <text x="630" y="491.5" font-size="10.6" font-weight="400" fill="#0f172a">quiz (JSON đáp án ẩn ở API)</text>
+  <text x="946" y="491.5" text-anchor="end" font-size="9.7" fill="#64748b">json</text>
+  <text x="630" y="510.5" font-size="10.6" font-weight="400" fill="#0f172a">is_public / created_at</text>
+  <text x="946" y="510.5" text-anchor="end" font-size="9.7" fill="#64748b">bool/date</text>
+  <rect x="586" y="620" width="368" height="188" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 648 L 586 625 Q 586 620 591 620 L 949 620 Q 954 620 954 625 L 954 648 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="639" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">study_slide_embeddings</text>
+  <text x="594" y="662.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="630" y="662.5" font-size="10.6" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="662.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="594" y="681.5" font-size="9.5" font-weight="700" fill="#1e293b">FK,UQ</text>
+  <text x="630" y="681.5" font-size="10.6" font-weight="400" fill="#0f172a">course_id</text>
+  <text x="946" y="681.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(191)</text>
+  <text x="594" y="700.5" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="630" y="700.5" font-size="10.6" font-weight="400" fill="#0f172a">slide_id / slide_order</text>
+  <text x="946" y="700.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar/int</text>
+  <text x="630" y="719.5" font-size="10.6" font-weight="400" fill="#0f172a">title / plain_text</text>
+  <text x="946" y="719.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar/med</text>
+  <text x="630" y="738.5" font-size="10.6" font-weight="400" fill="#0f172a">content_hash (SHA-256)</text>
+  <text x="946" y="738.5" text-anchor="end" font-size="9.7" fill="#64748b">char(64)</text>
+  <text x="630" y="757.5" font-size="10.6" font-weight="400" fill="#0f172a">embedding_model (256d/local)</text>
+  <text x="946" y="757.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(80)</text>
+  <text x="630" y="776.5" font-size="10.6" font-weight="400" fill="#0f172a">embedding_dim (256)</text>
+  <text x="946" y="776.5" text-anchor="end" font-size="9.7" fill="#64748b">int</text>
+  <text x="630" y="795.5" font-size="10.6" font-weight="400" fill="#0f172a">embedding_json (Highlight RAG)</text>
+  <text x="946" y="795.5" text-anchor="end" font-size="9.7" fill="#64748b">medtext</text>
+  <rect x="1136" y="82" width="368" height="131" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 110 L 1136 87 Q 1136 82 1141 82 L 1499 82 Q 1504 82 1504 87 L 1504 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="101" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">ai_daily_usage</text>
+  <text x="1144" y="124.5" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="1180" y="124.5" font-size="10.6" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="1496" y="124.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="1144" y="143.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1180" y="143.5" font-size="10.6" font-weight="600" fill="#0f172a">usage_date</text>
+  <text x="1496" y="143.5" text-anchor="end" font-size="9.7" fill="#64748b">date</text>
+  <text x="1144" y="162.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1180" y="162.5" font-size="10.6" font-weight="600" fill="#0f172a">feature ('eduAiDaily')</text>
+  <text x="1496" y="162.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(40)</text>
+  <text x="1180" y="181.5" font-size="10.6" font-weight="400" fill="#0f172a">used_count (0 trừ khi Cache HIT)</text>
+  <text x="1496" y="181.5" text-anchor="end" font-size="9.7" fill="#64748b">int</text>
+  <text x="1180" y="200.5" font-size="10.6" font-weight="400" fill="#0f172a">updated_at</text>
+  <text x="1496" y="200.5" text-anchor="end" font-size="9.7" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="274" width="368" height="226" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 302 L 1136 279 Q 1136 274 1141 274 L 1499 274 Q 1504 274 1504 279 L 1504 302 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="293" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">user_learning_nodes</text>
+  <text x="1144" y="316.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1180" y="316.5" font-size="10.6" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="316.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="1144" y="335.5" font-size="9.5" font-weight="700" fill="#1e293b">FK,UQ</text>
+  <text x="1180" y="335.5" font-size="10.6" font-weight="400" fill="#0f172a">user_id</text>
+  <text x="1496" y="335.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="1144" y="354.5" font-size="9.5" font-weight="700" fill="#1e293b">FK,UQ</text>
+  <text x="1180" y="354.5" font-size="10.6" font-weight="400" fill="#0f172a">course_id</text>
+  <text x="1496" y="354.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="1144" y="373.5" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="1180" y="373.5" font-size="10.6" font-weight="400" fill="#0f172a">node_id / slide_id</text>
+  <text x="1496" y="373.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(64)</text>
+  <text x="1180" y="392.5" font-size="10.6" font-weight="400" fill="#0f172a">mastery_score (0–100)</text>
+  <text x="1496" y="392.5" text-anchor="end" font-size="9.7" fill="#64748b">int</text>
+  <text x="1180" y="411.5" font-size="10.6" font-weight="400" fill="#0f172a">status (UNSEEN|WEAK|REV|MAST)</text>
+  <text x="1496" y="411.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar</text>
+  <text x="1180" y="430.5" font-size="10.6" font-weight="400" fill="#0f172a">correct_count / wrong_count</text>
+  <text x="1496" y="430.5" text-anchor="end" font-size="9.7" fill="#64748b">int</text>
+  <text x="1180" y="449.5" font-size="10.6" font-weight="400" fill="#0f172a">streak / is_bookmarked</text>
+  <text x="1496" y="449.5" text-anchor="end" font-size="9.7" fill="#64748b">int/bool</text>
+  <text x="1180" y="468.5" font-size="10.6" font-weight="400" fill="#0f172a">user_milestone_note</text>
+  <text x="1496" y="468.5" text-anchor="end" font-size="9.7" fill="#64748b">text</text>
+  <text x="1180" y="487.5" font-size="10.6" font-weight="400" fill="#0f172a">last_reviewed_at / next_review</text>
+  <text x="1496" y="487.5" text-anchor="end" font-size="9.7" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="580" width="368" height="207" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 608 L 1136 585 Q 1136 580 1141 580 L 1499 580 Q 1504 580 1504 585 L 1504 608 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="599" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">user_study_highlights</text>
+  <text x="1144" y="622.5" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1180" y="622.5" font-size="10.6" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="622.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="1144" y="641.5" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1180" y="641.5" font-size="10.6" font-weight="400" fill="#0f172a">user_id / course_id</text>
+  <text x="1496" y="641.5" text-anchor="end" font-size="9.7" fill="#64748b">char(36)</text>
+  <text x="1180" y="660.5" font-size="10.6" font-weight="400" fill="#0f172a">slide_id / node_id</text>
+  <text x="1496" y="660.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(40)</text>
+  <text x="1180" y="679.5" font-size="10.6" font-weight="400" fill="#0f172a">selected_text (2–580 ký tự)</text>
+  <text x="1496" y="679.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(600)</text>
+  <text x="1180" y="698.5" font-size="10.6" font-weight="400" fill="#0f172a">color (YELLOW|GREEN|RED|BLUE)</text>
+  <text x="1496" y="698.5" text-anchor="end" font-size="9.7" fill="#64748b">enum</text>
+  <text x="1180" y="717.5" font-size="10.6" font-weight="400" fill="#0f172a">action_type (EXPLAIN|EXAMPLE|...)</text>
+  <text x="1496" y="717.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(24)</text>
+  <text x="1180" y="736.5" font-size="10.6" font-weight="400" fill="#0f172a">user_question / ai_answer</text>
+  <text x="1496" y="736.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar/text</text>
+  <text x="1180" y="755.5" font-size="10.6" font-weight="400" fill="#0f172a">note</text>
+  <text x="1496" y="755.5" text-anchor="end" font-size="9.7" fill="#64748b">varchar(500)</text>
+  <text x="1180" y="774.5" font-size="10.6" font-weight="400" fill="#0f172a">created_at / updated_at</text>
+  <text x="1496" y="774.5" text-anchor="end" font-size="9.7" fill="#64748b">datetime(3)</text>
+  <path d="M 586 140 L 404 140" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="433" y="118" width="124" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="130" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N kỹ năng đạt được</text>
+  <path d="M 220 244 L 220 194" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="237.2" y="209" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="288" y="221" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N VERIFIED_EDU</text>
+  <path d="M 586 190 L 495 190 L 495 448 L 404 448" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="444.2" y="306" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="318" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N tiến độ khóa</text>
+  <path d="M 586 506 L 404 506" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="421.8" y="484" width="146.39999999999998" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="496" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N điểm Quiz &amp; huy hiệu</text>
+  <path d="M 586 718 L 404 718" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-many)" marker-end="url(#cf-many)" />
+  <rect x="438.6" y="696" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="708" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">RAG &amp; Stream Cache</text>
+  <path d="M 770 523 L 770 620" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="778" y="562" width="152" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="854" y="574" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N vector 256d mỗi Slide</text>
+  <path d="M 954 140 L 1136 140" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="991.4" y="118" width="107.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="130" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N hạn mức eduAi</text>
+  <path d="M 954 188 L 1080 188 L 1080 330 L 1136 330" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="991.4" y="248" width="107.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="260" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N nút kiến thức</text>
+  <path d="M 954 432 L 1136 432" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="974.6" y="410" width="140.79999999999998" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="422" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N trạng thái Cây &amp; Ôn</text>
+  <path d="M 954 506 L 1020 506 L 1020 636 L 1136 636" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="994.2" y="564" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="576" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N sổ Highlight</text>
+  <path d="M 1320 580 L 1320 500" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-many)" marker-end="url(#cf-zero-one)" />
+  <rect x="1334.4" y="530" width="135.2" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1402" y="542" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">màu ĐỎ → đánh dấu WEAK</text>
+  <rect x="36" y="868" width="1468" height="96" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="58" y="896" font-size="11.8" font-weight="700" fill="#0f172a">Ghi chú kỹ thuật T15:</text>
+  <text x="200" y="896" font-size="11.4" fill="#334155">• Gia sư AI SSE (/highlight-ask/stream) kiểm tra ai_response_cache (L1/L2/L3 Semantic) TRƯỚC khi trừ eduAiDaily (0 tốn quota khi Cache HIT), sử dụng study_slide_embeddings cho Highlight RAG.</text>
+  <text x="200" y="918" font-size="11.4" fill="#334155">• Lưu Highlight màu ĐỎ (user_study_highlights.color='RED') tự gọi applyNodeOutcome(SLIDE_MARK_WEAK) đồng bộ ngay vào user_learning_nodes &amp; hàng đợi ôn tập ngắt quãng (/review-queue).</text>
+  <text x="200" y="940" font-size="11.4" fill="#334155">• Hoàn thành đạt Quiz trên khóa nền tảng (learning_courses) cập nhật user_course_progress (badge_awarded) và tự cấp kỹ năng VERIFIED_EDU vào skills &amp; user_skills; course_id hỗ trợ cả user_study_decks.</text>
+</svg>

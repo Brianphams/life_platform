@@ -1,0 +1,5706 @@
+{
+  "users": {
+    "model": "User",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "email": {
+        "column": "email",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "username": {
+        "column": "username",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "phone": {
+        "column": "phone",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "passwordHash": {
+        "column": "password_hash",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "role": {
+        "column": "role",
+        "type": "UserRole",
+        "nullable": false,
+        "default": "USER",
+        "values": [
+          "USER",
+          "CANDIDATE",
+          "RECRUITER",
+          "ADMIN"
+        ]
+      },
+      "adminPermissions": {
+        "column": "admin_permissions",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "roleLabel": {
+        "column": "role_label",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isVerified": {
+        "column": "is_verified",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "deletedAt": {
+        "column": "deleted_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "suspendedAt": {
+        "column": "suspended_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "verificationStatus": {
+        "column": "verification_status",
+        "type": "String",
+        "nullable": false,
+        "default": "UNVERIFIED",
+        "values": [
+          "UNVERIFIED",
+          "EMAIL_VERIFIED",
+          "FULL_VERIFIED"
+        ]
+      },
+      "starTier": {
+        "column": "star_tier",
+        "type": "String",
+        "nullable": false,
+        "default": "NONE",
+        "values": [
+          "NONE",
+          "GOLD",
+          "BLUE",
+          "GREEN"
+        ]
+      },
+      "starTierMode": {
+        "column": "star_tier_mode",
+        "type": "String",
+        "nullable": false,
+        "default": "AUTO",
+        "values": [
+          "AUTO",
+          "MANUAL"
+        ]
+      },
+      "canCreateCompany": {
+        "column": "can_create_company",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "user_follows": {
+    "model": "UserFollow",
+    "fields": {
+      "followerId": {
+        "column": "follower_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "followedId": {
+        "column": "followed_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "followerId",
+      "followedId"
+    ]
+  },
+  "password_recovery_requests": {
+    "model": "PasswordRecoveryRequest",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "email": {
+        "column": "email",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "phone": {
+        "column": "phone",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "PENDING",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "user_profiles": {
+    "model": "UserProfile",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "fullName": {
+        "column": "full_name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "headline": {
+        "column": "headline",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "about": {
+        "column": "about",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "avatarUrl": {
+        "column": "avatar_url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "coverUrl": {
+        "column": "cover_url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "location": {
+        "column": "location",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "socialLinks": {
+        "column": "social_links",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "languages": {
+        "column": "languages",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "publicSlug": {
+        "column": "public_slug",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "profileCompleteness": {
+        "column": "profile_completeness",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId"
+    ]
+  },
+  "certifications": {
+    "model": "Certification",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "issuer": {
+        "column": "issuer",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "issueDate": {
+        "column": "issue_date",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "credentialUrl": {
+        "column": "credential_url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "projects": {
+    "model": "Project",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "url": {
+        "column": "url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "skills": {
+        "column": "skills",
+        "type": "Json",
+        "nullable": false,
+        "default": "[]",
+        "values": null
+      },
+      "startDate": {
+        "column": "start_date",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "endDate": {
+        "column": "end_date",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "work_experiences": {
+    "model": "WorkExperience",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "company": {
+        "column": "company",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "position": {
+        "column": "position",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "startDate": {
+        "column": "start_date",
+        "type": "DateTime",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "endDate": {
+        "column": "end_date",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isCurrent": {
+        "column": "is_current",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "educations": {
+    "model": "Education",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "school": {
+        "column": "school",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "degree": {
+        "column": "degree",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "major": {
+        "column": "major",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "gpa": {
+        "column": "gpa",
+        "type": "Decimal",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "startYear": {
+        "column": "start_year",
+        "type": "Int",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "endYear": {
+        "column": "end_year",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "skills": {
+    "model": "Skill",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "category": {
+        "column": "category",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "user_skills": {
+    "model": "UserSkill",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "skillId": {
+        "column": "skill_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "level": {
+        "column": "level",
+        "type": "SkillLevel",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "BEGINNER",
+          "INTERMEDIATE",
+          "ADVANCED",
+          "EXPERT"
+        ]
+      },
+      "yearsExp": {
+        "column": "years_exp",
+        "type": "Decimal",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "userId",
+      "skillId"
+    ]
+  },
+  "skill_endorsements": {
+    "model": "SkillEndorsement",
+    "fields": {
+      "endorserId": {
+        "column": "endorser_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "skillId": {
+        "column": "skill_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "endorserId",
+      "userId",
+      "skillId"
+    ]
+  },
+  "stored_files": {
+    "model": "StoredFile",
+    "fields": {
+      "storageKey": {
+        "column": "storage_key",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "ownerId": {
+        "column": "owner_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "originalName": {
+        "column": "original_name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "mimeType": {
+        "column": "mime_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "sizeBytes": {
+        "column": "size_bytes",
+        "type": "BigInt",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "sha256": {
+        "column": "sha256",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "visibility": {
+        "column": "visibility",
+        "type": "String",
+        "nullable": false,
+        "default": "PRIVATE",
+        "values": [
+          "PRIVATE"
+        ]
+      }
+    },
+    "primary": [
+      "storageKey"
+    ]
+  },
+  "cv_files": {
+    "model": "CvFile",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "fileUrl": {
+        "column": "file_url",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "fileName": {
+        "column": "file_name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "fileSize": {
+        "column": "file_size",
+        "type": "BigInt",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "isPrimary": {
+        "column": "is_primary",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "extractedText": {
+        "column": "extracted_text",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "companies": {
+    "model": "Company",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "slug": {
+        "column": "slug",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "logoUrl": {
+        "column": "logo_url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "coverUrl": {
+        "column": "cover_url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "website": {
+        "column": "website",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "industry": {
+        "column": "industry",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "sizeRange": {
+        "column": "size_range",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "foundedYear": {
+        "column": "founded_year",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "address": {
+        "column": "address",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isVerified": {
+        "column": "is_verified",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "orgType": {
+        "column": "org_type",
+        "type": "String",
+        "nullable": false,
+        "default": "ENTERPRISE",
+        "values": [
+          "ENTERPRISE",
+          "AGENCY",
+          "SCHOOL_ORG",
+          "STARTUP"
+        ]
+      },
+      "approvalStatus": {
+        "column": "approval_status",
+        "type": "String",
+        "nullable": false,
+        "default": "APPROVED",
+        "values": [
+          "APPROVED",
+          "PENDING_APPROVAL",
+          "REJECTED"
+        ]
+      },
+      "taxCode": {
+        "column": "tax_code",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "businessEmail": {
+        "column": "business_email",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "rejectionReason": {
+        "column": "rejection_reason",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "approvedBy": {
+        "column": "approved_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "approvedAt": {
+        "column": "approved_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "company_members": {
+    "model": "CompanyMember",
+    "fields": {
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "role": {
+        "column": "role",
+        "type": "CompanyMemberRole",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "OWNER",
+          "ADMIN",
+          "HR_MANAGER",
+          "RECRUITER",
+          "INTERVIEWER",
+          "TRAINER"
+        ]
+      },
+      "department": {
+        "column": "department",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "joinedAt": {
+        "column": "joined_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "permissions": {
+        "column": "permissions",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "companyId",
+      "userId"
+    ]
+  },
+  "jobs": {
+    "model": "Job",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdBy": {
+        "column": "created_by",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "jobType": {
+        "column": "job_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "level": {
+        "column": "level",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "experienceLevel": {
+        "column": "experience_level",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "category": {
+        "column": "category",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isRemote": {
+        "column": "is_remote",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "minSalary": {
+        "column": "min_salary",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "maxSalary": {
+        "column": "max_salary",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "salaryCurrency": {
+        "column": "salary_currency",
+        "type": "String",
+        "nullable": false,
+        "default": "VND",
+        "values": null
+      },
+      "location": {
+        "column": "location",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "requiredSkills": {
+        "column": "required_skills",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "JobStatus",
+        "nullable": false,
+        "default": "DRAFT",
+        "values": [
+          "ACTIVE",
+          "CLOSED",
+          "DRAFT"
+        ]
+      },
+      "slug": {
+        "column": "slug",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "viewsCount": {
+        "column": "views_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "publishedAt": {
+        "column": "published_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "expiresAt": {
+        "column": "expires_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "external_jobs": {
+    "model": "ExternalJob",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "source": {
+        "column": "source",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "company": {
+        "column": "company",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "salary": {
+        "column": "salary",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "location": {
+        "column": "location",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "url": {
+        "column": "url",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "jd": {
+        "column": "jd",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "skills": {
+        "column": "skills",
+        "type": "Json",
+        "nullable": false,
+        "default": "[]",
+        "values": null
+      },
+      "isActive": {
+        "column": "is_active",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "crawledAt": {
+        "column": "crawled_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "applications": {
+    "model": "Application",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "jobId": {
+        "column": "job_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "candidateId": {
+        "column": "candidate_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "cvFileId": {
+        "column": "cv_file_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "coverLetter": {
+        "column": "cover_letter",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "ApplicationStatus",
+        "nullable": false,
+        "default": "APPLIED",
+        "values": [
+          "APPLIED",
+          "AI_SCREENING",
+          "HR_REVIEW",
+          "INTERVIEW",
+          "OFFER",
+          "HIRED",
+          "REJECTED",
+          "WITHDRAWN"
+        ]
+      },
+      "appliedAt": {
+        "column": "applied_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "assignedHrId": {
+        "column": "assigned_hr_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "firstContactedAt": {
+        "column": "first_contacted_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "interviewScheduledAt": {
+        "column": "interview_scheduled_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "slaDueAt": {
+        "column": "sla_due_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "rejectionReason": {
+        "column": "rejection_reason",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "ai_screening_results": {
+    "model": "AiScreeningResult",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "applicationId": {
+        "column": "application_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "overallScore": {
+        "column": "overall_score",
+        "type": "Decimal",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "skillScore": {
+        "column": "skill_score",
+        "type": "Decimal",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "experienceScore": {
+        "column": "experience_score",
+        "type": "Decimal",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "educationScore": {
+        "column": "education_score",
+        "type": "Decimal",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "otherScore": {
+        "column": "other_score",
+        "type": "Decimal",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "grade": {
+        "column": "grade",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "matchedSkills": {
+        "column": "matched_skills",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "missingSkills": {
+        "column": "missing_skills",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "strengths": {
+        "column": "strengths",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "concerns": {
+        "column": "concerns",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "explanation": {
+        "column": "explanation",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "modelVersion": {
+        "column": "model_version",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "processingTimeMs": {
+        "column": "processing_time_ms",
+        "type": "Int",
+        "nullable": false,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "offers": {
+    "model": "Offer",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "applicationId": {
+        "column": "application_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "salaryAmount": {
+        "column": "salary_amount",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "salaryCurrency": {
+        "column": "salary_currency",
+        "type": "String",
+        "nullable": false,
+        "default": "VND",
+        "values": null
+      },
+      "startDate": {
+        "column": "start_date",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "responseDeadline": {
+        "column": "response_deadline",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "note": {
+        "column": "note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "offerLetterUrl": {
+        "column": "offer_letter_url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "OfferStatus",
+        "nullable": false,
+        "default": "PENDING",
+        "values": [
+          "PENDING",
+          "ACCEPTED",
+          "DECLINED",
+          "WITHDRAWN"
+        ]
+      },
+      "declineReason": {
+        "column": "decline_reason",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdBy": {
+        "column": "created_by",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "respondedAt": {
+        "column": "responded_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "application_status_history": {
+    "model": "ApplicationStatusHistory",
+    "fields": {
+      "applicationId": {
+        "column": "application_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "fromStatus": {
+        "column": "from_status",
+        "type": "ApplicationStatus",
+        "nullable": true,
+        "default": null,
+        "values": [
+          "APPLIED",
+          "AI_SCREENING",
+          "HR_REVIEW",
+          "INTERVIEW",
+          "OFFER",
+          "HIRED",
+          "REJECTED",
+          "WITHDRAWN"
+        ]
+      },
+      "toStatus": {
+        "column": "to_status",
+        "type": "ApplicationStatus",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "APPLIED",
+          "AI_SCREENING",
+          "HR_REVIEW",
+          "INTERVIEW",
+          "OFFER",
+          "HIRED",
+          "REJECTED",
+          "WITHDRAWN"
+        ]
+      },
+      "changedBy": {
+        "column": "changed_by",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "note": {
+        "column": "note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "changedAt": {
+        "column": "changed_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "applicationId",
+      "changedAt",
+      "toStatus"
+    ]
+  },
+  "posts": {
+    "model": "Post",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "authorId": {
+        "column": "author_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "content": {
+        "column": "content",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "mediaUrls": {
+        "column": "media_urls",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "visibility": {
+        "column": "visibility",
+        "type": "PostVisibility",
+        "nullable": false,
+        "default": "PUBLIC",
+        "values": [
+          "PUBLIC",
+          "CONNECTIONS",
+          "CONNECTIONS_EXCEPT",
+          "SPECIFIC_USERS",
+          "CUSTOM_LIST",
+          "COMPANY_INTERNAL",
+          "PRIVATE"
+        ]
+      },
+      "audienceListId": {
+        "column": "audience_list_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isSponsored": {
+        "column": "is_sponsored",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "adCampaignId": {
+        "column": "ad_campaign_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "likeCount": {
+        "column": "like_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "commentCount": {
+        "column": "comment_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "deletedAt": {
+        "column": "deleted_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "comments": {
+    "model": "Comment",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "postId": {
+        "column": "post_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "parentId": {
+        "column": "parent_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "authorId": {
+        "column": "author_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "content": {
+        "column": "content",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "deletedAt": {
+        "column": "deleted_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "reactions": {
+    "model": "Reaction",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "targetType": {
+        "column": "target_type",
+        "type": "ReactionTargetType",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "POST",
+          "COMMENT"
+        ]
+      },
+      "targetId": {
+        "column": "target_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "reactionType": {
+        "column": "reaction_type",
+        "type": "ReactionType",
+        "nullable": false,
+        "default": "LIKE",
+        "values": [
+          "LIKE",
+          "LOVE",
+          "HAHA",
+          "WOW",
+          "SAD",
+          "ANGRY",
+          "CELEBRATE",
+          "SUPPORT",
+          "INSIGHTFUL"
+        ]
+      }
+    },
+    "primary": [
+      "userId",
+      "targetType",
+      "targetId"
+    ]
+  },
+  "connections": {
+    "model": "Connection",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "requesterId": {
+        "column": "requester_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "addresseeId": {
+        "column": "addressee_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "ConnectionStatus",
+        "nullable": false,
+        "default": "PENDING",
+        "values": [
+          "PENDING",
+          "ACCEPTED",
+          "BLOCKED"
+        ]
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "conversations": {
+    "model": "Conversation",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "type": {
+        "column": "type",
+        "type": "ConversationType",
+        "nullable": false,
+        "default": "DIRECT",
+        "values": [
+          "DIRECT",
+          "GROUP"
+        ]
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdBy": {
+        "column": "created_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "lastMessageAt": {
+        "column": "last_message_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "conversation_participants": {
+    "model": "ConversationParticipant",
+    "fields": {
+      "conversationId": {
+        "column": "conversation_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "lastReadAt": {
+        "column": "last_read_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "folder": {
+        "column": "folder",
+        "type": "String",
+        "nullable": false,
+        "default": "INBOX",
+        "values": [
+          "INBOX",
+          "REQUEST",
+          "ARCHIVED"
+        ]
+      },
+      "isPinned": {
+        "column": "is_pinned",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "isMuted": {
+        "column": "is_muted",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "participantRole": {
+        "column": "participant_role",
+        "type": "String",
+        "nullable": false,
+        "default": "MEMBER",
+        "values": [
+          "OWNER",
+          "ADMIN",
+          "MEMBER"
+        ]
+      }
+    },
+    "primary": [
+      "conversationId",
+      "userId"
+    ]
+  },
+  "messages": {
+    "model": "Message",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "conversationId": {
+        "column": "conversation_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "senderId": {
+        "column": "sender_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "content": {
+        "column": "content",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "isRead": {
+        "column": "is_read",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "sentAt": {
+        "column": "sent_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "deletedAt": {
+        "column": "deleted_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "notifications": {
+    "model": "Notification",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "type": {
+        "column": "type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "body": {
+        "column": "body",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "data": {
+        "column": "data",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isRead": {
+        "column": "is_read",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "saved_jobs": {
+    "model": "SavedJob",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "jobId": {
+        "column": "job_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId",
+      "jobId"
+    ]
+  },
+  "saved_external_jobs": {
+    "model": "SavedExternalJob",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "externalJobId": {
+        "column": "external_job_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId",
+      "externalJobId"
+    ]
+  },
+  "job_alerts": {
+    "model": "JobAlert",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "keyword": {
+        "column": "keyword",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "filters": {
+        "column": "filters",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "frequency": {
+        "column": "frequency",
+        "type": "AlertFrequency",
+        "nullable": false,
+        "default": "DAILY",
+        "values": [
+          "DAILY",
+          "WEEKLY",
+          "INSTANT"
+        ]
+      },
+      "isActive": {
+        "column": "is_active",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "lastSentAt": {
+        "column": "last_sent_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "company_followers": {
+    "model": "CompanyFollower",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId",
+      "companyId"
+    ]
+  },
+  "generated_cvs": {
+    "model": "GeneratedCv",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "templateId": {
+        "column": "template_id",
+        "type": "String",
+        "nullable": false,
+        "default": "classic",
+        "values": null
+      },
+      "data": {
+        "column": "data",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "isPrimary": {
+        "column": "is_primary",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "moderation_reports": {
+    "model": "ModerationReport",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "reporterId": {
+        "column": "reporter_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "targetType": {
+        "column": "target_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "targetId": {
+        "column": "target_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "reason": {
+        "column": "reason",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "details": {
+        "column": "details",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "PENDING",
+        "values": null
+      },
+      "category": {
+        "column": "category",
+        "type": "String",
+        "nullable": false,
+        "default": "OTHER",
+        "values": null
+      },
+      "severity": {
+        "column": "severity",
+        "type": "String",
+        "nullable": false,
+        "default": "MEDIUM",
+        "values": null
+      },
+      "source": {
+        "column": "source",
+        "type": "String",
+        "nullable": false,
+        "default": "USER",
+        "values": null
+      },
+      "autoHidden": {
+        "column": "auto_hidden",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "resolvedBy": {
+        "column": "resolved_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "resolvedAt": {
+        "column": "resolved_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "resolutionAction": {
+        "column": "resolution_action",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "resolutionNote": {
+        "column": "resolution_note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "aiTriage": {
+        "column": "ai_triage",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "career_goals": {
+    "model": "CareerGoal",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "targetRole": {
+        "column": "target_role",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "targetSalary": {
+        "column": "target_salary",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "targetCompany": {
+        "column": "target_company",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "deadline": {
+        "column": "deadline",
+        "type": "Date",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "IN_PROGRESS",
+        "values": null
+      },
+      "progress": {
+        "column": "progress",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "milestones": {
+        "column": "milestones",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "skillGaps": {
+        "column": "skill_gaps",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "aiAdvice": {
+        "column": "ai_advice",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "privacy_settings": {
+    "model": "PrivacySettings",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "profileVisibility": {
+        "column": "profile_visibility",
+        "type": "String",
+        "nullable": false,
+        "default": "PUBLIC",
+        "values": null
+      },
+      "showActivity": {
+        "column": "show_activity",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "showConnections": {
+        "column": "show_connections",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "allowMessages": {
+        "column": "allow_messages",
+        "type": "String",
+        "nullable": false,
+        "default": "EVERYONE",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId"
+    ]
+  },
+  "username_redirects": {
+    "model": "UsernameRedirect",
+    "fields": {
+      "oldUsername": {
+        "column": "old_username",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "expiresAt": {
+        "column": "expires_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "oldUsername"
+    ]
+  },
+  "user_devices": {
+    "model": "UserDevice",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "platform": {
+        "column": "platform",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "IOS",
+          "ANDROID",
+          "WEB"
+        ]
+      },
+      "pushToken": {
+        "column": "push_token",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "deviceName": {
+        "column": "device_name",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "lastSeenAt": {
+        "column": "last_seen_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "audience_lists": {
+    "model": "AudienceList",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "ownerId": {
+        "column": "owner_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "icon": {
+        "column": "icon",
+        "type": "String",
+        "nullable": false,
+        "default": "star",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "audience_list_members": {
+    "model": "AudienceListMember",
+    "fields": {
+      "listId": {
+        "column": "list_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "memberUserId": {
+        "column": "member_user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "listId",
+      "memberUserId"
+    ]
+  },
+  "post_audience_rules": {
+    "model": "PostAudienceRule",
+    "fields": {
+      "postId": {
+        "column": "post_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "targetUserId": {
+        "column": "target_user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "ruleType": {
+        "column": "rule_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "ALLOW",
+          "DENY"
+        ]
+      }
+    },
+    "primary": [
+      "postId",
+      "ruleType",
+      "targetUserId"
+    ]
+  },
+  "connection_dismissals": {
+    "model": "ConnectionDismissal",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "dismissedUserId": {
+        "column": "dismissed_user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId",
+      "dismissedUserId"
+    ]
+  },
+  "post_engagements": {
+    "model": "PostEngagement",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "postId": {
+        "column": "post_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "eventType": {
+        "column": "event_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "DWELL",
+          "SAVE",
+          "SHARE",
+          "CLICK",
+          "HIDE"
+        ]
+      },
+      "weight": {
+        "column": "weight",
+        "type": "Decimal",
+        "nullable": false,
+        "default": "1",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId",
+      "postId",
+      "eventType"
+    ]
+  },
+  "company_invitations": {
+    "model": "CompanyInvitation",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "inviterId": {
+        "column": "inviter_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "inviteeEmail": {
+        "column": "invitee_email",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "inviteeUserId": {
+        "column": "invitee_user_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "role": {
+        "column": "role",
+        "type": "String",
+        "nullable": false,
+        "default": "RECRUITER",
+        "values": [
+          "ADMIN",
+          "HR_MANAGER",
+          "RECRUITER",
+          "INTERVIEWER",
+          "TRAINER"
+        ]
+      },
+      "department": {
+        "column": "department",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "tokenHash": {
+        "column": "token_hash",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "PENDING",
+        "values": [
+          "PENDING",
+          "ACCEPTED",
+          "REVOKED",
+          "DECLINED"
+        ]
+      },
+      "expiresAt": {
+        "column": "expires_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "interview_scorecards": {
+    "model": "InterviewScorecard",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "applicationId": {
+        "column": "application_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "interviewerId": {
+        "column": "interviewer_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "roundName": {
+        "column": "round_name",
+        "type": "String",
+        "nullable": false,
+        "default": "Phỏng vấn chuyên môn",
+        "values": null
+      },
+      "technicalScore": {
+        "column": "technical_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "4",
+        "values": null
+      },
+      "communicationScore": {
+        "column": "communication_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "4",
+        "values": null
+      },
+      "cultureScore": {
+        "column": "culture_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "4",
+        "values": null
+      },
+      "recommendation": {
+        "column": "recommendation",
+        "type": "String",
+        "nullable": false,
+        "default": "HIRE",
+        "values": [
+          "STRONG_HIRE",
+          "HIRE",
+          "LEAN_NO",
+          "NO_HIRE"
+        ]
+      },
+      "notes": {
+        "column": "notes",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "learning_courses": {
+    "model": "LearningCourse",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "slug": {
+        "column": "slug",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "category": {
+        "column": "category",
+        "type": "String",
+        "nullable": false,
+        "default": "SKILL_GAP",
+        "values": null
+      },
+      "skillName": {
+        "column": "skill_name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "durationMinutes": {
+        "column": "duration_minutes",
+        "type": "Int",
+        "nullable": false,
+        "default": "30",
+        "values": null
+      },
+      "level": {
+        "column": "level",
+        "type": "String",
+        "nullable": false,
+        "default": "INTERMEDIATE",
+        "values": null
+      },
+      "summary": {
+        "column": "summary",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "modules": {
+        "column": "modules",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "slides": {
+        "column": "slides",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "knowledgeTree": {
+        "column": "knowledge_tree",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "quiz": {
+        "column": "quiz",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "isPublic": {
+        "column": "is_public",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "user_course_progress": {
+    "model": "UserCourseProgress",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "courseId": {
+        "column": "course_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "completedModules": {
+        "column": "completed_modules",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "quizScore": {
+        "column": "quiz_score",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "badgeAwarded": {
+        "column": "badge_awarded",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "IN_PROGRESS",
+        "values": [
+          "IN_PROGRESS",
+          "COMPLETED"
+        ]
+      },
+      "completedAt": {
+        "column": "completed_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "userId",
+      "courseId"
+    ]
+  },
+  "user_learning_nodes": {
+    "model": "UserLearningNode",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "courseId": {
+        "column": "course_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "nodeId": {
+        "column": "node_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "slideId": {
+        "column": "slide_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "masteryScore": {
+        "column": "mastery_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "UNSEEN",
+        "values": [
+          "UNSEEN",
+          "WEAK",
+          "REVIEWING",
+          "MASTERED"
+        ]
+      },
+      "correctCount": {
+        "column": "correct_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "wrongCount": {
+        "column": "wrong_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "streak": {
+        "column": "streak",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "isBookmarked": {
+        "column": "is_bookmarked",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "userMilestoneNote": {
+        "column": "user_milestone_note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "lastReviewedAt": {
+        "column": "last_reviewed_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "nextReviewAt": {
+        "column": "next_review_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "user_study_decks": {
+    "model": "UserStudyDeck",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "skillName": {
+        "column": "skill_name",
+        "type": "String",
+        "nullable": false,
+        "default": "Tự học",
+        "values": null
+      },
+      "summary": {
+        "column": "summary",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "sourceExcerpt": {
+        "column": "source_excerpt",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "slides": {
+        "column": "slides",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "knowledgeTree": {
+        "column": "knowledge_tree",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "quiz": {
+        "column": "quiz",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "user_study_highlights": {
+    "model": "UserStudyHighlight",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "courseId": {
+        "column": "course_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "slideId": {
+        "column": "slide_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "nodeId": {
+        "column": "node_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "selectedText": {
+        "column": "selected_text",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "color": {
+        "column": "color",
+        "type": "String",
+        "nullable": false,
+        "default": "YELLOW",
+        "values": [
+          "YELLOW",
+          "GREEN",
+          "RED",
+          "BLUE"
+        ]
+      },
+      "actionType": {
+        "column": "action_type",
+        "type": "String",
+        "nullable": false,
+        "default": "EXPLAIN",
+        "values": null
+      },
+      "userQuestion": {
+        "column": "user_question",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "aiAnswer": {
+        "column": "ai_answer",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "note": {
+        "column": "note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "employee_onboardings": {
+    "model": "EmployeeOnboarding",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "applicationId": {
+        "column": "application_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "jobTitle": {
+        "column": "job_title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "managerId": {
+        "column": "manager_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "trainerId": {
+        "column": "trainer_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "startDate": {
+        "column": "start_date",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "PRE_BOARDING",
+        "values": [
+          "PRE_BOARDING",
+          "TRAINING_30",
+          "TRAINING_60",
+          "TRAINING_90",
+          "GRADUATED"
+        ]
+      },
+      "checklist": {
+        "column": "checklist",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "milestones306090": {
+        "column": "milestones_30_60_90",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "progress": {
+        "column": "progress",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "company_wallets": {
+    "model": "CompanyWallet",
+    "fields": {
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "balanceVnd": {
+        "column": "balance_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "totalDepositedVnd": {
+        "column": "total_deposited_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "totalSpentVnd": {
+        "column": "total_spent_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "planTier": {
+        "column": "plan_tier",
+        "type": "String",
+        "nullable": false,
+        "default": "STARTER",
+        "values": [
+          "STARTER",
+          "GROWTH",
+          "ENTERPRISE"
+        ]
+      },
+      "cvCredits": {
+        "column": "cv_credits",
+        "type": "Int",
+        "nullable": false,
+        "default": "5",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "updated",
+        "values": null
+      }
+    },
+    "primary": [
+      "companyId"
+    ]
+  },
+  "wallet_transactions": {
+    "model": "WalletTransaction",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "actorId": {
+        "column": "actor_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "kind": {
+        "column": "kind",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "TOPUP",
+          "AD_CLICK",
+          "AD_IMPRESSION",
+          "PLAN_UPGRADE",
+          "REFUND"
+        ]
+      },
+      "amountVnd": {
+        "column": "amount_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "balanceAfterVnd": {
+        "column": "balance_after_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "referenceCode": {
+        "column": "reference_code",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "note": {
+        "column": "note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "ad_campaigns": {
+    "model": "AdCampaign",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdBy": {
+        "column": "created_by",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "kind": {
+        "column": "kind",
+        "type": "String",
+        "nullable": false,
+        "default": "BOOST_JOB",
+        "values": [
+          "BOOST_JOB",
+          "SPONSORED_POST"
+        ]
+      },
+      "targetJobId": {
+        "column": "target_job_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "targetPostId": {
+        "column": "target_post_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "ACTIVE",
+        "values": [
+          "ACTIVE",
+          "PAUSED",
+          "PENDING_REVIEW",
+          "EXHAUSTED",
+          "REJECTED"
+        ]
+      },
+      "bidCpcVnd": {
+        "column": "bid_cpc_vnd",
+        "type": "Int",
+        "nullable": false,
+        "default": "5000",
+        "values": null
+      },
+      "dailyBudgetVnd": {
+        "column": "daily_budget_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "200000",
+        "values": null
+      },
+      "totalBudgetVnd": {
+        "column": "total_budget_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "1000000",
+        "values": null
+      },
+      "spentTodayVnd": {
+        "column": "spent_today_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "spentTotalVnd": {
+        "column": "spent_total_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "targetSkills": {
+        "column": "target_skills",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "targetLocations": {
+        "column": "target_locations",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "impressions": {
+        "column": "impressions",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "clicks": {
+        "column": "clicks",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "deliveryMode": {
+        "column": "delivery_mode",
+        "type": "String",
+        "nullable": false,
+        "default": "ALGO",
+        "values": [
+          "ALGO",
+          "MANUAL_HOT"
+        ]
+      },
+      "manualHotScore": {
+        "column": "manual_hot_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "pinnedPriority": {
+        "column": "pinned_priority",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "targetReachUsers": {
+        "column": "target_reach_users",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "startAt": {
+        "column": "start_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "endAt": {
+        "column": "end_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "conversionsCount": {
+        "column": "conversions_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "conversionValueVnd": {
+        "column": "conversion_value_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "1500000",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "company_knowledge_chunks": {
+    "model": "CompanyKnowledgeChunk",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "topic": {
+        "column": "topic",
+        "type": "String",
+        "nullable": false,
+        "default": "OVERVIEW",
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "content": {
+        "column": "content",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "sourceUrl": {
+        "column": "source_url",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "contentHash": {
+        "column": "content_hash",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "verified": {
+        "column": "verified",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "visibility": {
+        "column": "visibility",
+        "type": "String",
+        "nullable": false,
+        "default": "PUBLIC",
+        "values": [
+          "PUBLIC",
+          "INTERNAL"
+        ]
+      },
+      "trustTier": {
+        "column": "trust_tier",
+        "type": "String",
+        "nullable": false,
+        "default": "OFFICIAL",
+        "values": [
+          "OFFICIAL",
+          "JOB_AGGREGATED",
+          "COMMUNITY_VERIFIED",
+          "INTERNAL_ONBOARDING"
+        ]
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "ACTIVE",
+        "values": [
+          "ACTIVE",
+          "ARCHIVED"
+        ]
+      },
+      "expiresAt": {
+        "column": "expires_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "embeddingJson": {
+        "column": "embedding_json",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "crawledAt": {
+        "column": "crawled_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "company_crawl_runs": {
+    "model": "CompanyCrawlRun",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "sourceUrl": {
+        "column": "source_url",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "COMPLETED",
+        "values": [
+          "QUEUED",
+          "RUNNING",
+          "COMPLETED",
+          "FAILED",
+          "DEAD_LETTER"
+        ]
+      },
+      "chunksIndexed": {
+        "column": "chunks_indexed",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "matchedConfidence": {
+        "column": "matched_confidence",
+        "type": "Decimal",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "errorMessage": {
+        "column": "error_message",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "completedAt": {
+        "column": "completed_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "company_interview_reports": {
+    "model": "CompanyInterviewReport",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "roleTitle": {
+        "column": "role_title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "industry": {
+        "column": "industry",
+        "type": "String",
+        "nullable": false,
+        "default": "BUSINESS",
+        "values": null
+      },
+      "level": {
+        "column": "level",
+        "type": "String",
+        "nullable": false,
+        "default": "MID",
+        "values": [
+          "FRESHER",
+          "JUNIOR",
+          "MID",
+          "SENIOR",
+          "MANAGER"
+        ]
+      },
+      "roundsCount": {
+        "column": "rounds_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "2",
+        "values": null
+      },
+      "difficulty": {
+        "column": "difficulty",
+        "type": "Int",
+        "nullable": false,
+        "default": "3",
+        "values": null
+      },
+      "responseDays": {
+        "column": "response_days",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "outcome": {
+        "column": "outcome",
+        "type": "String",
+        "nullable": false,
+        "default": "UNKNOWN",
+        "values": [
+          "OFFER",
+          "REJECTED",
+          "PENDING",
+          "UNKNOWN"
+        ]
+      },
+      "processSummary": {
+        "column": "process_summary",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "sampleQuestions": {
+        "column": "sample_questions",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "tips": {
+        "column": "tips",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "moderationStatus": {
+        "column": "moderation_status",
+        "type": "String",
+        "nullable": false,
+        "default": "PENDING",
+        "values": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED"
+        ]
+      },
+      "moderatedBy": {
+        "column": "moderated_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "moderatedAt": {
+        "column": "moderated_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "interview_questions": {
+    "model": "InterviewQuestion",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "industry": {
+        "column": "industry",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "roleGroup": {
+        "column": "role_group",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "level": {
+        "column": "level",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": [
+          "FRESHER",
+          "JUNIOR",
+          "MID",
+          "SENIOR",
+          "MANAGER"
+        ]
+      },
+      "questionType": {
+        "column": "question_type",
+        "type": "String",
+        "nullable": false,
+        "default": "DOMAIN",
+        "values": [
+          "DOMAIN",
+          "BEHAVIORAL",
+          "CASE",
+          "ROLEPLAY",
+          "CULTURE"
+        ]
+      },
+      "questionText": {
+        "column": "question_text",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "intent": {
+        "column": "intent",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "answerFramework": {
+        "column": "answer_framework",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "rubric": {
+        "column": "rubric",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "commonPitfalls": {
+        "column": "common_pitfalls",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "linkedSkillName": {
+        "column": "linked_skill_name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "linkedCourseId": {
+        "column": "linked_course_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isActive": {
+        "column": "is_active",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "interview_sessions": {
+    "model": "InterviewSession",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "jobId": {
+        "column": "job_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "industry": {
+        "column": "industry",
+        "type": "String",
+        "nullable": false,
+        "default": "BUSINESS",
+        "values": null
+      },
+      "roleTitle": {
+        "column": "role_title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "level": {
+        "column": "level",
+        "type": "String",
+        "nullable": false,
+        "default": "MID",
+        "values": [
+          "FRESHER",
+          "JUNIOR",
+          "MID",
+          "SENIOR",
+          "MANAGER"
+        ]
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "IN_PROGRESS",
+        "values": [
+          "IN_PROGRESS",
+          "COMPLETED"
+        ]
+      },
+      "brief": {
+        "column": "brief",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "overallScore": {
+        "column": "overall_score",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "diagnosedGaps": {
+        "column": "diagnosed_gaps",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "interview_turns": {
+    "model": "InterviewTurn",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "sessionId": {
+        "column": "session_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "turnOrder": {
+        "column": "turn_order",
+        "type": "Int",
+        "nullable": false,
+        "default": "1",
+        "values": null
+      },
+      "sourceQuestionId": {
+        "column": "source_question_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "questionType": {
+        "column": "question_type",
+        "type": "String",
+        "nullable": false,
+        "default": "DOMAIN",
+        "values": [
+          "DOMAIN",
+          "BEHAVIORAL",
+          "CASE",
+          "ROLEPLAY",
+          "CULTURE"
+        ]
+      },
+      "questionText": {
+        "column": "question_text",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "whyAsked": {
+        "column": "why_asked",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "answerFramework": {
+        "column": "answer_framework",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "rubric": {
+        "column": "rubric",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "skillTag": {
+        "column": "skill_tag",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "userAnswer": {
+        "column": "user_answer",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "score": {
+        "column": "score",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "band": {
+        "column": "band",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": [
+          "BELOW",
+          "MEETS",
+          "EXCEEDS"
+        ]
+      },
+      "evaluation": {
+        "column": "evaluation",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "recommendedCourseId": {
+        "column": "recommended_course_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isRetryAfterEdu": {
+        "column": "is_retry_after_edu",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "answeredAt": {
+        "column": "answered_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "ai_eval_logs": {
+    "model": "AiEvalLog",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "agentName": {
+        "column": "agent_name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "promptVersion": {
+        "column": "prompt_version",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "provider": {
+        "column": "provider",
+        "type": "String",
+        "nullable": false,
+        "default": "local-fallback",
+        "values": null
+      },
+      "model": {
+        "column": "model",
+        "type": "String",
+        "nullable": false,
+        "default": "deterministic-v1",
+        "values": null
+      },
+      "latencyMs": {
+        "column": "latency_ms",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "tokensIn": {
+        "column": "tokens_in",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "tokensOut": {
+        "column": "tokens_out",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "cacheHit": {
+        "column": "cache_hit",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "citationValid": {
+        "column": "citation_valid",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "abstained": {
+        "column": "abstained",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "guardrailFlags": {
+        "column": "guardrail_flags",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "userRating": {
+        "column": "user_rating",
+        "type": "Int",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "content_safety_events": {
+    "model": "ContentSafetyEvent",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "scope": {
+        "column": "scope",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "action": {
+        "column": "action",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "tier": {
+        "column": "tier",
+        "type": "String",
+        "nullable": false,
+        "default": "TIER1",
+        "values": null
+      },
+      "riskScore": {
+        "column": "risk_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "categories": {
+        "column": "categories",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "matchedRules": {
+        "column": "matched_rules",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "reason": {
+        "column": "reason",
+        "type": "String",
+        "nullable": false,
+        "default": "",
+        "values": null
+      },
+      "excerpt": {
+        "column": "excerpt",
+        "type": "String",
+        "nullable": false,
+        "default": "",
+        "values": null
+      },
+      "targetId": {
+        "column": "target_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "safety_filter_settings": {
+    "model": "SafetyFilterSettings",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "config": {
+        "column": "config",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "updatedBy": {
+        "column": "updated_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "platform_settings": {
+    "model": "PlatformSetting",
+    "fields": {
+      "settingKey": {
+        "column": "setting_key",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "settingValue": {
+        "column": "setting_value",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "updatedBy": {
+        "column": "updated_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "setting_key"
+    ]
+  },
+  "ad_campaign_daily_stats": {
+    "model": "AdCampaignDailyStat",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "campaignId": {
+        "column": "campaign_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "statDate": {
+        "column": "stat_date",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "impressions": {
+        "column": "impressions",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "clicks": {
+        "column": "clicks",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "spendVnd": {
+        "column": "spend_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "conversions": {
+        "column": "conversions",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "subscription_plans": {
+    "model": "SubscriptionPlan",
+    "fields": {
+      "code": {
+        "column": "code",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "audience": {
+        "column": "audience",
+        "type": "String",
+        "nullable": false,
+        "default": "B2C",
+        "values": [
+          "B2C",
+          "B2B"
+        ]
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "tagline": {
+        "column": "tagline",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "priceMonthlyVnd": {
+        "column": "price_monthly_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "priceYearlyVnd": {
+        "column": "price_yearly_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "quotas": {
+        "column": "quotas",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "features": {
+        "column": "features",
+        "type": "Json",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "sortOrder": {
+        "column": "sort_order",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "isActive": {
+        "column": "is_active",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "code"
+    ]
+  },
+  "user_subscriptions": {
+    "model": "UserSubscription",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "planCode": {
+        "column": "plan_code",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "billingCycle": {
+        "column": "billing_cycle",
+        "type": "String",
+        "nullable": false,
+        "default": "MONTHLY",
+        "values": [
+          "MONTHLY",
+          "YEARLY",
+          "LIFETIME"
+        ]
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "ACTIVE",
+        "values": [
+          "ACTIVE",
+          "EXPIRED",
+          "CANCELLED"
+        ]
+      },
+      "startedAt": {
+        "column": "started_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "expiresAt": {
+        "column": "expires_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "grantedBy": {
+        "column": "granted_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "billing_orders": {
+    "model": "BillingOrder",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "audience": {
+        "column": "audience",
+        "type": "String",
+        "nullable": false,
+        "default": "B2C",
+        "values": [
+          "B2C",
+          "B2B"
+        ]
+      },
+      "planCode": {
+        "column": "plan_code",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "billingCycle": {
+        "column": "billing_cycle",
+        "type": "String",
+        "nullable": false,
+        "default": "MONTHLY",
+        "values": [
+          "MONTHLY",
+          "YEARLY"
+        ]
+      },
+      "amountVnd": {
+        "column": "amount_vnd",
+        "type": "BigInt",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "paymentMethod": {
+        "column": "payment_method",
+        "type": "String",
+        "nullable": false,
+        "default": "VIETQR",
+        "values": [
+          "VIETQR",
+          "COMPANY_WALLET",
+          "ADMIN_GRANT"
+        ]
+      },
+      "referenceCode": {
+        "column": "reference_code",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "PENDING",
+        "values": [
+          "PENDING",
+          "PAID",
+          "REJECTED",
+          "CANCELLED"
+        ]
+      },
+      "note": {
+        "column": "note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "approvedBy": {
+        "column": "approved_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "paidAt": {
+        "column": "paid_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "ai_daily_usage": {
+    "model": "AiDailyUsage",
+    "fields": {
+      "userId": {
+        "column": "user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "usageDate": {
+        "column": "usage_date",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "feature": {
+        "column": "feature",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "usedCount": {
+        "column": "used_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "user_id",
+      "usage_date",
+      "feature"
+    ]
+  },
+  "ai_response_cache": {
+    "model": "AiResponseCache",
+    "primary": [
+      "id"
+    ],
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "cacheKey": {
+        "column": "cache_key",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "taskType": {
+        "column": "task_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "scopeKey": {
+        "column": "scope_key",
+        "type": "String",
+        "nullable": false,
+        "default": "global",
+        "values": null
+      },
+      "provider": {
+        "column": "provider",
+        "type": "String",
+        "nullable": false,
+        "default": "",
+        "values": null
+      },
+      "model": {
+        "column": "model",
+        "type": "String",
+        "nullable": false,
+        "default": "",
+        "values": null
+      },
+      "queryText": {
+        "column": "query_text",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "embeddingJson": {
+        "column": "embedding_json",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "responseText": {
+        "column": "response_text",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "responseJson": {
+        "column": "response_json",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "tokensIn": {
+        "column": "tokens_in",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "tokensOut": {
+        "column": "tokens_out",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "hitCount": {
+        "column": "hit_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "tokensInSaved": {
+        "column": "tokens_in_saved",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "tokensOutSaved": {
+        "column": "tokens_out_saved",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "expiresAt": {
+        "column": "expires_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "lastHitAt": {
+        "column": "last_hit_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    }
+  },
+  "study_slide_embeddings": {
+    "model": "StudySlideEmbedding",
+    "primary": [
+      "id"
+    ],
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "courseId": {
+        "column": "course_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "slideId": {
+        "column": "slide_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "slideOrder": {
+        "column": "slide_order",
+        "type": "Int",
+        "nullable": false,
+        "default": "1",
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": "",
+        "values": null
+      },
+      "plainText": {
+        "column": "plain_text",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "contentHash": {
+        "column": "content_hash",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "embeddingModel": {
+        "column": "embedding_model",
+        "type": "String",
+        "nullable": false,
+        "default": "local-trigram-256",
+        "values": null
+      },
+      "embeddingDim": {
+        "column": "embedding_dim",
+        "type": "Int",
+        "nullable": false,
+        "default": "256",
+        "values": null
+      },
+      "embeddingJson": {
+        "column": "embedding_json",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    }
+  },
+  "study_source_assets": {
+    "model": "StudySourceAsset",
+    "primary": [
+      "id"
+    ],
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "sha256": {
+        "column": "sha256",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "sourceType": {
+        "column": "source_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "originalFileName": {
+        "column": "original_file_name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "mimeType": {
+        "column": "mime_type",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "storageRelPath": {
+        "column": "storage_rel_path",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "renderKind": {
+        "column": "render_kind",
+        "type": "String",
+        "nullable": false,
+        "default": "NONE",
+        "values": null
+      },
+      "renderPdfRelPath": {
+        "column": "render_pdf_rel_path",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "pageCount": {
+        "column": "page_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "1",
+        "values": null
+      },
+      "visualManifestJson": {
+        "column": "visual_manifest_json",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "extractedText": {
+        "column": "extracted_text",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "extractMethod": {
+        "column": "extract_method",
+        "type": "String",
+        "nullable": false,
+        "default": "NATIVE",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    }
+  }
+}

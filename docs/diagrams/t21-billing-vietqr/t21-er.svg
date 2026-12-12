@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="936" viewBox="0 0 1540 936" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="cf-one" viewBox="0 0 16 16" refX="14" refY="8" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <line x1="10" y1="2" x2="10" y2="14" stroke="#334155" stroke-width="1.6" />
+      <line x1="6" y1="2" x2="6" y2="14" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-zero-one" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="6" cy="8" r="3.4" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+      <line x1="13" y1="2" x2="13" y2="14" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-many" viewBox="0 0 20 16" refX="18" refY="8" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="4.5" cy="8" r="3" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+      <line x1="9.5" y1="8" x2="18" y2="2" stroke="#334155" stroke-width="1.5" />
+      <line x1="9.5" y1="8" x2="18" y2="8" stroke="#334155" stroke-width="1.5" />
+      <line x1="9.5" y1="8" x2="18" y2="14" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="936" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T21 · Mô hình Thực thể Liên kết con (ER Diagram) — Nâng cấp gói dịch vụ (B2C/B2B) &amp; Thanh toán VietQR</text>
+  <text x="770" y="55" text-anchor="middle" font-size="12" fill="#475569">Ký hiệu Crow's Foot (Chân quạ) · 9 bảng thực tế trong MariaDB (BillingController &amp; monetization.ts)</text>
+  <rect x="36" y="82" width="368" height="190" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 110 L 36 87 Q 36 82 41 82 L 399 82 Q 404 82 404 87 L 404 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">user_subscriptions</text>
+  <text x="44" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="124.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="124.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="143.7" font-size="9.4" font-weight="700" fill="#1e293b">FK,UQ</text>
+  <text x="84" y="143.7" font-size="10.4" font-weight="400" fill="#0f172a">user_id (1:0..1 B2C)</text>
+  <text x="396" y="143.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="162.9" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="162.9" font-size="10.4" font-weight="400" fill="#0f172a">plan_code</text>
+  <text x="396" y="162.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar(40)</text>
+  <text x="84" y="182.1" font-size="10.4" font-weight="400" fill="#0f172a">billing_cycle (MON|YEAR|LIFE)</text>
+  <text x="396" y="182.1" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="84" y="201.3" font-size="10.4" font-weight="400" fill="#0f172a">status (ACTIVE|EXP|CANCEL)</text>
+  <text x="396" y="201.3" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="84" y="220.5" font-size="10.4" font-weight="400" fill="#0f172a">started_at / expires_at</text>
+  <text x="396" y="220.5" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <text x="44" y="239.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="239.7" font-size="10.4" font-weight="400" fill="#0f172a">granted_by (Admin / user)</text>
+  <text x="396" y="239.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="84" y="258.9" font-size="10.4" font-weight="400" fill="#0f172a">updated_at</text>
+  <text x="396" y="258.9" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="36" y="346" width="368" height="113" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 374 L 36 351 Q 36 346 41 346 L 399 346 Q 404 346 404 351 L 404 374 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="365" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">users</text>
+  <text x="44" y="388.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="388.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="388.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="407.7" font-size="9.4" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="84" y="407.7" font-size="10.4" font-weight="400" fill="#0f172a">email / username</text>
+  <text x="396" y="407.7" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="84" y="426.9" font-size="10.4" font-weight="400" fill="#0f172a">role (USER|CAND|REC|ADMIN)</text>
+  <text x="396" y="426.9" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="84" y="446.1" font-size="10.4" font-weight="400" fill="#0f172a">admin_permissions (MONETIZE)</text>
+  <text x="396" y="446.1" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <rect x="36" y="530" width="368" height="113" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 558 L 36 535 Q 36 530 41 530 L 399 530 Q 404 530 404 535 L 404 558 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="549" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">ai_daily_usage</text>
+  <text x="44" y="572.5" font-size="9.4" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="84" y="572.5" font-size="10.4" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="396" y="572.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="591.7" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="591.7" font-size="10.4" font-weight="600" fill="#0f172a">usage_date (UTC_DATE)</text>
+  <text x="396" y="591.7" text-anchor="end" font-size="9.5" fill="#64748b">date</text>
+  <text x="44" y="610.9" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="610.9" font-size="10.4" font-weight="600" fill="#0f172a">feature (7 khóa AI quota)</text>
+  <text x="396" y="610.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar(40)</text>
+  <text x="84" y="630.1" font-size="10.4" font-weight="400" fill="#0f172a">used_count / updated_at</text>
+  <text x="396" y="630.1" text-anchor="end" font-size="9.5" fill="#64748b">int/date</text>
+  <rect x="36" y="726" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 754 L 36 731 Q 36 726 41 726 L 399 726 Q 404 726 404 731 L 404 754 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="745" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">notifications</text>
+  <text x="44" y="768.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="84" y="768.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="768.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="44" y="787.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="84" y="787.7" font-size="10.4" font-weight="400" fill="#0f172a">user_id</text>
+  <text x="396" y="787.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="84" y="806.9" font-size="10.4" font-weight="400" fill="#0f172a">type ('SUBSCRIPTION_ACTIVE')</text>
+  <text x="396" y="806.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="84" y="826.1" font-size="10.4" font-weight="400" fill="#0f172a">title / body</text>
+  <text x="396" y="826.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar/text</text>
+  <text x="84" y="845.3" font-size="10.4" font-weight="400" fill="#0f172a">data ({ planCode, url })</text>
+  <text x="396" y="845.3" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <text x="84" y="864.5" font-size="10.4" font-weight="400" fill="#0f172a">is_read / created_at</text>
+  <text x="396" y="864.5" text-anchor="end" font-size="9.5" fill="#64748b">bool/date</text>
+  <rect x="586" y="82" width="368" height="209" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 110 L 586 87 Q 586 82 591 82 L 949 82 Q 954 82 954 87 L 954 110 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="101" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">subscription_plans</text>
+  <text x="594" y="124.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="124.5" font-size="10.4" font-weight="600" fill="#0f172a">code (FREE|PRO|ELITE|STR|GRW|ENT)</text>
+  <text x="946" y="124.5" text-anchor="end" font-size="9.5" fill="#64748b">varchar(40)</text>
+  <text x="634" y="143.7" font-size="10.4" font-weight="400" fill="#0f172a">audience ('B2C' | 'B2B')</text>
+  <text x="946" y="143.7" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="634" y="162.9" font-size="10.4" font-weight="400" fill="#0f172a">name / tagline</text>
+  <text x="946" y="162.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="634" y="182.1" font-size="10.4" font-weight="400" fill="#0f172a">price_monthly_vnd</text>
+  <text x="946" y="182.1" text-anchor="end" font-size="9.5" fill="#64748b">bigint</text>
+  <text x="634" y="201.3" font-size="10.4" font-weight="400" fill="#0f172a">price_yearly_vnd (-25%)</text>
+  <text x="946" y="201.3" text-anchor="end" font-size="9.5" fill="#64748b">bigint</text>
+  <text x="634" y="220.5" font-size="10.4" font-weight="400" fill="#0f172a">quotas (JSON 7 AI / cvCredits)</text>
+  <text x="946" y="220.5" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <text x="634" y="239.7" font-size="10.4" font-weight="400" fill="#0f172a">features (JSON danh sách)</text>
+  <text x="946" y="239.7" text-anchor="end" font-size="9.5" fill="#64748b">json</text>
+  <text x="634" y="258.9" font-size="10.4" font-weight="400" fill="#0f172a">sort_order / is_active</text>
+  <text x="946" y="258.9" text-anchor="end" font-size="9.5" fill="#64748b">int/bool</text>
+  <text x="634" y="278.1" font-size="10.4" font-weight="400" fill="#0f172a">updated_at</text>
+  <text x="946" y="278.1" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="586" y="346" width="368" height="228" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 374 L 586 351 Q 586 346 591 346 L 949 346 Q 954 346 954 351 L 954 374 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="365" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">billing_orders</text>
+  <text x="594" y="388.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="388.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="388.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="594" y="407.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="634" y="407.7" font-size="10.4" font-weight="400" fill="#0f172a">user_id / company_id (B2B)</text>
+  <text x="946" y="407.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="594" y="426.9" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="634" y="426.9" font-size="10.4" font-weight="400" fill="#0f172a">plan_code · audience (B2C|B2B)</text>
+  <text x="946" y="426.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar/enum</text>
+  <text x="634" y="446.1" font-size="10.4" font-weight="400" fill="#0f172a">billing_cycle (MONTHLY|YEARLY)</text>
+  <text x="946" y="446.1" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="634" y="465.3" font-size="10.4" font-weight="400" fill="#0f172a">amount_vnd</text>
+  <text x="946" y="465.3" text-anchor="end" font-size="9.5" fill="#64748b">bigint</text>
+  <text x="634" y="484.5" font-size="10.4" font-weight="400" fill="#0f172a">payment_method (VIETQR|WAL|GRT)</text>
+  <text x="946" y="484.5" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="594" y="503.7" font-size="9.4" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="634" y="503.7" font-size="10.4" font-weight="400" fill="#0f172a">reference_code (HMBLIFE-xxx)</text>
+  <text x="946" y="503.7" text-anchor="end" font-size="9.5" fill="#64748b">varchar(64)</text>
+  <text x="634" y="522.9" font-size="10.4" font-weight="400" fill="#0f172a">status (PENDING|PAID|REJ|CANC)</text>
+  <text x="946" y="522.9" text-anchor="end" font-size="9.5" fill="#64748b">enum</text>
+  <text x="634" y="542.1" font-size="10.4" font-weight="400" fill="#0f172a">note / approved_by</text>
+  <text x="946" y="542.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar/char</text>
+  <text x="634" y="561.3" font-size="10.4" font-weight="400" fill="#0f172a">paid_at / created_at</text>
+  <text x="946" y="561.3" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="586" y="726" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 754 L 586 731 Q 586 726 591 726 L 949 726 Q 954 726 954 731 L 954 754 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="745" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">admin_audit_log</text>
+  <text x="594" y="768.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="634" y="768.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="768.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="594" y="787.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="634" y="787.7" font-size="10.4" font-weight="400" fill="#0f172a">actor_id (Admin)</text>
+  <text x="946" y="787.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="634" y="806.9" font-size="10.4" font-weight="400" fill="#0f172a">action (ORDER_APPROVE|REJECT|...)</text>
+  <text x="946" y="806.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar(64)</text>
+  <text x="634" y="826.1" font-size="10.4" font-weight="400" fill="#0f172a">target_type ('BILLING_ORDER'|PLAN)</text>
+  <text x="946" y="826.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar(32)</text>
+  <text x="634" y="845.3" font-size="10.4" font-weight="400" fill="#0f172a">target_id</text>
+  <text x="946" y="845.3" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="634" y="864.5" font-size="10.4" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="946" y="864.5" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="346" width="368" height="151" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 374 L 1136 351 Q 1136 346 1141 346 L 1499 346 Q 1504 346 1504 351 L 1504 374 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="365" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">company_wallets</text>
+  <text x="1144" y="388.5" font-size="9.4" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="1184" y="388.5" font-size="10.4" font-weight="600" fill="#0f172a">company_id (B2B)</text>
+  <text x="1496" y="388.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="1184" y="407.7" font-size="10.4" font-weight="400" fill="#0f172a">balance_vnd</text>
+  <text x="1496" y="407.7" text-anchor="end" font-size="9.5" fill="#64748b">bigint</text>
+  <text x="1184" y="426.9" font-size="10.4" font-weight="400" fill="#0f172a">total_deposited / spent_vnd</text>
+  <text x="1496" y="426.9" text-anchor="end" font-size="9.5" fill="#64748b">bigint</text>
+  <text x="1184" y="446.1" font-size="10.4" font-weight="400" fill="#0f172a">plan_tier (STARTER|GROWTH|ENT)</text>
+  <text x="1496" y="446.1" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="1184" y="465.3" font-size="10.4" font-weight="400" fill="#0f172a">cv_credits (+monthlyCvCredits)</text>
+  <text x="1496" y="465.3" text-anchor="end" font-size="9.5" fill="#64748b">int</text>
+  <text x="1184" y="484.5" font-size="10.4" font-weight="400" fill="#0f172a">updated_at</text>
+  <text x="1496" y="484.5" text-anchor="end" font-size="9.5" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="626" width="368" height="170" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 654 L 1136 631 Q 1136 626 1141 626 L 1499 626 Q 1504 626 1504 631 L 1504 654 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="645" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f172a">wallet_transactions</text>
+  <text x="1144" y="668.5" font-size="9.4" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1184" y="668.5" font-size="10.4" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="668.5" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="1144" y="687.7" font-size="9.4" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1184" y="687.7" font-size="10.4" font-weight="400" fill="#0f172a">company_id / actor_id</text>
+  <text x="1496" y="687.7" text-anchor="end" font-size="9.5" fill="#64748b">char(36)</text>
+  <text x="1184" y="706.9" font-size="10.4" font-weight="400" fill="#0f172a">kind ('PLAN_UPGRADE')</text>
+  <text x="1496" y="706.9" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="1184" y="726.1" font-size="10.4" font-weight="400" fill="#0f172a">amount_vnd (-amountVnd)</text>
+  <text x="1496" y="726.1" text-anchor="end" font-size="9.5" fill="#64748b">bigint</text>
+  <text x="1184" y="745.3" font-size="10.4" font-weight="400" fill="#0f172a">balance_after_vnd</text>
+  <text x="1496" y="745.3" text-anchor="end" font-size="9.5" fill="#64748b">bigint</text>
+  <text x="1184" y="764.5" font-size="10.4" font-weight="400" fill="#0f172a">reference_code (HMBLIFE-B2B-x)</text>
+  <text x="1496" y="764.5" text-anchor="end" font-size="9.5" fill="#64748b">varchar</text>
+  <text x="1184" y="783.7" font-size="10.4" font-weight="400" fill="#0f172a">note / created_at</text>
+  <text x="1496" y="783.7" text-anchor="end" font-size="9.5" fill="#64748b">text/date</text>
+  <rect x="1136" y="82" width="368" height="186" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="1320" y="103" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0f172a">Cơ chế VietQR, Chu kỳ &amp; 7 Hạn mức AI</text>
+  <text x="1146" y="124.0" font-size="9.4" font-weight="700" fill="#1e293b">VietQR MB Bank:</text>
+  <text x="1236" y="124.0" font-size="9.4" fill="#334155">Mã HMBLIFE-B2C/B2B-xxxx · Admin đối soát</text>
+  <text x="1146" y="143.6" font-size="9.4" font-weight="700" fill="#1e293b">Ví DN tức thì:</text>
+  <text x="1236" y="143.6" font-size="9.4" fill="#334155">B2B COMPANY_WALLET → trừ ví &amp; PAID ngay</text>
+  <text x="1146" y="163.2" font-size="9.4" font-weight="700" fill="#1e293b">Admin cấp gói:</text>
+  <text x="1236" y="163.2" font-size="9.4" fill="#334155">POST /admin/billing/grant (GRANT-xxxx, 0đ)</text>
+  <text x="1146" y="182.8" font-size="9.4" font-weight="700" fill="#1e293b">Thời hạn gói:</text>
+  <text x="1236" y="182.8" font-size="9.4" fill="#334155">MONTHLY = 30 ngày · YEARLY = 365 ngày (-25%)</text>
+  <text x="1146" y="202.4" font-size="9.4" font-weight="700" fill="#1e293b">7 khóa AI B2C:</text>
+  <text x="1236" y="202.4" font-size="9.4" fill="#334155">mockEval · voiceStt · voiceTts · eduAi</text>
+  <text x="1236" y="222.0" font-size="9.4" fill="#334155">cvEnhance · companyQa · studyDeckMonthly</text>
+  <text x="1146" y="241.6" font-size="9.4" font-weight="700" fill="#1e293b">Quyền lợi B2B:</text>
+  <text x="1236" y="241.6" font-size="9.4" fill="#334155">Nâng plan_tier &amp; cộng +monthlyCvCredits</text>
+  <path d="M 220 346 L 220 272" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-zero-one)" />
+  <rect x="231.6" y="299" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="288" y="311" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:0..1 gói cá nhân</text>
+  <path d="M 220 459 L 220 530" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="237.6" y="485" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="294" y="497" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N bộ đếm hạn mức</text>
+  <path d="M 770 291 L 770 346" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="786" y="309" width="96" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="834" y="321" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N đơn mua gói</text>
+  <path d="M 770 574 L 770 726" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="780" y="640" width="124" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="842" y="652" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N nhật ký đối soát</text>
+  <path d="M 586 174 L 404 174" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="433" y="150" width="124" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="162" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N gói B2C hiệu lực</text>
+  <path d="M 404 404 L 586 404" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="444.2" y="380" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="392" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N tạo đơn hàng</text>
+  <path d="M 586 540 L 495 540 L 495 804 L 404 804" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="441.4" y="662" width="107.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="674" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N báo kích hoạt</text>
+  <path d="M 1136 424 L 954 424" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-zero-one)" marker-end="url(#cf-many)" />
+  <rect x="977.4" y="400" width="135.2" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="412" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">B2B nâng tier / trừ ví</text>
+  <path d="M 954 540 L 1045 540 L 1045 706 L 1136 706" fill="none" stroke="#334155" stroke-width="1.32" stroke-dasharray="6 4" marker-start="url(#cf-one)" marker-end="url(#cf-zero-one)" />
+  <rect x="985.8" y="610" width="118.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="622" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">PLAN_UPGRADE (-VND)</text>
+  <path d="M 1320 497 L 1320 626" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="1334.8" y="552" width="118.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1394" y="564" text-anchor="middle" font-size="10.3" font-weight="600" fill="#1e293b">1:N sao kê nâng cấp</text>
+</svg>

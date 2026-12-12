@@ -1,0 +1,460 @@
+/* Polish from the 12 November review. Color choices follow the active Life palette. */
+@media (min-width: 769px) {
+  .tf-footer-inner[data-role="CANDIDATE"],
+  .tf-footer-inner[data-role="RECRUITER"] {
+    grid-template-columns: minmax(200px, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+  .tf-footer-inner[data-role="guest"] {
+    grid-template-columns: minmax(200px, 1.5fr) minmax(0, 1fr);
+  }
+}
+.salary-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.salary-input::-webkit-inner-spin-button,
+.salary-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.profile-image-action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.conversation-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.conversation-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+.conversation-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.conversation-search input::placeholder {
+  color: var(--muted);
+}
+.conversation-empty {
+  margin: 0;
+  padding: 22px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.notification-count {
+  background: #fff0f0;
+  color: #a72b2b;
+}
+.cv-accent-picker {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+[data-theme="dark"] .feed-composer-box .composer-trigger-btn,
+[data-theme="dark"] .feed-composer-box textarea,
+[data-theme="dark"] .feed-composer-box select {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.composer-tool-btn, .post-action-btn) {
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.composer-tool-btn, .post-action-btn):hover {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+[data-theme="dark"] .post-action-btn.liked {
+  color: var(--accent);
+}
+[data-theme="dark"] .composer-tag-btn {
+  background: var(--accent-light) !important;
+  color: var(--accent) !important;
+}
+[data-theme="dark"] .feed-composer-box .btn-primary {
+  background: var(--life-color);
+  color: #fff;
+}
+
+[data-theme="dark"] .search-form :is(.search-field, .search-field-inner),
+[data-theme="dark"] .search-field:focus-within {
+  background: var(--surface);
+  color: var(--ink);
+}
+[data-theme="dark"] .search-field-inner input {
+  background: transparent;
+  color: var(--ink);
+}
+[data-theme="dark"] .search-field-inner input::placeholder {
+  color: var(--muted);
+}
+[data-theme="dark"] .job-card .job-salary-badge {
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+[data-theme="dark"] .job-card .job-salary-badge span {
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+}
+[data-theme="dark"] .job-card-actions .apply-btn {
+  background: var(--life-color);
+  color: #fff;
+}
+[data-theme="dark"] .job-card-actions .apply-btn:hover {
+  filter: brightness(1.13);
+}
+[data-theme="dark"] .job-card-actions button {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .job-card-actions button:hover {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+[data-theme="dark"] .messaging-master-layout,
+[data-theme="dark"]
+  :is(
+    .conversations-sidebar,
+    .conversations-head,
+    .chat-active-container,
+    .chat-pane-header,
+    .chat-compose-area
+  ) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .conversation-search {
+  background: var(--canvas);
+  border-color: var(--line);
+}
+[data-theme="dark"] .conversation-search input {
+  background: transparent;
+  color: var(--ink);
+}
+[data-theme="dark"] .conversation-row {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .conversation-row:hover {
+  background: var(--accent-light);
+}
+[data-theme="dark"] .conversation-row.active {
+  background: var(--accent-light);
+  border-left-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+[data-theme="dark"] .chat-messages-scroll {
+  background: var(--canvas);
+}
+[data-theme="dark"] .chat-mobile-back {
+  background: var(--canvas);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .chat-mobile-back:hover {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+[data-theme="dark"] .chat-date-pill {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+[data-theme="dark"] .chat-textarea {
+  background: var(--canvas);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .chat-textarea::placeholder {
+  color: var(--muted);
+}
+[data-theme="dark"] .chat-msg-row.received .chat-msg-bubble {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .quick-reply-pill {
+  background: var(--accent-light);
+  color: var(--ink);
+  border-color: var(--accent-border);
+}
+[data-theme="dark"] .quick-reply-pill:hover {
+  color: var(--accent);
+}
+[data-theme="dark"] .conversations-head .btn-primary,
+[data-theme="dark"] .chat-send-btn {
+  background: var(--life-color);
+  color: #fff;
+}
+[data-theme="dark"] .conversations-head .btn-primary:hover,
+[data-theme="dark"] .chat-send-btn:hover {
+  filter: brightness(1.12);
+}
+
+[data-theme="dark"] .cv-accent-picker {
+  background: var(--surface);
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  .cv-editor-card
+  :is(.btn-outline, button:not(.btn-primary)) {
+  border-color: var(--line);
+}
+[data-theme="dark"] .cv-editor-card .btn-outline {
+  background: var(--surface);
+  color: var(--ink);
+}
+[data-theme="dark"] .cv-editor-card .btn-outline:hover {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+[data-theme="dark"] .cv-editor-card .btn-primary {
+  background: var(--life-color);
+  color: #fff;
+}
+[data-theme="dark"] .cv-editor-card .btn-primary:hover {
+  filter: brightness(1.12);
+}
+
+[data-theme="dark"] :is(.goals-stats article, .goal-create, .goal-card) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .goal-form-grid :is(input, textarea) {
+  background: var(--canvas);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .goal-create form > button,
+[data-theme="dark"] .goals-filter button[aria-pressed="true"] {
+  background: var(--life-color);
+  color: #fff;
+  border-color: var(--life-color);
+}
+[data-theme="dark"] .goals-filter button[aria-pressed="false"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .goals-filter button:hover {
+  border-color: var(--accent);
+}
+[data-theme="dark"] .goal-milestone-list label {
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+[data-theme="dark"] .goal-milestone-list .milestone-done span {
+  color: var(--muted);
+}
+
+[data-theme="dark"]
+  :is(.onboarding-progress, .onboarding-quick, .onboarding-checklist) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .onboarding-fields :is(input, textarea) {
+  background: var(--canvas);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .onboarding-quick form > button {
+  background: var(--life-color);
+  color: #fff;
+}
+[data-theme="dark"] .onboarding-checklist li {
+  background: var(--canvas);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .onboarding-checklist li.next {
+  border-color: var(--accent);
+}
+[data-theme="dark"] .onboarding-checklist li .button {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+[data-theme="dark"] .onboarding-checklist li .button:hover {
+  background: var(--life-color);
+  color: #fff;
+}
+
+[data-theme="dark"]
+  :is(.external-search, .external-card, .external-crawl, .external-screen) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  .external-page
+  :is(input:not([type="checkbox"]), select, textarea) {
+  background: var(--canvas);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .external-card-mark {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+[data-theme="dark"] .external-card .skills li {
+  background: var(--canvas);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  .external-page
+  :is(
+    .external-search > button,
+    .external-crawl form > button,
+    .external-actions .btn-primary
+  ) {
+  background: var(--life-color);
+  color: #fff;
+}
+[data-theme="dark"] .external-page .external-actions .button {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+[data-theme="dark"] .settings-panel > .button {
+  background: var(--life-color);
+  color: #fff;
+}
+[data-theme="dark"] .moderation-section .feed-empty,
+[data-theme="dark"] .external-page .feed-empty {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+[data-theme="dark"] :is(.moderation-section, .moderation-item) {
+  color: var(--ink);
+}
+[data-theme="dark"] .moderation-item {
+  background: var(--surface);
+  border-color: var(--line);
+}
+[data-theme="dark"] .moderation-section .feed-empty :is(h2, h3) {
+  color: var(--ink);
+}
+[data-theme="dark"] .moderation-section .feed-empty p {
+  color: var(--muted);
+}
+[data-theme="dark"] .moderation-kind {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+[data-theme="dark"] .moderation-actions .secondary,
+[data-theme="dark"] .recovery-item .secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .notification-count {
+  background: color-mix(in srgb, #e34d5d 18%, var(--surface));
+  color: #ffb6bf;
+}
+[data-theme="dark"] .notification-list li {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] .notification-list li.unread {
+  background: var(--accent-light);
+  border-left-color: var(--accent);
+}
+
+/* Shared contrast fixes from the second visual review. */
+.post-comment-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.cv-accent-swatch {
+  display: inline-block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.cv-accent-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+:root .btn.btn-primary,
+:root .btn.btn-primary:hover,
+:root .search-form .search-submit,
+:root .search-form .search-submit:hover,
+:root .button:not(.secondary) {
+  background: var(--life-color);
+  color: #fff;
+}
+:root .btn.btn-primary:hover,
+:root .search-form .search-submit:hover,
+:root .button:not(.secondary):hover {
+  filter: brightness(1.1);
+}
+.saved-applied-cta {
+  background: var(--life-color);
+  color: #fff;
+}
+[data-theme="dark"] .saved-tab-count {
+  background: var(--accent-light);
+  color: var(--ink);
+}
+[data-theme="dark"] .saved-tab-btn.active .saved-tab-count {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+[data-theme="dark"] :is(.feed-empty, .tf-empty, .empty) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.feed-empty, .tf-empty, .empty) :is(h1, h2, h3) {
+  color: var(--ink);
+}
+[data-theme="dark"] :is(.feed-empty, .tf-empty, .empty) p {
+  color: var(--muted);
+}
+[data-theme="dark"] .saved-job-card-elevated,
+[data-theme="dark"] .alert-form-card {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}

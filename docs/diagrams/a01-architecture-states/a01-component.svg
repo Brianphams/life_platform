@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="964" viewBox="0 0 1540 964" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="comp-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="964" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">A01.2 · Sơ đồ Thành phần (UML Component Diagram) — Kiến trúc Module Monorepo HMB Life</text>
+  <text x="770" y="55" text-anchor="middle" font-size="11.8" fill="#475569">Phân tầng 4 lớp thực tế: apps/web (Next.js) → apps/api Controllers (12) → Domain Engines &amp; Contracts → Hạ tầng Dữ liệu &amp; AI Service</text>
+  <rect x="32" y="74" width="1476" height="158" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" />
+  <path d="M 32 100 L 32 81 Q 32 74 39 74 L 1501 74 Q 1508 74 1508 81 L 1508 100 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+  <text x="46" y="91.5" font-size="11.3" font-weight="700" fill="#0f172a">Tầng 1 · Giao diện Web (apps/web — Next.js App Router · 26 nhóm route)</text>
+  <rect x="52" y="110" width="342" height="112" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="374" y="118" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="370" y="121" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="370" y="127.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="64" y="127" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;web module&gt;&gt;</text>
+  <text x="64" y="143" font-size="11.5" font-weight="700" fill="#0f172a">Xác thực, Hồ sơ &amp; Cộng đồng</text>
+  <line x1="60" y1="151" x2="386" y2="151" stroke="#e2e8f0" stroke-width="1" />
+  <text x="64" y="167" font-size="9.9" fill="#334155">• /auth, /profile, /u/[handle], /goals</text>
+  <text x="64" y="182" font-size="9.9" fill="#334155">• /feed, /explore, /search, /network</text>
+  <text x="64" y="197" font-size="9.9" fill="#334155">• /messages, /notifications, /settings</text>
+  <text x="64" y="212" font-size="9.9" fill="#334155">• Đổi màu giao diện (5 gam · Sáng/Tối)</text>
+  <rect x="414" y="110" width="342" height="112" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="736" y="118" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="732" y="121" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="732" y="127.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="426" y="127" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;web module&gt;&gt;</text>
+  <text x="426" y="143" font-size="11.5" font-weight="700" fill="#0f172a">CV Studio, Phỏng vấn AI &amp; Học tập</text>
+  <line x1="422" y1="151" x2="748" y2="151" stroke="#e2e8f0" stroke-width="1" />
+  <text x="426" y="167" font-size="9.9" fill="#334155">• /cv-builder, /jobs, /applications</text>
+  <text x="426" y="182" font-size="9.9" fill="#334155">• /ai-coach (VoiceRecorder · STT/TTS)</text>
+  <text x="426" y="197" font-size="9.9" fill="#334155">• /career-growth (EduStudioPlayer · SSE)</text>
+  <text x="426" y="212" font-size="9.9" fill="#334155">• /onboarding (Lộ trình 30-60-90 ngày)</text>
+  <rect x="776" y="110" width="342" height="112" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1098" y="118" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1094" y="121" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1094" y="127.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="788" y="127" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;web module&gt;&gt;</text>
+  <text x="788" y="143" font-size="11.5" font-weight="700" fill="#0f172a">Không gian Doanh nghiệp &amp; HR</text>
+  <line x1="784" y1="151" x2="1110" y2="151" stroke="#e2e8f0" stroke-width="1" />
+  <text x="788" y="167" font-size="9.9" fill="#334155">• /workspace (ATS, SLA, HR Kit, Offer)</text>
+  <text x="788" y="182" font-size="9.9" fill="#334155">• /workspace (Tài liệu nội bộ &amp; LMS)</text>
+  <text x="788" y="197" font-size="9.9" fill="#334155">• /workspace (Ví DN, Quảng cáo VIP, ROI)</text>
+  <text x="788" y="212" font-size="9.9" fill="#334155">• /pricing (Gói B2C/B2B &amp; VietQR)</text>
+  <rect x="1138" y="110" width="342" height="112" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1460" y="118" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1456" y="121" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1456" y="127.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="1150" y="127" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;web module&gt;&gt;</text>
+  <text x="1150" y="143" font-size="11.5" font-weight="700" fill="#0f172a">Cổng Quản trị Hệ thống (/admin)</text>
+  <line x1="1146" y1="151" x2="1472" y2="151" stroke="#e2e8f0" stroke-width="1" />
+  <text x="1150" y="167" font-size="9.9" fill="#334155">• Kiểm duyệt báo cáo &amp; Bộ lọc 2 tầng</text>
+  <text x="1150" y="182" font-size="9.9" fill="#334155">• Quản trị User, 2 loại tích &amp; Admin RBAC</text>
+  <text x="1150" y="197" font-size="9.9" fill="#334155">• Duyệt DN, Quảng cáo VIP &amp; Đối chiếu QR</text>
+  <text x="1150" y="212" font-size="9.9" fill="#334155">• Cấu hình AI, AI Cache &amp; Nhật ký Audit</text>
+  <rect x="32" y="278" width="1476" height="178" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" />
+  <path d="M 32 304 L 32 285 Q 32 278 39 278 L 1501 278 Q 1508 278 1508 285 L 1508 304 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+  <text x="46" y="295.5" font-size="11.3" font-weight="700" fill="#0f172a">Tầng 2 · Cổng API &amp; Điều phối Nghiệp vụ (apps/api — 12 NestJS Controllers · REST &amp; SSE)</text>
+  <rect x="52" y="314" width="342" height="130" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="374" y="322" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="370" y="325" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="370" y="331.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="64" y="331" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;controller group&gt;&gt;</text>
+  <text x="64" y="347" font-size="11.5" font-weight="700" fill="#0f172a">Identity, Profile &amp; Social API</text>
+  <line x1="60" y1="355" x2="386" y2="355" stroke="#e2e8f0" stroke-width="1" />
+  <text x="64" y="371" font-size="9.9" fill="#334155">• IdentityController (/auth/* · CSRF/Session)</text>
+  <text x="64" y="386" font-size="9.9" fill="#334155">• ProfileController (/users/me/* · Goals)</text>
+  <text x="64" y="401" font-size="9.9" fill="#334155">• SocialController (/posts, /moderation/*)</text>
+  <text x="64" y="416" font-size="9.9" fill="#334155">• MessagingController (1-1, Nhóm, Typing)</text>
+  <text x="64" y="431" font-size="9.9" fill="#334155">• NotificationController (Thông báo &amp; Đọc)</text>
+  <rect x="414" y="314" width="342" height="130" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="736" y="322" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="732" y="325" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="732" y="331.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="426" y="331" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;controller group&gt;&gt;</text>
+  <text x="426" y="347" font-size="11.5" font-weight="700" fill="#0f172a">CV, Recruitment &amp; Tools API</text>
+  <line x1="422" y1="355" x2="748" y2="355" stroke="#e2e8f0" stroke-width="1" />
+  <text x="426" y="371" font-size="9.9" fill="#334155">• CvController (Upload, Studio, PDF/ATS)</text>
+  <text x="426" y="386" font-size="9.9" fill="#334155">• RecruitmentController (Jobs, Apply, SLA,</text>
+  <text x="426" y="401" font-size="9.9" fill="#334155">  Scorecard, Offer, Rescreen)</text>
+  <text x="426" y="416" font-size="9.9" fill="#334155">• MediaController (Ảnh/Tệp &amp; Quyền truy cập)</text>
+  <text x="426" y="431" font-size="9.9" fill="#334155">• ToolsController (Search, Explore, External)</text>
+  <rect x="776" y="314" width="342" height="130" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1098" y="322" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1094" y="325" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1094" y="331.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="788" y="331" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;controller&gt;&gt;</text>
+  <text x="788" y="347" font-size="11.5" font-weight="700" fill="#0f172a">Intelligence &amp; Edu Studio API</text>
+  <line x1="784" y1="355" x2="1110" y2="355" stroke="#e2e8f0" stroke-width="1" />
+  <text x="788" y="371" font-size="9.9" fill="#334155">• IntelligenceController (3.600+ dòng):</text>
+  <text x="788" y="386" font-size="9.9" fill="#334155">  Company RAG, Onboarding Coach,</text>
+  <text x="788" y="401" font-size="9.9" fill="#334155">  AI Interview (STT/TTS/Rubric),</text>
+  <text x="788" y="416" font-size="9.9" fill="#334155">  NotebookLM Slides &amp; Highlight SSE Stream,</text>
+  <text x="788" y="431" font-size="9.9" fill="#334155">  /admin/ai-config &amp; /admin/ai-telemetry</text>
+  <rect x="1138" y="314" width="342" height="130" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1460" y="322" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1456" y="325" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1456" y="331.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="1150" y="331" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;controller group&gt;&gt;</text>
+  <text x="1150" y="347" font-size="11.5" font-weight="700" fill="#0f172a">Workspace, Billing &amp; Admin API</text>
+  <line x1="1146" y1="355" x2="1472" y2="355" stroke="#e2e8f0" stroke-width="1" />
+  <text x="1150" y="371" font-size="9.9" fill="#334155">• WorkspaceController (Companies, Invites,</text>
+  <text x="1150" y="386" font-size="9.9" fill="#334155">  Org RBAC, Internal Docs, LMS, Ads/Wallet)</text>
+  <text x="1150" y="401" font-size="9.9" fill="#334155">• BillingController (Plans, Quota, VietQR)</text>
+  <text x="1150" y="416" font-size="9.9" fill="#334155">• AdminController (Users, 2 Tích, RBAC,</text>
+  <text x="1150" y="431" font-size="9.9" fill="#334155">  Duyệt DN/Ads, Safety, AI Cache, Audit)</text>
+  <rect x="32" y="502" width="1476" height="188" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" />
+  <path d="M 32 528 L 32 509 Q 32 502 39 502 L 1501 502 Q 1508 502 1508 509 L 1508 528 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+  <text x="46" y="519.5" font-size="11.3" font-weight="700" fill="#0f172a">Tầng 3 · Động cơ Nghiệp vụ Lõi &amp; Hợp đồng Dùng chung (apps/api/src/domain &amp; packages/contracts)</text>
+  <rect x="52" y="538" width="272" height="140" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="304" y="546" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="300" y="549" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="300" y="555.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="64" y="555" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;domain engine&gt;&gt;</text>
+  <text x="64" y="571" font-size="11.5" font-weight="700" fill="#0f172a">Bảo mật &amp; Phân quyền</text>
+  <line x1="60" y1="579" x2="316" y2="579" stroke="#e2e8f0" stroke-width="1" />
+  <text x="64" y="595" font-size="9.9" fill="#334155">• access.ts &amp; identity.ts</text>
+  <text x="64" y="610" font-size="9.9" fill="#334155">• rbac.ts (10 quyền Admin ·</text>
+  <text x="64" y="625" font-size="9.9" fill="#334155">  6 preset · 3 cổng bảo vệ)</text>
+  <text x="64" y="640" font-size="9.9" fill="#334155">• org-rbac.ts (10 quyền DN)</text>
+  <text x="64" y="655" font-size="9.9" fill="#334155">• user-tiers.ts (2 loại tích)</text>
+  <rect x="343" y="538" width="272" height="140" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="595" y="546" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="591" y="549" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="591" y="555.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="355" y="555" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;domain engine&gt;&gt;</text>
+  <text x="355" y="571" font-size="11.5" font-weight="700" fill="#0f172a">An toàn &amp; Xếp hạng</text>
+  <line x1="351" y1="579" x2="607" y2="579" stroke="#e2e8f0" stroke-width="1" />
+  <text x="355" y="595" font-size="9.9" fill="#334155">• content-safety.ts (Lọc 2 tầng</text>
+  <text x="355" y="610" font-size="9.9" fill="#334155">  BLOCK | HOLD | FLAG | ALLOW)</text>
+  <text x="355" y="625" font-size="9.9" fill="#334155">• ranking-engine.ts (Feed,</text>
+  <text x="355" y="640" font-size="9.9" fill="#334155">  Search &amp; VIP MANUAL_HOT)</text>
+  <text x="355" y="655" font-size="9.9" fill="#334155">• Giới hạn báo cáo 15/24h</text>
+  <rect x="634" y="538" width="272" height="140" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="886" y="546" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="882" y="549" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="882" y="555.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="646" y="555" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;domain engine&gt;&gt;</text>
+  <text x="646" y="571" font-size="11.5" font-weight="700" fill="#0f172a">AI Gateway &amp; Guardrails</text>
+  <line x1="642" y1="579" x2="898" y2="579" stroke="#e2e8f0" stroke-width="1" />
+  <text x="646" y="595" font-size="9.9" fill="#334155">• ai-gateway.ts (OpenAI/Gemini,</text>
+  <text x="646" y="610" font-size="9.9" fill="#334155">  CircuitBreaker, STT/TTS)</text>
+  <text x="646" y="625" font-size="9.9" fill="#334155">• ai-guardrails.ts (PII, Inject,</text>
+  <text x="646" y="640" font-size="9.9" fill="#334155">  Citation, Abstain Gate)</text>
+  <text x="646" y="655" font-size="9.9" fill="#334155">• interview-agents.ts &amp; voice</text>
+  <rect x="925" y="538" width="272" height="140" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1177" y="546" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1173" y="549" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1173" y="555.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="937" y="555" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;domain engine&gt;&gt;</text>
+  <text x="937" y="571" font-size="11.5" font-weight="700" fill="#0f172a">RAG, Edu &amp; AI Cache 3 tầng</text>
+  <line x1="933" y1="579" x2="1189" y2="579" stroke="#e2e8f0" stroke-width="1" />
+  <text x="937" y="595" font-size="9.9" fill="#334155">• knowledge-pipeline.ts (Chunk</text>
+  <text x="937" y="610" font-size="9.9" fill="#334155">  PUBLIC vs INTERNAL isolation)</text>
+  <text x="937" y="625" font-size="9.9" fill="#334155">• edu-studio.ts &amp; extractor.ts</text>
+  <text x="937" y="640" font-size="9.9" fill="#334155">• study-visual-assets.ts</text>
+  <text x="937" y="655" font-size="9.9" fill="#334155">• ai-cache.ts (L1/L2/L3 256d)</text>
+  <rect x="1216" y="538" width="272" height="140" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1468" y="546" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1464" y="549" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1464" y="555.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="1228" y="555" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;engine &amp; contracts&gt;&gt;</text>
+  <text x="1228" y="571" font-size="11.5" font-weight="700" fill="#0f172a">Worker, Billing &amp; Contracts</text>
+  <line x1="1224" y1="579" x2="1480" y2="579" stroke="#e2e8f0" stroke-width="1" />
+  <text x="1228" y="595" font-size="9.9" fill="#334155">• worker.ts (task_queue poller</text>
+  <text x="1228" y="610" font-size="9.9" fill="#334155">  SCREEN / CRAWL / ALERTS)</text>
+  <text x="1228" y="625" font-size="9.9" fill="#334155">• monetization.ts (7 hạn mức</text>
+  <text x="1228" y="640" font-size="9.9" fill="#334155">  AI ngày &amp; gói B2C/B2B)</text>
+  <text x="1228" y="655" font-size="9.9" fill="#334155">• @talentflow/contracts</text>
+  <rect x="32" y="736" width="1476" height="200" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.2" />
+  <path d="M 32 762 L 32 743 Q 32 736 39 736 L 1501 736 Q 1508 736 1508 743 L 1508 762 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2" />
+  <text x="46" y="753.5" font-size="11.3" font-weight="700" fill="#0f172a">Tầng 4 · Hạ tầng Dữ liệu, Dịch vụ AI Microservice &amp; Tích hợp Ngoài</text>
+  <rect x="52" y="772" width="342" height="150" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="374" y="780" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="370" y="783" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="370" y="789.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="64" y="789" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;data access&gt;&gt;</text>
+  <text x="64" y="805" font-size="11.5" font-weight="700" fill="#0f172a">MariaDB Adapter (database.ts)</text>
+  <line x1="60" y1="813" x2="386" y2="813" stroke="#e2e8f0" stroke-width="1" />
+  <text x="64" y="829" font-size="9.9" fill="#334155">• Kết nối Pool MariaDB 10.x (talentflow)</text>
+  <text x="64" y="844" font-size="9.9" fill="#334155">• Giao dịch ACID &amp; khóa FOR UPDATE</text>
+  <text x="64" y="859" font-size="9.9" fill="#334155">• 84 bảng chuẩn hóa (001 → 015 SQL)</text>
+  <text x="64" y="874" font-size="9.9" fill="#334155">• Bảng ai_response_cache &amp; slide_embeddings</text>
+  <text x="64" y="889" font-size="9.9" fill="#334155">• Bảng task_queue &amp; admin_audit_log</text>
+  <rect x="414" y="772" width="342" height="150" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="736" y="780" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="732" y="783" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="732" y="789.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="426" y="789" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;microservice&gt;&gt;</text>
+  <text x="426" y="805" font-size="11.5" font-weight="700" fill="#0f172a">Python AI Screening (apps/ai-service)</text>
+  <line x1="422" y1="813" x2="748" y2="813" stroke="#e2e8f0" stroke-width="1" />
+  <text x="426" y="829" font-size="9.9" fill="#334155">• FastAPI REST (:8000) · Dockerized</text>
+  <text x="426" y="844" font-size="9.9" fill="#334155">• parsers.py &amp; extraction.py (PDF/DOCX)</text>
+  <text x="426" y="859" font-size="9.9" fill="#334155">• scoring.py &amp; screening.py (40/30/20/10)</text>
+  <text x="426" y="874" font-size="9.9" fill="#334155">• cache.py (SHA-256 24h) &amp; embeddings.py</text>
+  <text x="426" y="889" font-size="9.9" fill="#334155">• Kiểm thử tự động pytest (5 bộ test)</text>
+  <rect x="776" y="772" width="342" height="150" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1098" y="780" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1094" y="783" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1094" y="789.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="788" y="789" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;storage&gt;&gt;</text>
+  <text x="788" y="805" font-size="11.5" font-weight="700" fill="#0f172a">Kho Tệp Riêng &amp; Tài sản Số</text>
+  <line x1="784" y1="813" x2="1110" y2="813" stroke="#e2e8f0" stroke-width="1" />
+  <text x="788" y="829" font-size="9.9" fill="#334155">• .local/private/ai-config.json (0600)</text>
+  <text x="788" y="844" font-size="9.9" fill="#334155">• .local/private/tts-cache/ (≤150 file)</text>
+  <text x="788" y="859" font-size="9.9" fill="#334155">• study-assets/ (Slide PDF/PPTX gốc)</text>
+  <text x="788" y="874" font-size="9.9" fill="#334155">• cv_uploads/ (Kiểm tra Magic Bytes)</text>
+  <text x="788" y="889" font-size="9.9" fill="#334155">• stored_file_contents (Dự phòng DB)</text>
+  <rect x="1138" y="772" width="342" height="150" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <rect x="1460" y="780" width="13" height="16" fill="#f8fafc" stroke="#334155" stroke-width="1" />
+  <rect x="1456" y="783" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <rect x="1456" y="789.5" width="8" height="3.5" fill="#ffffff" stroke="#334155" stroke-width="0.95" />
+  <text x="1150" y="789" font-size="9.6" font-style="italic" fill="#475569">&lt;&lt;external APIs&gt;&gt;</text>
+  <text x="1150" y="805" font-size="11.5" font-weight="700" fill="#0f172a">Dịch vụ Cloud AI &amp; Ngân hàng</text>
+  <line x1="1146" y1="813" x2="1472" y2="813" stroke="#e2e8f0" stroke-width="1" />
+  <text x="1150" y="829" font-size="9.9" fill="#334155">• OpenAI (gpt-5.6-luna, 5.4, Embed 256d)</text>
+  <text x="1150" y="844" font-size="9.9" fill="#334155">• Google Gemini (3.5/3.1 Flash-Lite,</text>
+  <text x="1150" y="859" font-size="9.9" fill="#334155">  3.8 Flash-Lite TTS, text-embedding-004)</text>
+  <text x="1150" y="874" font-size="9.9" fill="#334155">• VietQR / MB Bank (QR Thanh toán)</text>
+  <text x="1150" y="889" font-size="9.9" fill="#334155">• Cơ chế fallback local khi ngoại tuyến</text>
+  <line x1="223" y1="232" x2="223" y2="278" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3.5" marker-end="url(#comp-open)" />
+  <rect x="176.5" y="246" width="93" height="15.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="223" y="257" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">&lt;&lt;HTTP/Cookie&gt;&gt;</text>
+  <line x1="585" y1="232" x2="585" y2="278" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3.5" marker-end="url(#comp-open)" />
+  <rect x="538.5" y="246" width="93" height="15.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="585" y="257" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">&lt;&lt;REST/Upload&gt;&gt;</text>
+  <line x1="947" y1="232" x2="947" y2="278" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3.5" marker-end="url(#comp-open)" />
+  <rect x="908.6" y="246" width="76.80000000000001" height="15.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="947" y="257" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">&lt;&lt;REST/SSE&gt;&gt;</text>
+  <line x1="1309" y1="232" x2="1309" y2="278" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3.5" marker-end="url(#comp-open)" />
+  <rect x="1265.2" y="246" width="87.60000000000001" height="15.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1309" y="257" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">&lt;&lt;Admin REST&gt;&gt;</text>
+  <line x1="188" y1="479" x2="1352" y2="479" stroke="#475569" stroke-width="1.35" />
+  <line x1="223" y1="456" x2="223" y2="479" stroke="#475569" stroke-width="1.3" />
+  <line x1="585" y1="456" x2="585" y2="479" stroke="#475569" stroke-width="1.3" />
+  <line x1="947" y1="456" x2="947" y2="479" stroke="#475569" stroke-width="1.3" />
+  <line x1="1309" y1="456" x2="1309" y2="479" stroke="#475569" stroke-width="1.3" />
+  <line x1="188" y1="479" x2="188" y2="502" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <line x1="479" y1="479" x2="479" y2="502" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <line x1="770" y1="479" x2="770" y2="502" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <line x1="1061" y1="479" x2="1061" y2="502" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <line x1="1352" y1="479" x2="1352" y2="502" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <rect x="652" y="470" width="236" height="17" rx="3" fill="#ffffff" fill-opacity="0.96" />
+  <text x="770" y="482" text-anchor="middle" font-size="9.8" font-weight="600" fill="#1e293b">&lt;&lt;uses&gt;&gt; Gọi trực tiếp các Domain Engine</text>
+  <line x1="223" y1="713" x2="1309" y2="713" stroke="#475569" stroke-width="1.35" />
+  <line x1="188" y1="690" x2="188" y2="713" stroke="#475569" stroke-width="1.3" />
+  <line x1="479" y1="690" x2="479" y2="713" stroke="#475569" stroke-width="1.3" />
+  <line x1="770" y1="690" x2="770" y2="713" stroke="#475569" stroke-width="1.3" />
+  <line x1="1061" y1="690" x2="1061" y2="713" stroke="#475569" stroke-width="1.3" />
+  <line x1="1352" y1="690" x2="1352" y2="713" stroke="#475569" stroke-width="1.3" />
+  <line x1="223" y1="713" x2="223" y2="736" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <line x1="585" y1="713" x2="585" y2="736" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <line x1="947" y1="713" x2="947" y2="736" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <line x1="1309" y1="713" x2="1309" y2="736" stroke="#334155" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#comp-open)" />
+  <rect x="628" y="704" width="284" height="17" rx="3" fill="#ffffff" fill-opacity="0.96" />
+  <text x="770" y="716" text-anchor="middle" font-size="9.8" font-weight="600" fill="#1e293b">&lt;&lt;persists / calls&gt;&gt; SQL · HTTP :8000 · FS · HTTPS</text>
+</svg>

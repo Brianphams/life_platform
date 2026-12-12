@@ -1,0 +1,106 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t06-post-er" name="T06 ER - Dang bai & Loc 2 tang">
+    <mxGraphModel dx="1580" dy="1040" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ent_audience_lists" value="audience_lists" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="42" y="84" width="398" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_audience_lists_cols" value="[PK] id : char(36)&amp;#xa;[FK] owner_id : char(36)&amp;#xa;name / icon : varchar&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_audience_lists">
+          <mxGeometry y="28" width="398" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_audience_list_members" value="audience_list_members" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="42" y="280" width="398" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_audience_list_members_cols" value="[PK,FK] list_id : char(36)&amp;#xa;[PK,FK] member_user_id : char(36)&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_audience_list_members">
+          <mxGeometry y="28" width="398" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_post_audience_rules" value="post_audience_rules" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="42" y="422" width="398" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_post_audience_rules_cols" value="[PK,FK] post_id : char(36)&amp;#xa;[PK,FK] target_user_id : char(36)&amp;#xa;rule_type ('ALLOW'|'DENY') : varchar(16)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_post_audience_rules">
+          <mxGeometry y="28" width="398" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_post_engagements" value="post_engagements" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="42" y="644" width="398" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_post_engagements_cols" value="[PK,FK] user_id : char(36)&amp;#xa;[PK,FK] post_id : char(36)&amp;#xa;event_type (DWELL|SAVE|HIDE|...) : varchar(16)&amp;#xa;weight (+1.5 .. +5.0 | -15.0) : decimal&amp;#xa;updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_post_engagements">
+          <mxGeometry y="28" width="398" height="117" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_users" value="users" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="591" y="84" width="398" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_users_cols" value="[PK] id : char(36)&amp;#xa;[UQ] username : varchar(64)&amp;#xa;role / is_verified : enum/bool&amp;#xa;deleted_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_users">
+          <mxGeometry y="28" width="398" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_posts" value="posts" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="591" y="294" width="398" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_posts_cols" value="[PK] id : char(36)&amp;#xa;[FK] author_id : char(36)&amp;#xa;[FK] company_id / audience_list_id : char(36)&amp;#xa;visibility (7 chế độ hiển thị) : enum&amp;#xa;content / media_urls (≤10 ảnh) : text/json&amp;#xa;is_sponsored / ad_campaign_id : bool/uuid&amp;#xa;like_count / comment_count : int&amp;#xa;created_at / deleted_at (HOLD) : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_posts">
+          <mxGeometry y="28" width="398" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_comments" value="comments" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="591" y="644" width="398" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_comments_cols" value="[PK] id : char(36)&amp;#xa;[FK] post_id : char(36)&amp;#xa;[FK] parent_id (trả lời bình luận) : char(36)&amp;#xa;[FK] author_id : char(36)&amp;#xa;content (≤1.200 ký tự) : text&amp;#xa;created_at / deleted_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_comments">
+          <mxGeometry y="28" width="398" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_reactions" value="reactions" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="84" width="398" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_reactions_cols" value="[PK,FK] user_id : char(36)&amp;#xa;[PK] target_type ('POST'|'COMMENT') : enum&amp;#xa;[PK] target_id : char(36)&amp;#xa;reaction_type (LIKE|LOVE|...) : enum" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_reactions">
+          <mxGeometry y="28" width="398" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_content_safety_events" value="content_safety_events" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="298" width="398" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_content_safety_events_cols" value="[PK] id : char(36)&amp;#xa;[FK] user_id : char(36)&amp;#xa;scope ('POST'|'COMMENT') : varchar(32)&amp;#xa;action (ALLOW|FLAG|HOLD|BLOCK) : varchar(16)&amp;#xa;tier ('TIER1'|'TIER2') : varchar(16)&amp;#xa;risk_score (0–100) : int&amp;#xa;categories / matched_rules : json&amp;#xa;target_id / created_at : uuid/date" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_content_safety_events">
+          <mxGeometry y="28" width="398" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_moderation_reports" value="moderation_reports" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="616" width="398" height="187" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_moderation_reports_cols" value="[PK] id : char(36)&amp;#xa;[FK] reporter_id : char(36)&amp;#xa;target_type ('POST'|'COMMENT') : enum&amp;#xa;target_id : char(36)&amp;#xa;source ('AI_FLAG'|'AUTO_FILTER') : varchar&amp;#xa;auto_hidden (boolean · HOLD) : boolean&amp;#xa;status / severity / ai_triage : enum/json" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;fontColor=#111827;fontSize=11;" vertex="1" parent="ent_moderation_reports">
+          <mxGeometry y="28" width="398" height="159" as="geometry" />
+        </mxCell>
+        <mxCell id="er_1" value="1:N danh sách" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_audience_lists">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_2" value="1:N thành viên" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_audience_lists" target="ent_audience_list_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_3" value="1:N CUSTOM_LIST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_audience_lists" target="ent_posts">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="515" y="176" /><mxPoint x="515" y="360" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_4" value="1:N ALLOW/DENY" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_posts" target="ent_post_audience_rules">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_5" value="1:N tín hiệu" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_posts" target="ent_post_engagements">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="515" y="490" /><mxPoint x="515" y="716.5" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_6" value="1:N đăng bài" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_posts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_7" value="1:N bình luận" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_posts" target="ent_comments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_8" value="1:N cảm xúc" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_users" target="ent_reactions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_9" value="target_type='POST'" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;startArrow=none;endArrow=open;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_posts" target="ent_reactions">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1064" y="344" /><mxPoint x="1064" y="178" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_10" value="nhật ký lọc 2 tầng" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;startArrow=none;endArrow=open;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_posts" target="ent_content_safety_events">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="er_11" value="báo cáo FLAG/HOLD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;startArrow=none;endArrow=open;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_posts" target="ent_moderation_reports">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1064" y="486" /><mxPoint x="1064" y="709.5" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="er_12" value="sinh hàng chờ Admin (FLAG / HOLD)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;startArrow=none;endArrow=open;strokeColor=#334155;fontColor=#334155;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="ent_content_safety_events" target="ent_moderation_reports">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

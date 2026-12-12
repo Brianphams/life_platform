@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1140" viewBox="0 0 1540 1140" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="seq-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="seq-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="1140" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T16 · Sơ đồ Tuần tự (Sequence Diagram) — Khởi tạo Doanh nghiệp, Mời nhân sự &amp; Ma trận Org RBAC</text>
+  <line x1="108" y1="148" x2="108" y2="1114" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  
+      <g stroke="#334155" stroke-width="1.4" stroke-linecap="round" fill="none">
+        <circle cx="108" cy="67" r="9" fill="#ffffff" />
+        <line x1="108" y1="76" x2="108" y2="99" />
+        <line x1="95" y1="83" x2="121" y2="83" />
+        <line x1="108" y1="99" x2="98" y2="116" />
+        <line x1="108" y1="99" x2="118" y2="116" />
+      </g>
+      <text x="108" y="131.9" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Chủ DN</text><text x="108" y="146.4" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(OWNER)</text>
+  <line x1="408" y1="148" x2="408" y2="1114" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="305" y="72" width="206" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="408" y="93.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Không gian DN UI</text><text x="408" y="109.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(/workspace · /auth/me)</text>
+  <line x1="766" y1="148" x2="766" y2="1114" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="663" y="72" width="206" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="766" y="93.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Recruitment &amp; Workspace</text><text x="766" y="109.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(NestJS + Org RBAC)</text>
+  <line x1="1124" y1="148" x2="1124" y2="1114" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  <rect x="1021" y="72" width="206" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3" />
+  <text x="1124" y="93.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">CSDL MariaDB</text><text x="1124" y="109.1" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(companies · members · inv)</text>
+  <line x1="1424" y1="148" x2="1424" y2="1114" stroke="#64748b" stroke-width="1.2" stroke-dasharray="6 5" />
+  
+      <g stroke="#334155" stroke-width="1.4" stroke-linecap="round" fill="none">
+        <circle cx="1424" cy="67" r="9" fill="#ffffff" />
+        <line x1="1424" y1="76" x2="1424" y2="99" />
+        <line x1="1411" y1="83" x2="1437" y2="83" />
+        <line x1="1424" y1="99" x2="1414" y2="116" />
+        <line x1="1424" y1="99" x2="1434" y2="116" />
+      </g>
+      <text x="1424" y="131.9" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">Nhân sự được mời</text><text x="1424" y="146.4" text-anchor="middle" font-size="12.1" font-weight="700" fill="#0f172a">(Invitee)</text>
+  <rect x="64" y="364" width="1140" height="252" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,364 112,364 112,380 103,388 64,388" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="380" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="368" width="188.89999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="380" font-size="11.3" font-weight="700" fill="#334155">Mời Nhân sự &amp; Thu hồi lời mời</text>
+  <rect x="118" y="392" width="194.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="404" font-size="11" font-weight="600" fill="#1e293b">[OWNER / ADMIN / HR_MANAGER mời]</text>
+  <rect x="64" y="632" width="1422" height="204" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,632 112,632 112,648 103,656 64,656" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="648" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="636" width="158.39999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="648" font-size="11.3" font-weight="700" fill="#334155">Nhân sự Phản hồi Lời mời</text>
+  <rect x="118" y="660" width="228.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="672" font-size="11" font-weight="600" fill="#1e293b">[Nhân sự được mời chấp nhận / từ chối]</text>
+  <rect x="64" y="852" width="1140" height="240" fill="#f8fafc" fill-opacity="0.52" stroke="#475569" stroke-width="1.2" />
+  <polygon points="64,852 112,852 112,868 103,876 64,876" fill="#e2e8f0" stroke="#475569" stroke-width="1.2" />
+  <text x="85" y="868" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">opt</text>
+  <rect x="118" y="856" width="182.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="868" font-size="11.3" font-weight="700" fill="#334155">Phân quyền 10 quyền Org RBAC</text>
+  <rect x="118" y="880" width="194.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="122" y="892" font-size="11" font-weight="600" fill="#1e293b">[ORG_TEAM_MANAGE · Bảo vệ OWNER]</text>
+  <rect x="402" y="172" width="12" height="178" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="200" width="12" height="122" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="228" width="12" height="66" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="402" y="422" width="12" height="184" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="450" width="12" height="152" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="478" width="12" height="38" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="594" width="12" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="690" width="12" height="132" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="776" width="12" height="18" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="402" y="910" width="12" height="166" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="760" y="938" width="12" height="106" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <rect x="1118" y="966" width="12" height="46" fill="#e2e8f0" stroke="#475569" stroke-width="1" />
+  <line x1="114" y1="176" x2="402" y2="176" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="126.30000000000001" y="157" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="169" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">1. Nhập hồ sơ Doanh nghiệp (tên, loại, MST)</text>
+  <line x1="414" y1="204" x2="760" y2="204" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="429.20000000000005" y="185" width="315.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="197" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">2. POST /api/v1/companies { name, orgType, taxCode }</text>
+  <line x1="772" y1="232" x2="1118" y2="232" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="213" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="225" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">3. Safety (COMPANY) &amp; đọc org_registration_policy</text>
+  <line x1="772" y1="260" x2="1118" y2="260" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="784.3" y="241" width="321.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="253" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">4. TX tạo companies, company_members (OWNER) &amp; wallet</text>
+  <line x1="772" y1="288" x2="1118" y2="288" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="793" y="269" width="304" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="281" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">5. (Nếu PENDING_APPROVAL) Gửi ORG_APPROVAL_REQUEST</text>
+  <line x1="760" y1="316" x2="414" y2="316" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="429.20000000000005" y="297" width="315.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="309" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">6. HTTP 201 { company } → bắn hmb:auth-refresh (/me)</text>
+  <line x1="402" y1="344" x2="114" y2="344" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="111.80000000000001" y="325" width="292.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="337" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">7. Ẩn menu ứng viên &amp; mở Không gian Doanh nghiệp</text>
+  <line x1="114" y1="426" x2="402" y2="426" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="126.30000000000001" y="407" width="263.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="419" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">8. Nhập Email hoặc @handle, vai trò &amp; phòng</text>
+  <line x1="414" y1="454" x2="760" y2="454" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="461.1" y="435" width="251.79999999999998" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="447" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">9. POST /api/v1/companies/:id/invitations</text>
+  <line x1="772" y1="482" x2="1118" y2="482" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="775.6" y="463" width="338.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="475" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">10. Kiểm tra quyền mời, tra cứu users &amp; chặn trùng (409)</text>
+  <line x1="772" y1="510" x2="1118" y2="510" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="775.6" y="491" width="338.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="503" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">11. TX lưu company_invitations (token_hash, 7d) &amp; notify</text>
+  <line x1="760" y1="538" x2="414" y2="538" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="478.5" y="519" width="217" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="531" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">12. HTTP 201 { invitation PENDING }</text>
+  <line x1="414" y1="570" x2="760" y2="570" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="452.4" y="551" width="269.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="563" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">13. (Tùy chọn) DELETE .../invitations/:invId</text>
+  <line x1="772" y1="598" x2="1118" y2="598" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="579" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="591" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">14. requireOrgPermission(INVITE|MANAGE) → REVOKED</text>
+  <line x1="1418" y1="694" x2="772" y2="694" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1149" y="675" width="246" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="687" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">15. GET /api/v1/my-invitations (PENDING)</text>
+  <line x1="772" y1="722" x2="1418" y2="722" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1143.2" y="703" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="715" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">16. HTTP 200 { danh sách lời mời còn hạn }</text>
+  <line x1="1418" y1="752" x2="772" y2="752" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="1114.2" y="733" width="315.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="745" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">17. POST /invitations/:id/respond { ACCEPT|DECLINE }</text>
+  <line x1="772" y1="782" x2="1118" y2="782" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="787.2" y="763" width="315.59999999999997" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="775" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">18. TX FOR UPDATE: xác thực chủ &amp; hạn → thêm members</text>
+  <line x1="772" y1="814" x2="1418" y2="814" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="1143.2" y="795" width="257.6" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="1272" y="807" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">19. HTTP 200 { ok: true, companyId, role }</text>
+  <line x1="114" y1="914" x2="402" y2="914" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="123.4" y="895" width="269.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="907" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">20. Mở cấu hình đội ngũ &amp; tùy chỉnh 10 quyền</text>
+  <line x1="414" y1="942" x2="760" y2="942" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="426.3" y="923" width="321.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="935" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">21. GET /org-rbac/catalog → PATCH/DEL .../members/:id</text>
+  <line x1="772" y1="970" x2="1118" y2="970" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="795.9" y="951" width="298.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="963" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">22. Kiểm tra ORG_TEAM_MANAGE · Chặn sửa/xóa OWNER</text>
+  <line x1="772" y1="1002" x2="1118" y2="1002" stroke="#1e293b" stroke-width="1.25" marker-end="url(#seq-solid)" />
+  <rect x="784.3" y="983" width="321.4" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="945" y="995" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">23. Lưu role, department, permissions[] (hoặc DELETE)</text>
+  <line x1="760" y1="1034" x2="414" y2="1034" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="446.6" y="1015" width="280.8" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="587" y="1027" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">24. HTTP 200 { member, resolvedPermissions[] }</text>
+  <line x1="402" y1="1068" x2="114" y2="1068" stroke="#1e293b" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#seq-open)" />
+  <rect x="123.4" y="1049" width="269.2" height="16" rx="2" fill="#ffffff" fill-opacity="0.94" />
+  <text x="258" y="1061" text-anchor="middle" font-size="11.1" font-weight="500" fill="#0f172a">25. Cập nhật bảng thành viên &amp; ma trận quyền</text>
+</svg>

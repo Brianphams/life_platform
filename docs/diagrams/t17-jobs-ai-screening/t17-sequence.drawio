@@ -1,0 +1,178 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t17-jobs-sequence" name="T17 Sequence - Đăng tin & Sàng lọc CV AI">
+    <mxGraphModel dx="1540" dy="1156" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1156" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lf_hr" value="HR / Nhà tuyển dụng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#1e293b;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="99" y="60" width="30" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_web" value="Giao diện Web&amp;#xa;(/jobs/new · /recruiter)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="304" y="70" width="196" height="1064" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_api" value="API &amp; Worker&amp;#xa;(NestJS + worker.ts)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="664" y="70" width="204" height="1064" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_db" value="CSDL MariaDB&amp;#xa;(&amp; STORAGE_ROOT)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1028" y="70" width="192" height="1064" as="geometry" />
+        </mxCell>
+        <mxCell id="lf_ai" value="AI Screening &amp; Safety&amp;#xa;(FastAPI · Tier 2 AI)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8fafc;strokeColor=#334155;fontColor=#0f172a;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1324" y="70" width="192" height="1064" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_safety" value="alt Kết quả Bộ lọc An toàn 2 tầng" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="278" width="1422" height="198" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_worker" value="loop Worker Sàng lọc CV tự động" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="514" width="1422" height="364" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_hr" value="opt HR Xem Xếp hạng &amp; Chấm lại AI" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=24;fillColor=none;strokeColor=#475569;fontColor=#0f172a;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="64" y="894" width="1140" height="224" as="geometry" />
+        </mxCell>
+        <mxCell id="msg_1" value="1. Nhập JD, kỹ năng ≤50 &amp; lương" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="176" as="sourcePoint" />
+            <mxPoint x="396" y="176" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_2" value="2. POST /api/v1/jobs (hoặc PATCH /jobs/:id)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="408" y="204" as="sourcePoint" />
+            <mxPoint x="760" y="204" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_3" value="3. Kiểm tra ORG_JOBS_MANAGE &amp; DN APPROVED" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="232" as="sourcePoint" />
+            <mxPoint x="1118" y="232" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_4" value="4. Safety 2 tầng (scope='JOB', Tier1→2)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="260" as="sourcePoint" />
+            <mxPoint x="1414" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_5" value="5. [BLOCK] Ghi content_safety_events" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="346" as="sourcePoint" />
+            <mxPoint x="1118" y="346" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_6" value="6. HTTP 400 { lý do vi phạm nội dung }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="374" as="sourcePoint" />
+            <mxPoint x="408" y="374" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_7" value="7. Lưu jobs (ACTIVE hoặc DRAFT nếu HOLD)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="432" as="sourcePoint" />
+            <mxPoint x="1118" y="432" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_8" value="8. (Nếu HOLD/FLAG) Ghi moderation_reports" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="460" as="sourcePoint" />
+            <mxPoint x="1118" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_9" value="9. HTTP 201 { job } → mở /jobs/:id" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="496" as="sourcePoint" />
+            <mxPoint x="408" y="496" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_10" value="10. Claim task_queue ('SCREEN') SKIP LOCKED" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="580" as="sourcePoint" />
+            <mxPoint x="1118" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_11" value="11. Trả task, applications, jobs, cv_files" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1118" y="608" as="sourcePoint" />
+            <mxPoint x="772" y="608" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_12" value="12. (Nếu trống) POST /extract (PDF/DOCX)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="636" as="sourcePoint" />
+            <mxPoint x="1414" y="636" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_13" value="13. { text } → lưu cv_files.extracted_text" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1414" y="664" as="sourcePoint" />
+            <mxPoint x="772" y="664" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_14" value="14. POST /screen { cv_text, jd_text }" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="692" as="sourcePoint" />
+            <mxPoint x="1414" y="692" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_15" value="15. Cache 24h · Điểm 40/30/20/10 &amp; A+..D" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1414" y="720" as="sourcePoint" />
+            <mxPoint x="772" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_16" value="16. [OK] TX FOR UPDATE: Upsert ai_screening_results" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="788" as="sourcePoint" />
+            <mxPoint x="1118" y="788" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_17" value="17. Chuyển HR_REVIEW, history, notify &amp; COMPLETED" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="820" as="sourcePoint" />
+            <mxPoint x="1118" y="820" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_18" value="18. [Lỗi] task_queue: PENDING (+15s) / FAILED (≥3)" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="856" as="sourcePoint" />
+            <mxPoint x="1118" y="856" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_19" value="19. Mở danh sách hồ sơ ứng viên" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="962" as="sourcePoint" />
+            <mxPoint x="396" y="962" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_20" value="20. GET /api/v1/applications/job/:id" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="408" y="990" as="sourcePoint" />
+            <mxPoint x="760" y="990" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_21" value="21. Đọc applications + ai_screening_results" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="772" y="1018" as="sourcePoint" />
+            <mxPoint x="1118" y="1018" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_22" value="22. HTTP 200 { điểm tổng, 4 tiêu chí, kỹ năng }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="1046" as="sourcePoint" />
+            <mxPoint x="408" y="1046" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_23" value="23. (Tùy chọn) Bấm &quot;Sàng lọc lại&quot;" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="1074" as="sourcePoint" />
+            <mxPoint x="396" y="1074" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_24" value="24. POST /applications/:id/rescreen → task_queue" style="html=1;verticalAlign=bottom;endArrow=block;dashed=0;strokeColor=#1e293b;fontColor=#0f172a;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="408" y="1102" as="sourcePoint" />
+            <mxPoint x="760" y="1102" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,96 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: cvscreening
+      MYSQL_USER: cvuser
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in the environment}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the environment}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-33306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      DATABASE_URL: mysql://cvuser:${MYSQL_PASSWORD}@mysql:3306/cvscreening
+      AUTH_SECRET: ${AUTH_SECRET:?Set a random AUTH_SECRET of at least 32 characters}
+      STORAGE_ROOT: /var/lib/talentflow/private-files
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-20}
+    volumes:
+      - private_files:/var/lib/talentflow/private-files
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      SEO_INDEXABLE: ${SEO_INDEXABLE:-false}
+      PUBLIC_API_ORIGIN: http://api:3001
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - api
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["npm", "run", "worker", "-w", "@talentflow/api"]
+    environment:
+      DATABASE_URL: mysql://cvuser:${MYSQL_PASSWORD}@mysql:3306/cvscreening
+      AUTH_SECRET: ${AUTH_SECRET:?Set a random AUTH_SECRET of at least 32 characters}
+      STORAGE_ROOT: /var/lib/talentflow/private-files
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-20}
+      CRAWL_KEYWORDS: ${CRAWL_KEYWORDS:-software engineer,data analyst,product manager}
+    volumes:
+      - private_files:/var/lib/talentflow/private-files
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: apps/ai-service/Dockerfile
+    expose:
+      - "8000"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  mysql_data:
+  private_files:
+  redis_data:

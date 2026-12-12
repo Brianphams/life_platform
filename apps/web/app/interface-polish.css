@@ -1,0 +1,58 @@
+/* Shared spacing for account settings and the header's account actions. */
+.tf-nav a:has(svg) { text-align: center; }
+.tf-menu-signout { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tf-menu-signout button {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px; border: 0; border-radius: 7px;
+  background: transparent; color: var(--ink); font: inherit;
+  font-size: 13px; text-align: left; cursor: pointer;
+}
+.tf-menu-signout button:hover { background: var(--accent-light); color: var(--accent); }
+.tf-menu-signout button:disabled, .settings-signout:disabled { opacity: .65; cursor: wait; }
+.signout-error { margin: 8px 10px 0; color: #a32d2d; font-size: 12px; line-height: 1.5; }
+
+.account-page .settings-tabs { margin-bottom: 24px; }
+.account-page > .settings-panel { padding: clamp(20px, 2.8vw, 32px); }
+.account-page :is(.settings-panel, .account-form) > :first-child { margin-top: 0; }
+.account-page :is(.settings-panel, .account-form) > :last-child { margin-bottom: 0; }
+.account-page .settings-panel > h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
+.account-page .settings-panel > p { margin: 0; color: var(--muted); line-height: 1.6; }
+.account-page .settings-panel > p + p { margin-top: 12px; }
+.account-page .settings-panel > .button { display: inline-flex; margin-top: 16px; }
+.account-page .settings-panel > .button + p { margin-top: 16px; }
+.account-page .account-form > :is(h2, h3) { margin: 0; line-height: 1.35; }
+.account-page .account-form label { align-content: start; }
+.account-page .account-form small { display: block; margin-top: 1px; }
+
+.settings-security .change-password-form {
+  display: grid; gap: 18px; margin-top: 26px; padding: 0;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+.settings-security .change-password-form h3 { margin: 0 0 2px; font-size: 17px; }
+.settings-security .change-password-form button[type="submit"] { width: fit-content; min-width: 160px; }
+.settings-security-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px;
+  margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line);
+}
+.settings-security-actions > a { color: var(--accent); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.settings-signout {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+  margin-left: auto; padding: 8px 13px; border: 1px solid var(--line);
+  border-radius: 9px; background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.settings-signout:hover { border-color: var(--accent); color: var(--accent); }
+.settings-security-actions .signout-error { flex-basis: 100%; margin: 0; }
+
+@media (min-width: 1050px) {
+  .account-page:has(.settings-tabs) > .settings-tabs { margin-top: 0; }
+}
+@media (max-width: 768px) {
+  .tf-nav a { min-width: 0; font-size: 10px; }
+  .account-page .settings-tabs { margin: 18px 0 22px; }
+  .settings-security .change-password-form button[type="submit"] { width: 100%; }
+}
+@media (max-width: 480px) {
+  .settings-security-actions { align-items: stretch; flex-direction: column; }
+  .settings-signout { margin-left: 0; justify-content: center; }
+}

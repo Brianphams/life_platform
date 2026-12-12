@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1004" viewBox="0 0 1520 1004" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1520" height="1004" fill="#ffffff" />
+  <text x="760" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T13 · Sơ đồ Hoạt động (Activity Diagram) — Phỏng vấn thử AI &amp; Ôn nhanh 1 câu (Giọng nói / Chữ)</text>
+  <rect x="24" y="56" width="352" height="926" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="24" y="56" width="352" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="200" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Ứng viên (Candidate)</text>
+  <rect x="376" y="56" width="356" height="926" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="376" y="56" width="356" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="554" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Web &amp; VoiceRecorder (/ai-coach)</text>
+  <rect x="732" y="56" width="384" height="926" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="732" y="56" width="384" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="924" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Interview API, Quota &amp; Cache</text>
+  <rect x="1116" y="56" width="380" height="926" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="1116" y="56" width="380" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="1306" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">AI Agents, STT/TTS &amp; MariaDB</text>
+  <circle cx="200" cy="124" r="13" fill="#1e293b" />
+  <polygon points="200,169 294,202 200,235 106,202" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="200" y="198.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Phỏng vấn thử hay</text><text x="200" y="212.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Ôn nhanh 1 câu?</text>
+  <rect x="407" y="175" width="294" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="198.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Chọn ngành, vị trí, cấp bậc (hoặc công ty</text><text x="554" y="213.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">/ việc làm) &amp; khởi tạo phiên 3–8 câu</text>
+  <rect x="765" y="174" width="318" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="198.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">POST /interview/sessions: tải hồ sơ, bank câu hỏi</text><text x="924" y="213.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; brief công ty (Hard ACL: PUBLIC only)</text>
+  <rect x="1147" y="172" width="318" height="60" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="190.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">InterviewPrepAgent sinh 3–8 câu + rubric;</text><text x="1306" y="205.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">TX lưu interview_sessions &amp; interview_turns;</text><text x="1306" y="221.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">đọc câu hỏi TTS (/voice/speak · disk cache)</text>
+  <rect x="407" y="283" width="294" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="306.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Chọn 1 câu trong ngân hàng /ai-coach</text><text x="554" y="321.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; (tùy chọn) nghe đọc câu hỏi TTS (/voice/speak)</text>
+  <polygon points="554,391 649,424 554,457 459,424" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="420.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Trả lời bằng</text><text x="554" y="434.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Giọng nói hay Chữ?</text>
+  <rect x="765" y="395" width="318" height="58" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="412.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">POST /interview/voice/transcribe:</text><text x="924" y="427.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">trừ voiceSttDaily, kiểm tra ≤ 3 phút</text><text x="924" y="443.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; giữ âm thanh hoàn toàn trong RAM</text>
+  <rect x="1147" y="394" width="318" height="60" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="412.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Zero Audio Retention STT → scrubPii(),</text><text x="1306" y="427.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">analyzeVoiceDelivery() (WPM, ngập ngừng)</text><text x="1306" y="443.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; ghi telemetry VoiceTranscribeAgent</text>
+  <rect x="407" y="519" width="294" height="54" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="542.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Gửi POST .../turns/:turnId/answer</text><text x="554" y="557.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(hoặc /quick-evaluate kèm voiceMetrics)</text>
+  <rect x="765" y="515" width="318" height="62" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="534.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Xác thực chủ phiên, trừ mockEvalDaily</text><text x="924" y="549.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(ai_daily_usage), tra cache INTERVIEW_EVAL</text><text x="924" y="565.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(TTL 7 ngày cho chế độ ôn nhanh 1 câu)</text>
+  <rect x="1147" y="513" width="318" height="66" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="534.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">InterviewEvaluatorAgent chấm 0–100</text><text x="1306" y="549.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(BELOW/MEETS/EXCEEDS), lưu interview_turns</text><text x="1306" y="565.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; cập nhật overall_score, diagnosed_gaps</text>
+  <polygon points="1306,633 1403,666 1306,699 1209,666" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="1306" y="662.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Điểm &lt; 75 / cần</text><text x="1306" y="676.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">học bù 5 phút?</text>
+  <rect x="765" y="635" width="318" height="62" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="924" y="654.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">POST .../micro-lesson (hoặc /quick-micro-lesson):</text><text x="924" y="669.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">tra cache 14 ngày &amp; gọi EduMicroLessonAgent</text><text x="924" y="685.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">tạo bài học 5 phút vá đúng lỗ hổng</text>
+  <rect x="407" y="638" width="294" height="56" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="662.3" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Học nhanh 5 phút tại chỗ, làm bài tập mini</text><text x="554" y="677.5" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; gửi POST .../complete-micro-lesson</text>
+  <polygon points="554,750 649,782 554,814 459,782" fill="#f8fafc" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="778.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">Trả lời lại câu hỏi</text><text x="554" y="792.7" text-anchor="middle" font-size="10.9" font-weight="600" fill="#0f172a">để đo tiến bộ?</text>
+  <rect x="400" y="875" width="308" height="58" rx="11" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <text x="554" y="892.7" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">Hiển thị tổng điểm overall_score, mức tiến bộ</text><text x="554" y="907.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">(so với previousScore), lỗ hổng diagnosed_gaps</text><text x="554" y="923.1" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0f172a">&amp; khóa học gợi ý từ learning_courses</text>
+  <circle cx="200" cy="904" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+  <circle cx="200" cy="904" r="8.5" fill="#1e293b" />
+  <path d="M 200 137 L 200 169" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 294 202 L 407 202" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="287.85" y="177" width="120.3" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="348" y="189.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Phỏng vấn 3–8 câu]</text>
+  <path d="M 701 202 L 765 202" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1083 202 L 1147 202" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 200 235 L 200 310 L 407 310" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="258.4" y="285" width="103.2" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="310" y="297.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Ôn nhanh 1 câu]</text>
+  <path d="M 554 337 L 554 391" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1306 232 L 1306 366 L 554 366" fill="none" stroke="#334155" stroke-width="1.28" />
+  <path d="M 649 424 L 765 424" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="659.25" y="399" width="97.5" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="708" y="411.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Giọng nói ≤3p]</text>
+  <path d="M 1083 424 L 1147 424" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 554 457 L 554 519" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="473.5" y="464" width="69" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="508" y="476.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Nhập chữ]</text>
+  <path d="M 1306 454 L 1306 492 L 554 492" fill="none" stroke="#334155" stroke-width="1.28" />
+  <path d="M 701 546 L 765 546" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1083 546 L 1147 546" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1306 579 L 1306 633" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 1209 666 L 1083 666" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1108.65" y="641" width="74.7" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1146" y="653.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Điểm &lt; 75]</text>
+  <path d="M 765 666 L 701 666" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 554 694 L 554 750" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <path d="M 459 782 L 200 782 L 200 424 L 459 424" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="209.05" y="757" width="165.9" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="292" y="769.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Thử lại (isRetryAfterEdu)]</text>
+  <path d="M 554 814 L 554 875" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="561.5" y="834" width="69" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="596" y="846.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[Hoàn tất]</text>
+  <path d="M 1403 666 L 1482 666 L 1482 904 L 708 904" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+  <rect x="1403.8" y="641" width="80.4" height="17" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1444" y="653.5" text-anchor="middle" font-size="10.7" font-weight="600" fill="#1e293b">[≥ 75 · Đạt]</text>
+  <path d="M 400 904 L 214 904" fill="none" stroke="#334155" stroke-width="1.28" marker-end="url(#act-arrow)" />
+</svg>

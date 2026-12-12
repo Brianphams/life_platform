@@ -1,0 +1,39 @@
+# Local toolchain
+.tools/
+apps/ai-service/.screening-cache/
+.screening-cache/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# TypeScript workspaces
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+.npm-cache/
+.local/
+.vercel/
+.vercel
+.env*

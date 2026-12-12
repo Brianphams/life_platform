@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t14-notebook-er" name="T14 ER - Slide NotebookLM">
+    <mxGraphModel dx="1540" dy="964" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="964" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tbl_ai_daily_usage" value="ai_daily_usage" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="84" width="368" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ai_daily_usage_cols" value="PK,FK user_id : char(36)&amp;#xa;PK usage_date : date&amp;#xa;PK feature ('studyDeckMonthly') : varchar(40)&amp;#xa;used_count : int&amp;#xa;updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_ai_daily_usage">
+          <mxGeometry y="28" width="368" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_learning_nodes" value="user_learning_nodes" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="36" y="516" width="368" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_learning_nodes_cols" value="PK id : char(36)&amp;#xa;FK,UQ user_id : char(36)&amp;#xa;FK,UQ course_id (deckId) : char(36)&amp;#xa;UQ node_id / slide_id : varchar(64)&amp;#xa;mastery_score / status : int/varchar&amp;#xa;correct_count / wrong_count : int&amp;#xa;streak / is_bookmarked : int/bool&amp;#xa;user_milestone_note : text&amp;#xa;last_reviewed_at / next_review : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_user_learning_nodes">
+          <mxGeometry y="28" width="368" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users" value="users" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="84" width="368" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_users_cols" value="PK id : char(36)&amp;#xa;UQ email / username : varchar&amp;#xa;role (USER|CANDIDATE|ADMIN) : enum&amp;#xa;star_tier / is_verified : varchar/bool&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_users">
+          <mxGeometry y="28" width="368" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_study_decks" value="user_study_decks" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="282" width="368" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_user_study_decks_cols" value="PK id : char(36)&amp;#xa;FK user_id : char(36)&amp;#xa;title (3–180 ký tự) : varchar(255)&amp;#xa;skill_name / summary : varchar/text&amp;#xa;source_excerpt (≤600 ký tự) : text&amp;#xa;slides (JSON kèm visualAsset) : json&amp;#xa;knowledge_tree (Cây kiến thức) : json&amp;#xa;quiz (Câu hỏi trắc nghiệm) : json&amp;#xa;created_at / updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_user_study_decks">
+          <mxGeometry y="28" width="368" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_study_slide_embeddings" value="study_slide_embeddings" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="586" y="580" width="368" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_study_slide_embeddings_cols" value="PK id : char(36)&amp;#xa;FK,UQ course_id (user_study_decks.id) : varchar(191)&amp;#xa;UQ slide_id / slide_order : varchar/int&amp;#xa;title / plain_text : varchar/med&amp;#xa;content_hash (SHA-256 diff) : char(64)&amp;#xa;embedding_model (256d/local) : varchar(80)&amp;#xa;embedding_dim (256) : int&amp;#xa;embedding_json (L2 vector) : mediumtext&amp;#xa;created_at / updated_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_study_slide_embeddings">
+          <mxGeometry y="28" width="368" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_study_source_assets" value="study_source_assets" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="84" width="368" height="231" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_study_source_assets_cols" value="PK id : char(36)&amp;#xa;UQ sha256 (chống xử lý trùng) : char(64)&amp;#xa;source_type (PDF|PPTX|IMAGE) : varchar(24)&amp;#xa;original_file_name / mime_type : varchar&amp;#xa;storage_rel_path : varchar(255)&amp;#xa;render_kind / render_pdf_path : varchar&amp;#xa;page_count (≤ 60 trang) : int&amp;#xa;visual_manifest_json : longtext&amp;#xa;extracted_text / extract_method : med/varchar&amp;#xa;created_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_study_source_assets">
+          <mxGeometry y="28" width="368" height="203" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ai_response_cache" value="ai_response_cache" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#334155;fontColor=#0f172a;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1136" y="516" width="368" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ai_response_cache_cols" value="PK id : char(36)&amp;#xa;UQ cache_key (SHA-256) : char(64)&amp;#xa;task_type ('STUDY_DECK_GEN') : varchar(48)&amp;#xa;scope_key : varchar(160)&amp;#xa;provider / model : varchar&amp;#xa;query_text / response_json : text/long&amp;#xa;hit_count / tokens_saved : int/bigint&amp;#xa;expires_at / last_hit_at : datetime(3)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#0f172a;fontSize=10.5;" vertex="1" parent="tbl_ai_response_cache">
+          <mxGeometry y="28" width="368" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_1" value="1:N hạn mức tháng" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_ai_daily_usage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_2" value="1:N tiến độ học" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_user_learning_nodes">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="464" y="198" /><mxPoint x="464" y="560" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="rel_3" value="1:N nút kiến thức" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_user_study_decks" target="tbl_user_learning_nodes">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="530" y="462" /><mxPoint x="530" y="616" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="rel_4" value="1:N bộ học liệu tạo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_users" target="tbl_user_study_decks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_5" value="1:N vector mỗi Slide (256d)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_user_study_decks" target="tbl_study_slide_embeddings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_6" value="visualAsset.sha256" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;startArrow=ERzeroToMany;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_study_source_assets" target="tbl_user_study_decks">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1045" y="260" /><mxPoint x="1045" y="366" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="rel_7" value="cache STUDY_DECK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#334155;fontColor=#1e293b;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="tbl_ai_response_cache" target="tbl_user_study_decks">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1045" y="572" /><mxPoint x="1045" y="468" /></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

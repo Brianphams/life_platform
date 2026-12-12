@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1054" viewBox="0 0 1480 1054" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1480" height="1054" fill="#ffffff" />
+  <text x="740" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T03 · Sơ đồ Hoạt động (Activity Diagram) — Khôi phục &amp; Đổi mật khẩu</text>
+  <rect x="28" y="56" width="475" height="974" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="28" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="266" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Khách / Thành viên</text>
+  <rect x="503" y="56" width="475" height="974" fill="#ffffff" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="503" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="741" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Giao diện Web (Next.js)</text>
+  <rect x="978" y="56" width="475" height="974" fill="#fafafa" stroke="#4b5563" stroke-width="1.2" />
+  <rect x="978" y="56" width="475" height="44" fill="#f1f5f9" stroke="#4b5563" stroke-width="1.2" />
+  <text x="1216" y="83" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Máy chủ API &amp; CSDL (NestJS / MariaDB)</text>
+  <circle cx="266" cy="122" r="10" fill="#0f172a" />
+  <polygon points="266,169 285,188 266,207 247,188" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="266" y="223" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Chọn thao tác?</text>
+  <rect x="570" y="161" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="183.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Mở /auth/forgot-password, nhập Email,</text><text x="741" y="200.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">lấy CSRF &amp; gửi POST /auth/forgot-password</text>
+  <rect x="1035" y="159" width="362" height="58" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="183.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Kiểm tra Rate Limit (5/15p); nếu email hợp lệ</text><text x="1216" y="200.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">tạo identity_tokens (RESET, 1h) &amp; mail_outbox</text>
+  <rect x="570" y="272" width="342" height="52" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="293.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Hiển thị thông báo chung đã gửi hướng dẫn</text><text x="741" y="310.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(chống dò email / anti-enumeration)</text>
+  <rect x="108" y="271" width="316" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="266" y="293.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Mở link email /auth/reset-password?token=...</text><text x="266" y="310.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; nhập Mật khẩu mới (8–30 ký tự)</text>
+  <rect x="570" y="373" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="395.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Kiểm tra mật khẩu (≥1 Hoa, ≥1 ĐB), lấy CSRF</text><text x="741" y="412.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; gửi POST /api/v1/auth/reset-password</text>
+  <rect x="1035" y="372" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="395.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Băm bcryptjs (cost 12) &amp; Transaction khóa</text><text x="1216" y="412.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">identity_tokens (SHA-256) FOR UPDATE</text>
+  <polygon points="1216,481 1235,500 1216,519 1197,500" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="1245" y="504" text-anchor="start" font-size="11.5" font-weight="600" fill="#334155">Token hợp lệ &amp; còn hạn?</text>
+  <rect x="570" y="475" width="342" height="50" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="495.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Hiển thị lỗi 'Liên kết không hợp lệ / hết hạn'</text><text x="741" y="512.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">(yêu cầu người dùng gửi lại yêu cầu mới)</text>
+  <circle cx="266" cy="500" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <circle cx="266" cy="500" r="7.5" fill="#0f172a" />
+  <rect x="1035" y="566" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="589.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Đánh dấu consumed_at, cập nhật password_hash</text><text x="1216" y="606.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; thu hồi toàn bộ auth_sessions cũ (COMMIT)</text>
+  <rect x="108" y="669" width="316" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="266" y="691.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Vào /settings (đã đăng nhập), nhập</text><text x="266" y="708.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Mật khẩu hiện tại &amp; Mật khẩu mới</text>
+  <rect x="570" y="669" width="342" height="54" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="691.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Kiểm tra mật khẩu mới (≥1 Hoa, ≥1 ĐB), lấy CSRF</text><text x="741" y="708.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; gửi POST /api/v1/auth/change-password</text>
+  <rect x="1035" y="668" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="691.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Xác thực Cookie phiên, Transaction khóa users</text><text x="1216" y="708.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">FOR UPDATE &amp; so khớp bcryptjs mật khẩu cũ</text>
+  <polygon points="1216,775 1235,794 1216,813 1197,794" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+  <text x="1245" y="798" text-anchor="start" font-size="11.5" font-weight="600" fill="#334155">Khớp mật khẩu cũ?</text>
+  <rect x="570" y="769" width="342" height="50" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="789.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Hiển thị lỗi 'Mật khẩu hiện tại không đúng'</text><text x="741" y="806.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">ngay trên biểu mẫu Đổi mật khẩu</text>
+  <rect x="1035" y="864" width="362" height="56" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="1216" y="887.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Cập nhật password_hash, thu hồi mọi phiên mở</text><text x="1216" y="904.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">&amp; xóa Cookie access_token, refresh_token</text>
+  <rect x="570" y="959" width="342" height="50" rx="12" ry="12" fill="#f8fafc" stroke="#475569" stroke-width="1.25" />
+  <text x="741" y="979.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">Thông báo thành công &amp; điều hướng</text><text x="741" y="996.3" text-anchor="middle" font-size="12" font-weight="500" fill="#0f172a">đăng nhập lại tại /auth/sign-in</text>
+  <circle cx="266" cy="984" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="1.8" />
+  <circle cx="266" cy="984" r="7.5" fill="#0f172a" />
+  <path d="M 266 132 L 266 169" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 285 188 L 570 188" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="372.5" y="162" width="107" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="426" y="174.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Quên mật khẩu]</text>
+  <path d="M 912 188 L 1035 188" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 217 L 1216 298 L 912 298" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="1028.2" y="272" width="63.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1060" y="284.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">HTTP 200</text>
+  <path d="M 570 298 L 424 298" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 266 325 L 266 400 L 570 400" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 912 400 L 1035 400" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 428 L 1216 481" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1197 500 L 912 500" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="981.9" y="474" width="144.20000000000002" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1054" y="486.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Sai / Hết hạn · 400]</text>
+  <path d="M 570 500 L 279 500" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="378.7" y="474" width="94.60000000000001" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="426" y="486.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Hủy / Gửi lại</text>
+  <path d="M 1216 519 L 1216 566" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="1222.2" y="532" width="63.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1254" y="544.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Hợp lệ]</text>
+  <path d="M 1397 594 L 1428 594 L 1428 994 L 912 994" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="1286.2" y="1000" width="63.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1318" y="1012.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">HTTP 200</text>
+  <path d="M 247 188 L 62 188 L 62 696 L 108 696" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="101.6" y="162" width="100.8" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="152" y="174.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Đổi mật khẩu]</text>
+  <path d="M 424 696 L 570 696" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 912 696 L 1035 696" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1216 724 L 1216 775" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <path d="M 1197 794 L 912 794" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="985" y="768" width="138" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1054" y="780.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Sai mật khẩu · 401]</text>
+  <path d="M 570 794 L 266 794 L 266 723" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="394.2" y="768" width="63.6" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="426" y="780.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Nhập lại</text>
+  <path d="M 1216 813 L 1216 864" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="1222.4" y="828" width="51.2" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1248" y="840.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">[Khớp]</text>
+  <path d="M 1216 920 L 1216 974 L 912 974" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+  <rect x="991.9" y="950" width="144.20000000000002" height="18" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1064" y="962.8" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">HTTP 200 { ok: true }</text>
+  <path d="M 570 984 L 279 984" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#act-arrow)" />
+</svg>

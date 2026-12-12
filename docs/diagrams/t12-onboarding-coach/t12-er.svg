@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="948" viewBox="0 0 1540 948" style="background:#ffffff;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+  <defs>
+    <marker id="cf-one" viewBox="0 0 14 14" refX="7" refY="7" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <line x1="5" y1="2" x2="5" y2="12" stroke="#334155" stroke-width="1.6" />
+      <line x1="9" y1="2" x2="9" y2="12" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-zero-one" viewBox="0 0 18 14" refX="14" refY="7" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="5" cy="7" r="3" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+      <line x1="12" y1="2" x2="12" y2="12" stroke="#334155" stroke-width="1.6" />
+    </marker>
+    <marker id="cf-many" viewBox="0 0 18 14" refX="15" refY="7" markerWidth="13" markerHeight="11" orient="auto-start-reverse">
+      <circle cx="4" cy="7" r="2.8" fill="#ffffff" stroke="#334155" stroke-width="1.4" />
+      <path d="M 8 7 L 17 2 M 8 7 L 17 7 M 8 7 L 17 12" fill="none" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1540" height="948" fill="#ffffff" />
+  <text x="770" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">T12 · Mô hình Thực thể Liên kết con (ER Diagram) — Lộ trình Hội nhập 30–60–90 ngày &amp; Sổ tay Nội bộ</text>
+  <text x="770" y="55" text-anchor="middle" font-size="12" fill="#475569">Ký hiệu Crow's Foot (Chân quạ) · 7 bảng thực tế trong MariaDB (IntelligenceController, WorkspaceController &amp; Recruitment)</text>
+  <rect x="36" y="86" width="368" height="216" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 114 L 36 91 Q 36 86 41 86 L 399 86 Q 404 86 404 91 L 404 114 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="105" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">company_knowledge_chunks</text>
+  <text x="44" y="129.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="80" y="129.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="396" y="129.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="44" y="149.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="80" y="149.0" font-size="10.7" font-weight="400" fill="#0f172a">company_id (cách ly cứng)</text>
+  <text x="396" y="149.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="80" y="169.0" font-size="10.7" font-weight="400" fill="#0f172a">topic ('ONBOARDING')</text>
+  <text x="396" y="169.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="80" y="189.0" font-size="10.7" font-weight="400" fill="#0f172a">title / content (Sổ tay, SOP)</text>
+  <text x="396" y="189.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar/text</text>
+  <text x="80" y="209.0" font-size="10.7" font-weight="400" fill="#0f172a">content_hash</text>
+  <text x="396" y="209.0" text-anchor="end" font-size="9.8" fill="#64748b">char(64)</text>
+  <text x="80" y="229.0" font-size="10.7" font-weight="400" fill="#0f172a">visibility ('INTERNAL')</text>
+  <text x="396" y="229.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="80" y="249.0" font-size="10.7" font-weight="400" fill="#0f172a">trust_tier ('INTERNAL_ONBOARDING')</text>
+  <text x="396" y="249.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="80" y="269.0" font-size="10.7" font-weight="400" fill="#0f172a">status ('ACTIVE'|'ARCHIVED')</text>
+  <text x="396" y="269.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="80" y="289.0" font-size="10.7" font-weight="400" fill="#0f172a">crawled_at / expires_at</text>
+  <text x="396" y="289.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="36" y="564" width="368" height="156" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 36 592 L 36 569 Q 36 564 41 564 L 399 564 Q 404 564 404 569 L 404 592 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="220" y="583" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">company_members</text>
+  <text x="44" y="607.0" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="80" y="607.0" font-size="10.7" font-weight="600" fill="#0f172a">company_id</text>
+  <text x="396" y="607.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="44" y="627.0" font-size="9.5" font-weight="700" fill="#1e293b">PK,FK</text>
+  <text x="80" y="627.0" font-size="10.7" font-weight="600" fill="#0f172a">user_id</text>
+  <text x="396" y="627.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="80" y="647.0" font-size="10.7" font-weight="400" fill="#0f172a">role (OWNER|ADMIN|HR_MGR|TRAINER)</text>
+  <text x="396" y="647.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="80" y="667.0" font-size="10.7" font-weight="400" fill="#0f172a">department</text>
+  <text x="396" y="667.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="80" y="687.0" font-size="10.7" font-weight="400" fill="#0f172a">permissions (Org RBAC JSON)</text>
+  <text x="396" y="687.0" text-anchor="end" font-size="9.8" fill="#64748b">json</text>
+  <text x="80" y="707.0" font-size="10.7" font-weight="400" fill="#0f172a">joined_at</text>
+  <text x="396" y="707.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="586" y="86" width="368" height="136" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 114 L 586 91 Q 586 86 591 86 L 949 86 Q 954 86 954 91 L 954 114 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="105" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">companies</text>
+  <text x="594" y="129.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="630" y="129.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="129.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="594" y="149.0" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="630" y="149.0" font-size="10.7" font-weight="400" fill="#0f172a">slug</text>
+  <text x="946" y="149.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="630" y="169.0" font-size="10.7" font-weight="400" fill="#0f172a">name / industry / org_type</text>
+  <text x="946" y="169.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="630" y="189.0" font-size="10.7" font-weight="400" fill="#0f172a">size_range / address</text>
+  <text x="946" y="189.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="630" y="209.0" font-size="10.7" font-weight="400" fill="#0f172a">is_verified / approval_status</text>
+  <text x="946" y="209.0" text-anchor="end" font-size="9.8" fill="#64748b">bool/varchar</text>
+  <rect x="586" y="312" width="368" height="216" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 340 L 586 317 Q 586 312 591 312 L 949 312 Q 954 312 954 317 L 954 340 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="331" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">ai_eval_logs</text>
+  <text x="594" y="355.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="630" y="355.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="355.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="594" y="375.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="630" y="375.0" font-size="10.7" font-weight="400" fill="#0f172a">user_id</text>
+  <text x="946" y="375.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="594" y="395.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="630" y="395.0" font-size="10.7" font-weight="400" fill="#0f172a">company_id</text>
+  <text x="946" y="395.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="630" y="415.0" font-size="10.7" font-weight="400" fill="#0f172a">agent_name ('ONBOARDING_COACH')</text>
+  <text x="946" y="415.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="630" y="435.0" font-size="10.7" font-weight="400" fill="#0f172a">prompt_version ('v1.0.0')</text>
+  <text x="946" y="435.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="630" y="455.0" font-size="10.7" font-weight="400" fill="#0f172a">provider / model / latency_ms</text>
+  <text x="946" y="455.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar/int</text>
+  <text x="630" y="475.0" font-size="10.7" font-weight="400" fill="#0f172a">citation_valid / abstained</text>
+  <text x="946" y="475.0" text-anchor="end" font-size="9.8" fill="#64748b">boolean</text>
+  <text x="630" y="495.0" font-size="10.7" font-weight="400" fill="#0f172a">guardrail_flags (CROSS_TENANT|...)</text>
+  <text x="946" y="495.0" text-anchor="end" font-size="9.8" fill="#64748b">json</text>
+  <text x="630" y="515.0" font-size="10.7" font-weight="400" fill="#0f172a">user_rating / created_at</text>
+  <text x="946" y="515.0" text-anchor="end" font-size="9.8" fill="#64748b">int/date</text>
+  <rect x="586" y="632" width="368" height="136" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 586 660 L 586 637 Q 586 632 591 632 L 949 632 Q 954 632 954 637 L 954 660 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="770" y="651" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">users</text>
+  <text x="594" y="675.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="630" y="675.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="946" y="675.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="594" y="695.0" font-size="9.5" font-weight="700" fill="#1e293b">UQ</text>
+  <text x="630" y="695.0" font-size="10.7" font-weight="400" fill="#0f172a">email / username</text>
+  <text x="946" y="695.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="630" y="715.0" font-size="10.7" font-weight="400" fill="#0f172a">role (USER|CANDIDATE|RECRUITER|ADMIN)</text>
+  <text x="946" y="715.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="630" y="735.0" font-size="10.7" font-weight="400" fill="#0f172a">is_verified / star_tier</text>
+  <text x="946" y="735.0" text-anchor="end" font-size="9.8" fill="#64748b">bool/varchar</text>
+  <text x="630" y="755.0" font-size="10.7" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="946" y="755.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="86" width="368" height="136" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 114 L 1136 91 Q 1136 86 1141 86 L 1499 86 Q 1504 86 1504 91 L 1504 114 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="105" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">applications</text>
+  <text x="1144" y="129.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1180" y="129.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="129.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1144" y="149.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1180" y="149.0" font-size="10.7" font-weight="400" fill="#0f172a">job_id / candidate_id</text>
+  <text x="1496" y="149.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1144" y="169.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1180" y="169.0" font-size="10.7" font-weight="400" fill="#0f172a">assigned_hr_id</text>
+  <text x="1496" y="169.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1180" y="189.0" font-size="10.7" font-weight="400" fill="#0f172a">status ('HIRED' → tự tạo hội nhập)</text>
+  <text x="1496" y="189.0" text-anchor="end" font-size="9.8" fill="#64748b">enum</text>
+  <text x="1180" y="209.0" font-size="10.7" font-weight="400" fill="#0f172a">applied_at</text>
+  <text x="1496" y="209.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <rect x="1136" y="326" width="368" height="276" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.35" />
+  <path d="M 1136 354 L 1136 331 Q 1136 326 1141 326 L 1499 326 Q 1504 326 1504 331 L 1504 354 Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.35" />
+  <text x="1320" y="345" text-anchor="middle" font-size="12.3" font-weight="700" fill="#0f172a">employee_onboardings</text>
+  <text x="1144" y="369.0" font-size="9.5" font-weight="700" fill="#1e293b">PK</text>
+  <text x="1180" y="369.0" font-size="10.7" font-weight="600" fill="#0f172a">id</text>
+  <text x="1496" y="369.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1144" y="389.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1180" y="389.0" font-size="10.7" font-weight="400" fill="#0f172a">company_id</text>
+  <text x="1496" y="389.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1144" y="409.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1180" y="409.0" font-size="10.7" font-weight="400" fill="#0f172a">user_id (nhân sự mới)</text>
+  <text x="1496" y="409.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1144" y="429.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1180" y="429.0" font-size="10.7" font-weight="400" fill="#0f172a">application_id (nullable)</text>
+  <text x="1496" y="429.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1144" y="449.0" font-size="9.5" font-weight="700" fill="#1e293b">FK</text>
+  <text x="1180" y="449.0" font-size="10.7" font-weight="400" fill="#0f172a">manager_id / trainer_id</text>
+  <text x="1496" y="449.0" text-anchor="end" font-size="9.8" fill="#64748b">char(36)</text>
+  <text x="1180" y="469.0" font-size="10.7" font-weight="400" fill="#0f172a">job_title</text>
+  <text x="1496" y="469.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="1180" y="489.0" font-size="10.7" font-weight="400" fill="#0f172a">start_date</text>
+  <text x="1496" y="489.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <text x="1180" y="509.0" font-size="10.7" font-weight="400" fill="#0f172a">status (PRE_BOARDING..GRADUATED)</text>
+  <text x="1496" y="509.0" text-anchor="end" font-size="9.8" fill="#64748b">varchar</text>
+  <text x="1180" y="529.0" font-size="10.7" font-weight="400" fill="#0f172a">checklist (JSON các đầu mục)</text>
+  <text x="1496" y="529.0" text-anchor="end" font-size="9.8" fill="#64748b">json</text>
+  <text x="1180" y="549.0" font-size="10.7" font-weight="400" fill="#0f172a">milestones_30_60_90 (JSON 3 mốc)</text>
+  <text x="1496" y="549.0" text-anchor="end" font-size="9.8" fill="#64748b">json</text>
+  <text x="1180" y="569.0" font-size="10.7" font-weight="400" fill="#0f172a">progress (0–100%)</text>
+  <text x="1496" y="569.0" text-anchor="end" font-size="9.8" fill="#64748b">int</text>
+  <text x="1180" y="589.0" font-size="10.7" font-weight="400" fill="#0f172a">created_at</text>
+  <text x="1496" y="589.0" text-anchor="end" font-size="9.8" fill="#64748b">datetime(3)</text>
+  <path d="M 586 144 L 404 144" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="435.8" y="122" width="118.39999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="134" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N sổ tay INTERNAL</text>
+  <path d="M 586 200 L 495 200 L 495 616 L 404 616" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="438.6" y="410" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="422" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N nhân sự nội bộ</text>
+  <path d="M 586 688 L 404 688" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="438.6" y="666" width="112.8" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="495" y="678" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N phân quyền ACL</text>
+  <path d="M 770 222 L 770 312" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="784.4" y="257" width="107.19999999999999" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="838" y="269" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N nhật ký Coach</text>
+  <path d="M 770 632 L 770 528" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="780" y="570" width="96" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="828" y="582" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N lượt hỏi AI</text>
+  <path d="M 954 174 L 1045 174 L 1045 424 L 1136 424" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="980.2" y="288" width="129.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="300" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N lộ trình hội nhập</text>
+  <path d="M 954 704 L 1045 704 L 1045 556 L 1136 556" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-many)" />
+  <rect x="994.2" y="626" width="101.6" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1045" y="638" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:N nhân sự / QL</text>
+  <path d="M 1320 222 L 1320 326" fill="none" stroke="#334155" stroke-width="1.32" marker-start="url(#cf-one)" marker-end="url(#cf-zero-one)" />
+  <rect x="1328" y="264" width="152" height="16.5" rx="3" fill="#ffffff" fill-opacity="0.95" />
+  <text x="1404" y="276" text-anchor="middle" font-size="10.4" font-weight="600" fill="#1e293b">1:0..1 khởi tạo sau HIRED</text>
+  <rect x="36" y="818" width="1468" height="98" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="58" y="846" font-size="11.8" font-weight="700" fill="#0f172a">Ghi chú kỹ thuật T12:</text>
+  <text x="200" y="846" font-size="11.4" fill="#334155">• Cách ly Đa doanh nghiệp 3 tầng: assertOnboardingAccess() (HTTP 403 ngoài DN) → SQL cứng (company_id + INTERNAL + INTERNAL_ONBOARDING) → tenantSafeChunks trong Agent.</text>
+  <text x="200" y="868" font-size="11.4" fill="#334155">• Tự động khởi tạo employee_onboardings khi đơn ứng tuyển chuyển sang HIRED (ensurePostHireOnboarding) hoặc HR khởi tạo thủ công; PATCH tính lại progress &amp; trạng thái 30–60–90.</text>
+  <text x="200" y="890" font-size="11.4" fill="#334155">• Trợ lý ONBOARDING_COACH giới hạn 30 lượt/ngày/người dùng, che PII, chống Prompt Injection, xác thực trích dẫn [S1]..[S4], kích hoạt Abstain + contactHint khi thiếu sổ tay &amp; ghi ai_eval_logs.</text>
+</svg>

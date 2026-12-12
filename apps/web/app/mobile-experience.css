@@ -1,0 +1,732 @@
+/* Mobile UX & responsive stability inspired by LinkedIn Mobile & Facebook Mobile. */
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+:is(
+  .post-body-text,
+  .post-comment-item,
+  .person-details h3,
+  .person-details p,
+  .job-title,
+  .company-name,
+  .conv-name,
+  .social-profile-identity h1,
+  .social-profile-identity p,
+  .notification-item-card h4,
+  .notification-item-card p
+) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.job-card .job-card-top {
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+@media screen and (max-width: 768px) {
+  /* 1. Sticky Mobile App Bar & Bottom Tab Bar (LinkedIn / Facebook style) */
+  .tf-header {
+    background: var(--surface);
+    box-shadow: 0 1px 8px rgba(15, 23, 42, 0.04);
+  }
+  .tf-header-inner {
+    height: 56px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .tf-brand > .hmb-logo-plate,
+  .hmb-logo-plate {
+    display: inline-flex;
+    width: 90px;
+    height: 32px;
+  }
+  .tf-search {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 38px;
+    margin-left: 0;
+    padding: 0 12px;
+    gap: 7px;
+    border-radius: 999px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+  }
+  .tf-search input {
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  .tf-search button[type="submit"] {
+    display: none;
+  }
+  .appearance-menu > summary,
+  .tf-menu-trigger {
+    width: 38px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .tf-menu-trigger > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Facebook-style 2-column mobile tools sheet */
+  .tf-menu {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100dvh - 136px);
+    padding: 12px;
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 48px rgba(7, 20, 33, 0.28);
+    z-index: 85;
+  }
+  .tf-menu > a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .tf-menu > a svg {
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  .tf-menu > a[aria-current] {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+  .tf-menu-signout {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    padding-top: 10px;
+  }
+  .tf-menu-signout button {
+    justify-content: center;
+    min-height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    font-weight: 600;
+  }
+
+  /* Bottom tab navigation */
+  .tf-nav {
+    height: calc(58px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    z-index: 70;
+  }
+  body {
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+  .tf-nav a {
+    gap: 2px;
+    padding: 5px 2px 4px;
+    font-size: 10px;
+    font-weight: 500;
+    border-top-width: 2.5px;
+    background: transparent !important;
+  }
+  .tf-nav a[aria-current] {
+    font-weight: 700;
+    color: var(--accent);
+    border-top-color: var(--accent);
+  }
+  .tf-nav a svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  /* Keep toast above mobile bottom bar */
+  .portal-toast {
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    border-radius: 12px;
+  }
+
+  /* 2. App-like Compact Page Headers */
+  .portal-container {
+    padding: 12px 12px 32px;
+  }
+  .portal-breadcrumb {
+    display: none;
+  }
+  .portal-header {
+    margin-bottom: 14px;
+  }
+  .portal-title-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .portal-title-group {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .portal-title {
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    margin: 0;
+  }
+  .portal-desc {
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .portal-actions {
+    width: auto;
+    gap: 8px;
+  }
+  .portal-actions .btn,
+  .portal-title-row > .btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 999px;
+  }
+
+  /* 3. Feed Stream & Composer Polish */
+  .feed-composer-box {
+    padding: 12px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .composer-top-row > div:first-child {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 13px !important;
+  }
+  .feed-composer-expanded textarea.input-field {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .composer-tags-row {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .composer-tags-row::-webkit-scrollbar {
+    display: none;
+  }
+  .composer-tag-btn {
+    flex-shrink: 0;
+    border-radius: 999px !important;
+    padding: 5px 10px !important;
+  }
+  .feed-sort-bar {
+    margin: 10px 0 12px !important;
+    padding-bottom: 8px !important;
+  }
+  .feed-post-card {
+    padding: 14px 12px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .post-author-header {
+    margin-bottom: 10px;
+  }
+  .post-author-meta h4 {
+    font-size: 14.5px;
+  }
+  .post-author-meta p {
+    font-size: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-body-text {
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .post-media-count-1 .post-media-tile,
+  .post-media-count-1 img {
+    max-height: 360px;
+  }
+
+  /* 4. Home Hero, Search & Job Cards */
+  .hero-section {
+    padding: 18px 14px 28px;
+  }
+  .hero-grid {
+    gap: 20px;
+  }
+  .hero-badge {
+    font-size: 11px;
+    padding: 5px 11px;
+    margin-bottom: 10px;
+  }
+  .hero-headline {
+    font-size: clamp(26px, 7.4vw, 32px);
+    line-height: 1.16;
+    margin-bottom: 10px;
+  }
+  .hero-intro {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+  .search-form {
+    padding: 10px;
+    border-radius: 14px;
+    gap: 6px;
+  }
+  .search-field {
+    padding: 6px 8px;
+    gap: 10px;
+  }
+  .search-field-inner input {
+    font-size: 16px;
+  }
+  .search-submit {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 10px;
+    font-size: 14.5px;
+  }
+  .hero-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .hero-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .hero-chip {
+    flex-shrink: 0;
+  }
+  .hero-photo {
+    height: 190px;
+    border-radius: 14px;
+    object-fit: cover;
+  }
+  .jobs-section {
+    padding: 28px 0 36px;
+  }
+  .jobs-header {
+    margin-bottom: 18px;
+    gap: 10px;
+  }
+  .cv-banner-section {
+    padding: 20px 12px 28px;
+  }
+  .cv-banner {
+    padding: 24px 18px;
+    border-radius: 16px;
+    gap: 16px;
+    text-align: left;
+    align-items: stretch;
+  }
+  .cv-banner-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* 5. Network KPI & LinkedIn 2-Column People Grid */
+  .portal-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .portal-kpi-card {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+  .kpi-header {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .kpi-val {
+    font-size: 22px;
+    margin-top: 6px;
+  }
+  .network-section {
+    padding: 14px 12px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .portal-island-bar {
+    margin-bottom: 14px;
+    padding: 6px 10px;
+  }
+  .island-search-input input {
+    font-size: 16px;
+  }
+  .saved-tabs-row {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .saved-tabs-row::-webkit-scrollbar {
+    display: none;
+  }
+  .saved-tab-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* 6. Notifications & Input Zoom Prevention */
+  .notification-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 16px !important;
+  }
+  .notification-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .notification-tabs button {
+    padding: 6px 2px 8px !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+  }
+  .notification-item-card {
+    padding: 14px !important;
+    border-radius: 14px !important;
+    gap: 10px !important;
+  }
+  :is(
+      .account-form,
+      .onboarding-fields,
+      .goal-form-grid,
+      .cv-editor-card,
+      .chat-input-row,
+      .post-comments-wrap
+    )
+    :is(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+          [type="color"]
+        ),
+      textarea,
+      select
+    ) {
+    font-size: 16px;
+  }
+
+  /* 7. Compact Mobile Footer */
+  .tf-footer {
+    padding: 24px 16px 28px;
+  }
+  .tf-footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+  .tf-footer-inner > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  /* Job cards stack salary badge cleanly beneath title instead of crushing title width */
+  .job-card {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+  .job-card .job-card-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .job-card .job-card-company {
+    width: 100%;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .job-card .company-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .job-card .job-title {
+    font-size: 16px;
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+  .job-card .job-salary-badge {
+    margin-bottom: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    text-align: left;
+  }
+  .job-card .job-salary-badge span {
+    font-size: 12.5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .job-card .job-meta-row {
+    margin-top: 10px;
+    gap: 8px 12px;
+    font-size: 12px;
+  }
+  .job-card .job-skills {
+    margin-top: 10px;
+    gap: 5px;
+  }
+  .job-card .job-card-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .job-card .apply-btn {
+    min-height: 38px;
+    padding: 8px 16px;
+    border-radius: 9px;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  /* LinkedIn-style Invitation & 2-Column People Suggestions */
+  .invitation-card {
+    padding: 12px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+  .invitation-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .invitation-actions:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+  .invitation-actions .btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+  .suggestions-grid,
+  .tf-network-layout .suggestions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .suggestions-grid > .tf-empty,
+  .tf-network-layout .suggestions-grid > .tf-empty {
+    grid-column: 1 / -1;
+  }
+  .suggestion-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .suggestion-card .card-cover {
+    height: 48px;
+  }
+  .suggestion-card .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 10px 12px;
+  }
+  .suggestion-card .card-avatar-float {
+    width: 54px;
+    height: 54px;
+    margin-top: -27px;
+    font-size: 16px;
+  }
+  .suggestion-card .card-name {
+    font-size: 13.5px;
+    line-height: 1.3;
+    margin: 6px 0 3px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .suggestion-card .card-role {
+    font-size: 11.5px;
+    line-height: 1.4;
+    margin: 0 0 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .suggestion-card .card-mutual {
+    font-size: 11px;
+    margin: 0 0 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .suggestion-card .card-connect-btn {
+    margin-top: auto;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
+    border-radius: 999px;
+    justify-content: center;
+  }
+
+  /* LinkedIn / Facebook Mobile Profile Header */
+  .social-profile-page {
+    margin: 12px auto 36px;
+    padding: 0 12px;
+  }
+  .social-profile-cover {
+    height: 132px;
+  }
+  .profile-cover-action {
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+    padding: 6px 11px;
+    font-size: 11.5px;
+  }
+  .social-profile-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0 16px 16px;
+  }
+  .profile-avatar-wrap {
+    flex: 0 0 auto;
+    margin-top: -42px;
+  }
+  .social-profile-avatar,
+  .profile-avatar-wrap .social-profile-avatar {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+    margin-top: 0;
+    font-size: 26px;
+    border-width: 4px;
+  }
+  .social-profile-header > .social-profile-avatar {
+    margin-top: -42px;
+  }
+  .profile-avatar-action {
+    width: 34px;
+    height: 34px;
+    right: -2px;
+    bottom: 0;
+  }
+  .social-profile-identity {
+    flex: none;
+    width: 100%;
+    padding-top: 2px;
+  }
+  .social-profile-identity h1 {
+    font-size: 22px;
+    line-height: 1.22;
+  }
+  .social-profile-identity p:not(.eyebrow) {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .social-profile-actions,
+  .profile-follow-action {
+    width: 100%;
+    justify-items: stretch;
+    gap: 10px;
+  }
+  .profile-stat-line {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12.5px;
+  }
+  .social-profile-actions .btn,
+  .profile-follow-action .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .social-profile-tabs {
+    padding: 0 12px;
+    scrollbar-width: none;
+  }
+  .social-profile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .social-profile-tabs a {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+  .social-profile-about,
+  .social-profile-post,
+  .social-profile-edit,
+  .social-profile-cv {
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .social-profile-form-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .social-profile-form-actions .btn {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  .hero-chips-label {
+    display: none;
+  }
+  .tf-menu {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 349px) {
+  .suggestions-grid,
+  .tf-network-layout .suggestions-grid,
+  .portal-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

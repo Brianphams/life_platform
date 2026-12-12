@@ -1,0 +1,148 @@
+<mxfile host="app.diagrams.net" agent="HMB Life Architecture" version="24.7.17">
+  <diagram id="t02-login-activity" name="T02 Activity - Dang nhap & Phien">
+    <mxGraphModel dx="1480" dy="1054" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="1054" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lane_member" value="Thành viên (Member)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="56" width="475" height="974" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_web" value="Giao diện Web (Next.js)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="503" y="56" width="475" height="974" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_api" value="Máy chủ API &amp; CSDL (NestJS / MariaDB)" style="swimlane;whiteSpace=wrap;html=1;startSize=44;fillColor=#f1f5f9;strokeColor=#4b5563;fontColor=#0f172a;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="978" y="56" width="475" height="974" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="ellipse;html=1;shape=startState;fillColor=#0f172a;strokeColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="255" y="113" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cred" value="Mở /auth/sign-in, nhập Email&amp;#xa;hoặc @username &amp; Mật khẩu" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="108" y="161" width="316" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_send_login" value="Lấy CSRF Token (GET /api/v1/auth/csrf)&amp;#xa;&amp; gửi POST /api/v1/auth/login" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="573" y="161" width="336" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rate" value="Xác thực Origin, CSRF (HMAC-SHA256)&amp;#xa;&amp; kiểm tra Rate Limit (12 lần / 15 phút)" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1038" y="161" width="356" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="d_rate" value="Vượt Rate Limit?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=10.5;verticalLabelPosition=middle;labelPosition=right;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1197" y="267" width="38" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_err_login" value="Nhận lỗi API (HTTP 401 / 429)&amp;#xa;&amp; hiển thị thông báo trên form đăng nhập" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="573" y="359" width="336" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_verify" value="Tra users / username_redirects &amp; so khớp&amp;#xa;bcryptjs (constant-time, chống timing attack)" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1038" y="358" width="356" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="d_auth" value="Khớp &amp; tài khoản mở?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=10.5;verticalLabelPosition=middle;labelPosition=right;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1197" y="467" width="38" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_issue" value="Lưu auth_sessions (SHA-256), cấp Cookie&amp;#xa;HTTP-only (access 1h, refresh 30 ngày)" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1038" y="560" width="356" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_me" value="Gọi GET /auth/me nạp vai trò, quyền Admin,&amp;#xa;danh sách công ty &amp; điều hướng /feed" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="573" y="560" width="336" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_use" value="Sử dụng hệ thống HMB Life&amp;#xa;(phiên hoạt động bằng Cookie HTTP-only)" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="108" y="561" width="316" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_ref_ok" value="Nhận cặp Cookie mới (HTTP 200)&amp;#xa;&amp; tiếp tục phiên làm việc liền mạch" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="573" y="663" width="336" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="d_ref_ok" value="Refresh hợp lệ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=10.5;verticalLabelPosition=middle;labelPosition=right;align=left;" vertex="1" parent="1">
+          <mxGeometry x="1197" y="669" width="38" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="d_action" value="Sự kiện phiên?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#334155;fontColor=#0f172a;fontSize=10.5;verticalLabelPosition=middle;labelPosition=right;align=left;" vertex="1" parent="1">
+          <mxGeometry x="247" y="773" width="38" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_refresh_web" value="Access hết hạn → gửi POST /auth/refresh&amp;#xa;(kèm CSRF Token &amp; Cookie refresh_token)" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="573" y="766" width="336" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="a_refresh_api" value="Transaction FOR UPDATE: Kiểm tra refresh,&amp;#xa;thu hồi phiên cũ &amp; tạo auth_sessions mới" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1038" y="764" width="356" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="a_logout_web" value="Bấm Đăng xuất (SignOutButton) → lấy CSRF&amp;#xa;&amp; gửi POST /api/v1/auth/logout" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="573" y="868" width="336" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="a_logout_api" value="Đánh dấu auth_sessions.revoked_at = NOW()&amp;#xa;&amp; xóa Cookie access_token, refresh_token" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1038" y="867" width="356" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="a_to_signin" value="Kết thúc phiên &amp; điều hướng về&amp;#xa;trang đăng nhập (/auth/sign-in)" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;fontColor=#0f172a;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="573" y="961" width="336" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="end" value="" style="ellipse;html=1;shape=endState;fillColor=#0f172a;strokeColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="253" y="973" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="start" target="a_cred">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_cred" target="a_send_login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_send_login" target="a_rate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_rate" target="d_rate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_5" value="[Vượt ngưỡng · 429]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_rate" target="a_err_login">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="966" y="286" /><mxPoint x="966" y="374" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_6" value="[Hợp lệ]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_rate" target="a_verify">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_verify" target="d_auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_8" value="[Sai / Bị khóa · 401]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_auth" target="a_err_login">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="966" y="486" /><mxPoint x="966" y="398" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_9" value="Nhập lại thông tin đăng nhập" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_err_login" target="a_cred">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="52" y="386" /><mxPoint x="52" y="188" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_10" value="[Hợp lệ]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_auth" target="a_issue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_11" value="HTTP 200" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_issue" target="a_me">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_me" target="a_use">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_use" target="d_action">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_14" value="[Làm mới phiên]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_action" target="a_refresh_web">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_refresh_web" target="a_refresh_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_refresh_api" target="d_ref_ok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_17" value="[Hợp lệ · Xoay vòng]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_ref_ok" target="a_ref_ok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_ref_ok" target="a_use">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="366" y="688" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_19" value="[Hết hạn / 401]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_ref_ok" target="a_to_signin">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1428" y="688" /><mxPoint x="1428" y="996" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_20" value="[Bấm Đăng xuất]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d_action" target="a_logout_web">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="266" y="894" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_logout_web" target="a_logout_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ae_22" value="HTTP 200 { ok: true }" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_logout_api" target="a_to_signin">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1216" y="976" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="ae_23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;strokeColor=#334155;fontColor=#1e293b;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="a_to_signin" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

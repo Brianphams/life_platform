@@ -1,0 +1,157 @@
+%%{init: {'flowchart': {'nodeSpacing': 16, 'rankSpacing': 38, 'curve': 'basis', 'padding': 12}}}%%
+flowchart TB
+    %% ===== CỘT TRÁI: NỀN TẢNG CHUNG & ỨNG VIÊN =====
+    subgraph COL_LEFT[" "]
+        direction TB
+
+        subgraph ROW_L1[" "]
+            direction LR
+            Member["Thành viên / Khách"]
+            subgraph G_COMMON["Nền tảng & Cộng đồng"]
+                direction LR
+                C1(["Đăng ký & Đăng nhập"])
+                C2(["Quản lý hồ sơ & Giao diện"])
+                C3(["Tìm kiếm & Khám phá"])
+                C4(["Mạng xã hội nghề nghiệp"])
+                C5(["Nhắn tin thời gian thực"])
+                C7(["Nâng cấp gói & VietQR"])
+
+                C4_1(["Đăng & quản lý bài viết"])
+                C4_2(["Tương tác & Kết nối"])
+                C4_3(["Gửi báo cáo vi phạm"])
+                C5_1(["Chat trực tiếp 1-1"])
+                C5_2(["Quản lý nhóm chat"])
+
+                C4 -.->|"«include»"| C4_1
+                C4 -.->|"«include»"| C4_2
+                C4 -.->|"«include»"| C4_3
+                C5 -.->|"«include»"| C5_1
+                C5 -.->|"«include»"| C5_2
+            end
+            Member --> C1
+            Member --> C2
+            Member --> C3
+            Member --> C4
+            Member --> C5
+            Member --> C7
+        end
+
+        subgraph ROW_L2[" "]
+            direction LR
+            Candidate["Ứng viên"]
+            subgraph G_CANDIDATE["Sự nghiệp & AI Ứng viên"]
+                direction LR
+                U1(["Xây dựng & Tối ưu CV AI"])
+                U2(["Ứng tuyển việc làm"])
+                U3(["Luyện phỏng vấn AI"])
+                U4(["Học kỹ năng & Hội nhập"])
+
+                U2_1(["Nộp & theo dõi hồ sơ"])
+                U2_2(["Hỏi đáp doanh nghiệp - RAG"])
+                U3_1(["Phỏng vấn Giọng nói & Chữ"])
+                U3_2(["Chấm điểm & Ngân hàng 120 câu"])
+                U4_1(["NotebookLM Slide & Gia sư AI"])
+                U4_2(["Lộ trình 30-60-90 & Sổ tay"])
+
+                U2 -.->|"«include»"| U2_1
+                U2 -.->|"«include»"| U2_2
+                U3 -.->|"«include»"| U3_1
+                U3 -.->|"«include»"| U3_2
+                U4 -.->|"«include»"| U4_1
+                U4 -.->|"«include»"| U4_2
+            end
+            Candidate --> U1
+            Candidate --> U2
+            Candidate --> U3
+            Candidate --> U4
+        end
+
+        ROW_L1 ~~~ ROW_L2
+    end
+
+    %% ===== CỘT PHẢI: DOANH NGHIỆP / HR & QUẢN TRỊ VIÊN =====
+    subgraph COL_RIGHT[" "]
+        direction TB
+
+        subgraph ROW_R1[" "]
+            direction LR
+            Employer["Doanh nghiệp / HR"]
+            subgraph G_EMPLOYER["Doanh nghiệp & Tuyển dụng"]
+                direction LR
+                E1(["Quản trị tổ chức & Org RBAC"])
+                E4(["Quảng cáo VIP & ROI"])
+                E2(["Tuyển dụng & Đánh giá"])
+                E3(["Đào tạo & Hội nhập nội bộ"])
+
+                E2_1(["Đăng & quản lý tin tuyển dụng"])
+                E2_2(["Sàng lọc CV AI & theo dõi SLA"])
+                E2_3(["Chấm Scorecard & gửi Offer"])
+                E3_1(["Bộ câu hỏi HR Kit"])
+                E3_2(["Sổ tay & Company LMS"])
+
+                E2 -.->|"«include»"| E2_1
+                E2 -.->|"«include»"| E2_2
+                E2 -.->|"«include»"| E2_3
+                E3 -.->|"«include»"| E3_1
+                E3 -.->|"«include»"| E3_2
+            end
+            Employer --> E1
+            Employer --> E4
+            Employer --> E2
+            Employer --> E3
+        end
+
+        subgraph ROW_R2[" "]
+            direction LR
+            Admin["Quản trị viên"]
+            subgraph G_ADMIN["Quản trị & Kiểm duyệt"]
+                direction LR
+                A3(["Duyệt DN, Ads & Thanh toán"])
+                A1(["Quản lý thành viên & RBAC"])
+                A2(["Kiểm duyệt nội dung"])
+                A4(["Vận hành AI & Giám sát"])
+
+                A1_1(["Xác minh 2 loại tích & Khóa TK"])
+                A1_2(["Phân quyền Admin RBAC"])
+                A2_1(["Xử lý báo cáo vi phạm"])
+                A2_2(["Bộ lọc thông minh 2 tầng"])
+                A4_1(["Cấu hình Gemini / GPT & Cache"])
+                A4_2(["Tra cứu Audit Log"])
+
+                A1 -.->|"«include»"| A1_1
+                A1 -.->|"«include»"| A1_2
+                A2 -.->|"«include»"| A2_1
+                A2 -.->|"«include»"| A2_2
+                A4 -.->|"«include»"| A4_1
+                A4 -.->|"«include»"| A4_2
+            end
+            Admin --> A3
+            Admin --> A1
+            Admin --> A2
+            Admin --> A4
+        end
+
+        ROW_R1 ~~~ ROW_R2
+    end
+
+    %% ===== ĐỊNH DẠNG CHUẨN UML ĐEN TRẮNG GIỐNG ẢNH MẪU =====
+    classDef actor fill:#ffffff,stroke:#334155,stroke-width:1.4px,color:#0f172a,font-weight:bold;
+    classDef uc fill:#f3f4f6,stroke:#9ca3af,stroke-width:1px,color:#111827;
+
+    class Member,Candidate,Employer,Admin actor;
+    class C1,C2,C3,C4,C5,C7,C4_1,C4_2,C4_3,C5_1,C5_2 uc;
+    class U1,U2,U3,U4,U2_1,U2_2,U3_1,U3_2,U4_1,U4_2 uc;
+    class E1,E2,E3,E4,E2_1,E2_2,E2_3,E3_1,E3_2 uc;
+    class A1,A2,A3,A4,A1_1,A1_2,A2_1,A2_2,A4_1,A4_2 uc;
+
+    style COL_LEFT fill:transparent,stroke:none
+    style COL_RIGHT fill:transparent,stroke:none
+    style ROW_L1 fill:transparent,stroke:none
+    style ROW_L2 fill:transparent,stroke:none
+    style ROW_R1 fill:transparent,stroke:none
+    style ROW_R2 fill:transparent,stroke:none
+
+    style G_COMMON fill:#ffffff,stroke:#4b5563,stroke-width:1.2px,color:#111827
+    style G_CANDIDATE fill:#ffffff,stroke:#4b5563,stroke-width:1.2px,color:#111827
+    style G_EMPLOYER fill:#ffffff,stroke:#4b5563,stroke-width:1.2px,color:#111827
+    style G_ADMIN fill:#ffffff,stroke:#4b5563,stroke-width:1.2px,color:#111827
