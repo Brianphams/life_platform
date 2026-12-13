@@ -1,53 +1,115 @@
-# TalentFlow
+# HMB Life — AI Career, Recruitment & Learning Platform
 
-TalentFlow is a Vietnamese career platform built with Next.js, React, NestJS, TypeScript, MySQL, and a Python AI service. The product includes public job pages and SEO, account/profile and CV tools, recruiter workflows, applications and offers, networking, a social feed, messages, notifications, moderation, career goals, and external job discovery.
+**HMB Life** là nền tảng sự nghiệp, tuyển dụng, luyện phỏng vấn AI và học tập tương tác đa ngành, được xây dựng theo kiến trúc **Monorepo TypeScript** (**Next.js App Router** + **NestJS** + **MariaDB**) kết hợp microservice **Python FastAPI** cho sàng lọc CV tự động.
 
-## Local setup
+---
 
-Requires Node.js 22.12+, npm, MySQL 8, and the Python AI service. Create local configuration files and install dependencies:
+## Tính năng cốt lõi
+
+- **Tài khoản, Hồ sơ & Mạng lưới:** Đăng ký/đăng nhập (`bcryptjs`, `HMAC-SHA256` CSRF, phiên kép `SHA-256`), hồ sơ nghề nghiệp, 2 loại tích độc lập (*Tích Xác minh* & *Tích Sao tích cực*), gợi ý kết nối chuyên môn (PYMK Adamic-Adar), bảng tin đa dạng tác giả, nhắn tin 1-1 & nhóm.
+- **CV Studio & Tuyển dụng ATS:** Tạo/tải CV PDF/DOCX, nộp đơn & theo dõi trạng thái, sàng lọc CV tự động bằng AI (`40% Kỹ năng · 30% Kinh nghiệm · 20% Học vấn · 10% Bổ sung`, xếp hạng `A+ → D`), điều phối HR theo SLA 48h, HR Interview Kit chống thiên kiến, chấm Scorecard 1–5 và gửi Offer tự mở Onboarding 30–60–90 ngày.
+- **Company RAG & Sổ tay Nội bộ:** Hỏi đáp tri thức công khai (`PUBLIC`) và sổ tay nội bộ (`INTERNAL`) cách ly tuyệt đối theo tổ chức, truy xuất lai Okapi BM25 + Semantic + RRF kèm cổng từ chối trung thực (*Abstain Gate*).
+- **Phỏng vấn Thử AI & NotebookLM Studio:** Phỏng vấn bằng giọng nói (**Zero Audio Retention** STT, đệm đĩa TTS, phân tích WPM & từ đệm tiếng Việt) hoặc văn bản chấm 4 tiêu chí Rubric; tạo bộ Slide từ 1–8 tài liệu giữ nguyên hình gốc, bôi đen hỏi Gia sư AI qua **SSE Streaming** và ôn tập lặp lại ngắt quãng **SM-2-Lite**.
+- **Doanh nghiệp, Quảng cáo VIP & Quản trị:** Phân quyền kép **Dual RBAC** (**10 quyền Tổ chức** + **10 quyền Quản trị** kèm 3 cổng bảo vệ), ví doanh nghiệp & đấu giá quảng cáo giá nhì (GSP) / Ghim Top VIP, gói B2C/B2B thanh toán **VietQR MB Bank**, bộ lọc an toàn nội dung 2 tầng, **AI Gateway** chuyển đổi nóng OpenAI/Gemini, **AI Cache 3 tầng** và **Audit Log**.
+
+---
+
+## Cấu trúc thư mục
+
+```text
+.
+├── apps/
+│   ├── web/                 # Next.js App Router (26 nhóm route, SSR & UI)
+│   ├── api/                 # NestJS REST & SSE API (12 Controllers, AI Gateway, Cache, Worker)
+│   └── ai-service/          # Python FastAPI CV extraction & screening (:8000)
+├── packages/
+│   └── contracts/           # Shared TypeScript contracts & validation helpers
+├── database/                # 15 SQL migrations chuẩn MariaDB/MySQL (001 → 015, 84 bảng)
+├── scripts/
+│   ├── host-life.mjs        # Process supervisor cục bộ (auto-restart & hot-reload)
+│   ├── setup-local-db.mjs   # Khởi tạo MariaDB cục bộ
+│   ├── migrate-cloud-db.mjs # Áp dụng migration lên CSDL đích
+│   ├── bootstrap-life-admin.mjs
+│   ├── migrations/          # Các script nâng cấp lược đồ theo từng phiên bản
+│   ├── seed/                # Script & dữ liệu seed hệ sinh thái, câu hỏi, khóa học
+│   └── verify/              # Script kiểm tra nhanh sau triển khai
+├── deploy/
+│   └── nginx/               # Cấu hình Reverse Proxy Nginx
+├── tests/
+│   └── typescript/          # Bộ kiểm thử API, thuật toán, hợp đồng và web smoke
+├── docker-compose.yml       # Chạy toàn bộ stack bằng Docker
+└── Makefile                 # Phím tắt dev / build / test / smoke
+```
+
+---
+
+## Cài đặt & Chạy cục bộ
+
+### Yêu cầu môi trường
+- **Node.js** `>= 22.12.0` & **npm**
+- **MariaDB 10.x** hoặc **MySQL 8.x**
+- **Python 3.11+** (tùy chọn, dùng cho `apps/ai-service` sàng lọc CV)
+
+### 1. Cài đặt phụ thuộc & biến môi trường
 
 ```powershell
-npm.cmd ci
+npm ci
 Copy-Item apps/api/.env.example apps/api/.env
 Copy-Item apps/web/.env.example apps/web/.env.local
 ```
 
-Set `DATABASE_URL`, a random `AUTH_SECRET` of at least 32 characters, and an absolute private `STORAGE_ROOT` in `apps/api/.env`. Apply base SQL `database/001_domain.sql` through `database/003_auth_limits.sql`, then apply the additive TypeScript migrations `database/004_typescript_identity.sql` and `database/005_career_goals.sql` once. Confirm the target database before running any migration.
+Cấu hình tối thiểu trong `apps/api/.env`:
+- `DATABASE_URL`: chuỗi kết nối MariaDB/MySQL (`talentflow`)
+- `AUTH_SECRET`: chuỗi ngẫu nhiên tối thiểu 32 ký tự
+- `STORAGE_ROOT`: đường dẫn tuyệt đối tới thư mục lưu tệp riêng
 
-Start the API, web app, AI service, and queue worker in separate terminals:
+### 2. Khởi tạo cơ sở dữ liệu
+
+Áp dụng lần lượt các tệp migration trong `database/001_domain.sql` → `database/015_ai_cache_slide_embeddings.sql` lên CSDL đã xác nhận (hoặc dùng `node scripts/setup-local-db.mjs` cho môi trường cục bộ).
+
+### 3. Build & Chạy dịch vụ
 
 ```powershell
-npm.cmd run build
-npm.cmd run dev:api
-npm.cmd run dev:web
-npm.cmd run worker -w @talentflow/api
+# Build toàn bộ workspace (contracts, api, web)
+npm run build
+
+# Chạy chế độ phát triển (mỗi lệnh 1 terminal)
+npm run dev:api
+npm run dev:web
+npm run worker -w @talentflow/api
 ```
 
-Install Python dependencies with `python -m pip install -r requirements.txt` from `apps/ai-service`, then run `python -m uvicorn app.main:app --reload --port 8000` there for local AI parsing and screening. The app listens on ports 3000 (web), 3001 (API), and 8000 (AI service).
+Hoặc chạy bản production cục bộ tự giám sát tiến trình:
 
-## Docker
+```powershell
+node scripts/host-life.mjs
+```
 
-Copy `.env.example` to `.env`, replace every secret with a unique value, then run:
+### 4. Chạy Python AI Screening Service (tùy chọn)
 
-```sh
+```powershell
+cd apps/ai-service
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+---
+
+## Chạy bằng Docker
+
+```bash
+cp .env.example .env
+# Cập nhật các biến bí mật trong .env trước khi chạy
 docker compose up --build
 ```
 
-The MySQL initialization scripts run only when the database volume is first created. For an existing database, apply outstanding migrations manually after verifying the database and taking a backup. No application service publishes MySQL or the AI service to the host.
+---
 
-## Verification
+## Kiểm thử & Kiểm tra chất lượng
 
-```sh
-npm run typecheck
-npm test
-npm run test:web
+```bash
+npm run typecheck      # Kiểm tra kiểu TypeScript toàn monorepo
+npm test               # Chạy unit & domain tests (algorithms, contracts, api, identity)
+npm run test:web       # Kiểm tra build & smoke test giao diện web
+python -m pytest apps/ai-service/tests -q
 ```
-
-The web suite builds production pages and checks SEO behavior, API forwarding, and responsive layouts. The disposable MySQL integration journey is opt-in through `IDENTITY_TEST_SERVER`; it was not run unless that variable points to a test-only MySQL server. Never point it to production.
-
-## Project docs
-
-- [SDD 002: full TypeScript platform](specs/002-full-typescript/spec.md)
-- [Implementation checklist](specs/002-full-typescript/tasks.md)
-- [TypeScript development guide](docs/typescript-development.md)
-- [SEO and platform audit](docs/audit-2026-10-18/)

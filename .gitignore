@@ -37,3 +37,18 @@ test-results/
 .vercel/
 .vercel
 .env*
+
+# Non-runtime docs, exports, mockups & agent scratch (kept local only)
+docs/
+_stitch_ref/
+tmp/
+specs/
+.agents/
+skills-lock.json
+AI Screening.md
+DESIGN.md
+System Architecture.md
+project overview.md
+*.pdf
+*.docx
+*.drawio
