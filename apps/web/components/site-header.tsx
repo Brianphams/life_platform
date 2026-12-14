@@ -83,6 +83,18 @@ type HeaderPreview = {
   counts?: { all: number };
 };
 
+type CachedHeaderMe = {
+  fetchedAt: number;
+  role: string;
+  hasAdminAccess: boolean;
+  isCompanyOwner: boolean;
+  username: string;
+  inviteCount: number;
+};
+
+let headerMeCache: CachedHeaderMe | null = null;
+const HEADER_ME_TTL_MS = 60_000;
+
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
@@ -155,37 +167,64 @@ export function SiteHeader() {
 
   useEffect(() => {
     let active = true;
-    const fetchMe = () => {
+    const applyMe = (data: CachedHeaderMe) => {
+      setRole(data.role);
+      setHasAdminAccess(data.hasAdminAccess);
+      setIsCompanyOwner(data.isCompanyOwner);
+      setUsername(data.username);
+      setInviteCount(data.inviteCount);
+    };
+    const fetchMe = (force = false) => {
+      if (
+        !force &&
+        headerMeCache &&
+        Date.now() - headerMeCache.fetchedAt < HEADER_ME_TTL_MS
+      ) {
+        applyMe(headerMeCache);
+        return;
+      }
       fetch("/api/v1/auth/me", { cache: "no-store" })
         .then(async (r) => {
           if (!active) return;
           if (!r.ok) {
-            setRole("");
-            setHasAdminAccess(false);
-            setIsCompanyOwner(false);
+            const guest: CachedHeaderMe = {
+              fetchedAt: Date.now(),
+              role: "",
+              hasAdminAccess: false,
+              isCompanyOwner: false,
+              username: "",
+              inviteCount: 0,
+            };
+            headerMeCache = guest;
+            applyMe(guest);
             return;
           }
           const me = await r.json();
           if (!active) return;
-          setRole(me.role || "USER");
-          setHasAdminAccess(Boolean(me.hasAdminAccess || me.role === "ADMIN"));
-          setIsCompanyOwner(
-            Array.isArray(me.companies) &&
+          const next: CachedHeaderMe = {
+            fetchedAt: Date.now(),
+            role: me.role || "USER",
+            hasAdminAccess: Boolean(me.hasAdminAccess || me.role === "ADMIN"),
+            isCompanyOwner:
+              Array.isArray(me.companies) &&
               me.companies.some(
                 (c: { role?: string }) =>
                   String(c.role || "").toUpperCase() === "OWNER",
               ),
-          );
-          setUsername(me.username || "");
-          setInviteCount(Number(me.pendingInviteCount || 0));
+            username: me.username || "",
+            inviteCount: Number(me.pendingInviteCount || 0),
+          };
+          headerMeCache = next;
+          applyMe(next);
         })
         .catch(() => {});
     };
-    fetchMe();
-    window.addEventListener("hmb:auth-refresh", fetchMe);
+    const forceRefresh = () => fetchMe(true);
+    fetchMe(false);
+    window.addEventListener("hmb:auth-refresh", forceRefresh);
     return () => {
       active = false;
-      window.removeEventListener("hmb:auth-refresh", fetchMe);
+      window.removeEventListener("hmb:auth-refresh", forceRefresh);
     };
   }, [pathname]);
 

@@ -53,6 +53,44 @@ export function pick(input: Row, fields: string[]) {
   );
 }
 
+function sanitizeSafeExternalUrl(raw: unknown, label: string): string | null {
+  if (raw == null || raw === "") return null;
+  if (typeof raw !== "string" || raw.trim().length > 512) {
+    throw new BadRequestException(`${label} không hợp lệ.`);
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    throw new BadRequestException(`${label} phải là liên kết HTTP(S) hợp lệ.`);
+  }
+  if (
+    !["https:", "http:"].includes(parsed.protocol) ||
+    parsed.username ||
+    parsed.password
+  ) {
+    throw new BadRequestException(`${label} chỉ chấp nhận liên kết https:// hoặc http://.`);
+  }
+  return parsed.href;
+}
+
+function sanitizeSocialLinks(raw: unknown): Record<string, string> | null {
+  if (raw == null) return null;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    throw new BadRequestException("Danh sách liên kết mạng xã hội không hợp lệ.");
+  }
+  const entries = Object.entries(raw as Record<string, unknown>).slice(0, 12);
+  const out: Record<string, string> = {};
+  for (const [k, v] of entries) {
+    const key = String(k || "").trim().slice(0, 40);
+    if (!key || !/^[a-zA-Z0-9_-]+$/.test(key)) continue;
+    if (v == null || v === "") continue;
+    const safeUrl = sanitizeSafeExternalUrl(v, `Liên kết ${key}`);
+    if (safeUrl) out[key] = safeUrl;
+  }
+  return out;
+}
+
 @Controller("api/v1")
 export class ProfileController {
   constructor(@Inject(Database) private readonly db: Database) {}
@@ -508,6 +546,9 @@ export class ProfileController {
         }
       }
     }
+    if (Object.hasOwn(data, "socialLinks")) {
+      data.socialLinks = sanitizeSocialLinks(data.socialLinks);
+    }
     return this.db.write("user_profiles", data, { userId: user.id });
   }
   @Get("privacy/settings") async privacy(@Req() request: Request) {
@@ -556,8 +597,15 @@ export class ProfileController {
   ) {
     const user = await actor(this.db, request, true),
       config = this.config(collection);
+    const payload = pick(input, config.fields);
+    if (collection === "certifications" && Object.hasOwn(payload, "credentialUrl")) {
+      payload.credentialUrl = sanitizeSafeExternalUrl(payload.credentialUrl, "Liên kết chứng chỉ");
+    }
+    if (collection === "projects" && Object.hasOwn(payload, "url")) {
+      payload.url = sanitizeSafeExternalUrl(payload.url, "Liên kết dự án");
+    }
     return this.db.write(config.table, {
-      ...pick(input, config.fields),
+      ...payload,
       userId: user.id,
     });
   }
@@ -571,7 +619,14 @@ export class ProfileController {
       config = this.config(collection);
     if (!(await this.db.record(config.table, { id, userId: user.id })))
       throw new NotFoundException();
-    return this.db.write(config.table, pick(input, config.fields), {
+    const payload = pick(input, config.fields);
+    if (collection === "certifications" && Object.hasOwn(payload, "credentialUrl")) {
+      payload.credentialUrl = sanitizeSafeExternalUrl(payload.credentialUrl, "Liên kết chứng chỉ");
+    }
+    if (collection === "projects" && Object.hasOwn(payload, "url")) {
+      payload.url = sanitizeSafeExternalUrl(payload.url, "Liên kết dự án");
+    }
+    return this.db.write(config.table, payload, {
       id,
       userId: user.id,
     });

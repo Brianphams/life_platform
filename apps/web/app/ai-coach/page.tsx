@@ -1,3 +1,4 @@
+import "../career-interview.css";
 import { metadata } from "../../lib/seo";
 import { AiCoachHub } from "../../components/ai-coach-hub";
 

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { inflateRawSync } from "node:zlib";
@@ -24,6 +24,12 @@ export async function convertPptxToPdfNative(
   pptxAbsPath: string,
   pdfAbsPath: string,
 ): Promise<boolean> {
+  // Security: Disabled by default so untrusted user-uploaded PPTX files never invoke
+  // PowerPoint COM or LibreOffice (`soffice`), preventing external-link SSRF/LFI risks.
+  // Enable explicitly via ENABLE_NATIVE_PPTX_CONVERTER=true only inside an isolated sandbox.
+  if (process.env.ENABLE_NATIVE_PPTX_CONVERTER !== "true") {
+    return false;
+  }
   if (existsSync(pdfAbsPath)) {
     try {
       if (statSync(pdfAbsPath).size > 800) return true;
@@ -162,18 +168,80 @@ export function studySourcesRoot(): string {
   return root;
 }
 
+const MAX_USER_DAILY_STUDY_BYTES = 80 * 1024 * 1024; // 80 MB/day per user
+const userDailyStudyBytes = new Map<string, { day: string; bytes: number }>();
+
+export function consumeStudyStorageQuota(userId: string, bytes: number): void {
+  const today = new Date().toISOString().slice(0, 10);
+  const current = userDailyStudyBytes.get(userId);
+  const used = current && current.day === today ? current.bytes : 0;
+  if (used + bytes > MAX_USER_DAILY_STUDY_BYTES) {
+    throw new Error(
+      "Bạn đã đạt giới hạn tải lên 80 MB tài liệu học tập trong ngày hôm nay. Vui lòng thử lại vào ngày mai.",
+    );
+  }
+  userDailyStudyBytes.set(userId, { day: today, bytes: used + bytes });
+  if (userDailyStudyBytes.size > 4000) {
+    for (const [k, v] of userDailyStudyBytes.entries()) {
+      if (v.day !== today) userDailyStudyBytes.delete(k);
+    }
+  }
+}
+
+export function recordStudyAssetOwner(sha256: string, userId: string): void {
+  if (!/^[a-f0-9]{64}$/i.test(sha256) || !userId) return;
+  try {
+    const assetDir = resolve(studySourcesRoot(), sha256.toLowerCase());
+    if (!assetDir.startsWith(studySourcesRoot() + sep)) return;
+    mkdirSync(assetDir, { recursive: true });
+    const ownersFile = join(assetDir, ".owners.json");
+    let owners: string[] = [];
+    if (existsSync(ownersFile)) {
+      try {
+        const parsed = JSON.parse(readFileSync(ownersFile, "utf8"));
+        if (Array.isArray(parsed)) {
+          owners = parsed.filter((x): x is string => typeof x === "string");
+        }
+      } catch {
+        owners = [];
+      }
+    }
+    if (!owners.includes(userId)) {
+      owners.push(userId);
+      if (owners.length > 500) owners = owners.slice(-500);
+      writeFileSync(ownersFile, JSON.stringify(owners), { mode: 0o600 });
+    }
+  } catch {
+    // Non-fatal
+  }
+}
+
+export function isStudyAssetOwnedBy(sha256: string, userId: string): boolean {
+  if (!/^[a-f0-9]{64}$/i.test(sha256) || !userId) return false;
+  try {
+    const root = studySourcesRoot();
+    const ownersFile = resolve(root, sha256.toLowerCase(), ".owners.json");
+    if (!ownersFile.startsWith(root + sep) || !existsSync(ownersFile)) return false;
+    const parsed = JSON.parse(readFileSync(ownersFile, "utf8"));
+    return Array.isArray(parsed) && parsed.includes(userId);
+  } catch {
+    return false;
+  }
+}
+
 export function resolveSafeStudyAssetFile(sha256: string, fileName: string): {
   absPath: string;
   mimeType: string;
 } | null {
   if (!/^[a-f0-9]{64}$/i.test(sha256)) return null;
-  if (!/^[a-z0-9._-]{1,120}$/i.test(fileName) || fileName.includes("..")) return null;
+  if (!/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(fileName) || fileName.includes("..")) return null;
   const root = studySourcesRoot();
   const absPath = resolve(root, sha256.toLowerCase(), fileName);
-  if (!absPath.startsWith(root)) return null;
+  if (!absPath.startsWith(root + sep)) return null;
   if (!existsSync(absPath)) return null;
 
   const ext = extname(fileName).toLowerCase();
+  // Security: NEVER serve .svg inline from user uploads (prevents same-origin Stored XSS)
   const mimeMap: Record<string, string> = {
     ".pdf": "application/pdf",
     ".png": "image/png",
@@ -181,7 +249,6 @@ export function resolveSafeStudyAssetFile(sha256: string, fileName: string): {
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
     ".gif": "image/gif",
-    ".svg": "image/svg+xml",
   };
   const mimeType = mimeMap[ext];
   if (!mimeType) return null;
@@ -300,11 +367,15 @@ function decodeXml(raw: string): string {
     if (XML_ENTITY_MAP[low] !== undefined) return XML_ENTITY_MAP[low];
     if (low.startsWith("#x")) {
       const code = parseInt(low.slice(2), 16);
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : "";
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : "";
     }
     if (low.startsWith("#")) {
       const code = parseInt(low.slice(1), 10);
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : "";
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : "";
     }
     return full;
   });
@@ -605,6 +676,7 @@ export async function processPdfVisualAsset(input: {
   fileName: string;
   pagesText: string[];
   totalPages: number;
+  ownerId?: string;
 }): Promise<{
   sha256: string;
   extractedText: string;
@@ -614,6 +686,7 @@ export async function processPdfVisualAsset(input: {
 }> {
   const sha256 = computeFileSha256(input.bytes);
   const warnings: string[] = [];
+  if (input.ownerId) recordStudyAssetOwner(sha256, input.ownerId);
 
   const cached = await lookupCachedStudyAsset(input.db, sha256);
   if (cached && cached.visualPages.length > 0) {
@@ -723,6 +796,7 @@ export async function processPptxVisualAsset(input: {
   db?: Database | null;
   bytes: Buffer;
   fileName: string;
+  ownerId?: string;
 }): Promise<{
   sha256: string;
   extractedText: string;
@@ -732,6 +806,7 @@ export async function processPptxVisualAsset(input: {
 }> {
   const sha256 = computeFileSha256(input.bytes);
   const warnings: string[] = [];
+  if (input.ownerId) recordStudyAssetOwner(sha256, input.ownerId);
 
   const cached = await lookupCachedStudyAsset(input.db, sha256);
   if (cached && cached.visualPages.length > 0 && cached.renderKind === "PDF_PAGES") {
@@ -752,7 +827,7 @@ export async function processPptxVisualAsset(input: {
       /^ppt\/slides\/slide\d+\.xml$/i.test(name) ||
       /^ppt\/slides\/_rels\/slide\d+\.xml\.rels$/i.test(name) ||
       /^ppt\/notesSlides\/notesSlide\d+\.xml$/i.test(name) ||
-      /^ppt\/media\/[^/]+\.(png|jpe?g|webp|gif|svg)$/i.test(name),
+      /^ppt\/media\/[^/]+\.(png|jpe?g|webp|gif)$/i.test(name),
   );
 
   const assetDir = join(studySourcesRoot(), sha256);
@@ -766,10 +841,10 @@ export async function processPptxVisualAsset(input: {
   const hasExactPdf = await convertPptxToPdfNative(pptxAbsPath, renderedPdfPath);
   const renderedPdfUrl = hasExactPdf ? buildStudyAssetUrl(sha256, "rendered.pdf") : "";
 
-  // Save all embedded PPTX images cleanly on disk
+  // Save all embedded PPTX raster images cleanly on disk (never extract untrusted SVG)
   const mediaUrlMap = new Map<string, string>();
   for (const [entryName, buf] of binEntries.entries()) {
-    const m = entryName.match(/^ppt\/media\/([^/]+\.(png|jpe?g|webp|gif|svg))$/i);
+    const m = entryName.match(/^ppt\/media\/([^/]+\.(png|jpe?g|webp|gif))$/i);
     if (!m) continue;
     const safeName = `media_${m[1].replace(/[^a-z0-9._-]/gi, "_")}`;
     writeFileSync(join(assetDir, safeName), buf);
@@ -1007,6 +1082,7 @@ export async function processImageVisualAsset(input: {
   bytes: Buffer;
   fileName: string;
   mimeType: "image/png" | "image/jpeg" | "image/webp";
+  ownerId?: string;
 }): Promise<{
   sha256: string;
   extractedText: string;
@@ -1015,6 +1091,7 @@ export async function processImageVisualAsset(input: {
 }> {
   const sha256 = computeFileSha256(input.bytes);
   const warnings: string[] = [];
+  if (input.ownerId) recordStudyAssetOwner(sha256, input.ownerId);
 
   const cached = await lookupCachedStudyAsset(input.db, sha256);
   if (cached && cached.visualPages.length > 0) {

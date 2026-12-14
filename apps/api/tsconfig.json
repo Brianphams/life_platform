@@ -10,7 +10,10 @@
     "outDir": "dist",
     "rootDir": "src",
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "sourceMap": false,
+    "inlineSourceMap": false,
+    "declaration": false
   },
   "include": [
     "src/**/*.ts"

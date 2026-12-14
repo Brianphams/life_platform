@@ -4,6 +4,8 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  HttpException,
+  HttpStatus,
   Inject,
   Param,
   Patch,
@@ -13,6 +15,21 @@ import {
 } from "@nestjs/common";
 import { Database, type Row } from "./database.js";
 import { actor, found, type Request } from "./access.js";
+import { evaluateContentSafety } from "./content-safety.js";
+import { TtlCache } from "./ai-guardrails.js";
+
+const lookupRateLimiter = new TtlCache<number>(15 * 60 * 1000, 5000);
+function enforceMemberLookupLimit(actorId: string, count: number) {
+  const key = `msg-lookup:${actorId}`;
+  const used = lookupRateLimiter.get(key) || 0;
+  if (used + count > 60) {
+    throw new HttpException(
+      "Bạn đã tìm kiếm quá nhiều tài khoản trong thời gian ngắn. Vui lòng thử lại sau.",
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
+  }
+  lookupRateLimiter.set(key, used + count);
+}
 
 @Controller("api/v1")
 export class MessagingController {
@@ -199,6 +216,9 @@ export class MessagingController {
       throw new BadRequestException("Chọn từ 1 đến 30 người tham gia.");
     }
 
+    // Rate-limit member identifier lookups to prevent bulk email enumeration
+    enforceMemberLookupLimit(String(user.id), input.participantIds.length);
+
     // Resolve handles or emails gracefully alongside UUIDs (even if user typed "@email@domain.com")
     const resolvedIds: string[] = [user.id];
     for (const raw of input.participantIds as string[]) {
@@ -337,19 +357,46 @@ export class MessagingController {
     }
 
     if (typeof input.title === "string" && conv.type === "GROUP") {
+      if (!["OWNER", "ADMIN"].includes(String(link.participantRole || "MEMBER"))) {
+        throw new ForbiddenException("Chỉ trưởng nhóm hoặc quản trị nhóm mới có thể đổi tên nhóm.");
+      }
       const nextTitle = input.title.trim().slice(0, 140);
       if (nextTitle.length >= 2) {
+        const titleSafety = await evaluateContentSafety({
+          scope: "COMMENT",
+          text: nextTitle,
+          db: this.db,
+          userId: user.id,
+          isAdmin: user.role === "ADMIN",
+          forceSkipAi: true,
+          skipDuplicateCheck: true,
+        });
+        if (!titleSafety.allowed) {
+          throw new BadRequestException("Tên nhóm chứa nội dung không phù hợp.");
+        }
         await this.db.write("conversations", { title: nextTitle }, { id });
       }
     }
 
     if (Array.isArray(input.addParticipantIds) && conv.type === "GROUP") {
-      if (!["OWNER", "ADMIN", "MEMBER"].includes(String(link.participantRole || "MEMBER"))) {
-        throw new ForbiddenException("Không có quyền thêm thành viên vào nhóm.");
+      if (!["OWNER", "ADMIN"].includes(String(link.participantRole || "MEMBER"))) {
+        throw new ForbiddenException("Chỉ trưởng nhóm hoặc quản trị nhóm mới có quyền thêm thành viên.");
       }
-      for (const raw of input.addParticipantIds as string[]) {
-        const clean = String(raw || "").trim();
-        if (!clean) continue;
+      const toAdd = (input.addParticipantIds as unknown[])
+        .map((x) => String(x || "").trim())
+        .filter(Boolean)
+        .slice(0, 20);
+      if (toAdd.length > 0) {
+        enforceMemberLookupLimit(String(user.id), toAdd.length);
+        const countRow = await this.db.one(
+          "SELECT COUNT(*) AS total FROM conversation_participants WHERE conversation_id=?",
+          [id],
+        );
+        if (Number(countRow?.total || 0) + toAdd.length > 50) {
+          throw new BadRequestException("Nhóm trao đổi tối đa 50 thành viên.");
+        }
+      }
+      for (const clean of toAdd) {
         const stripped = clean.replace(/^@+/, "").toLowerCase();
         let target: Row | null = null;
         if (/^[a-f0-9-]{36}$/i.test(clean)) {

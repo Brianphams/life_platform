@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { BadRequestException } from "@nestjs/common";
 import {
-  createPool,
   type Pool,
   type PoolConnection,
   type RowDataPacket,
 } from "mysql2/promise";
 import schemaData from "./schema.json" with { type: "json" };
-import { databaseTls } from "../db-tls.js";
+import {
+  closeSharedMysqlPool,
+  getSharedMysqlPool,
+} from "../db-config.js";
 
 export type Row = Record<string, any>;
 type Field = {
@@ -51,15 +53,7 @@ export class Database implements Sql {
   private executor() {
     if (this.connection) return this.connection;
     if (!this.pool) {
-      if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL required");
-      this.pool = createPool({
-        uri: process.env.DATABASE_URL,
-        ssl: databaseTls(),
-        connectionLimit: 8,
-        timezone: "Z",
-        dateStrings: true,
-        multipleStatements: false,
-      });
+      this.pool = getSharedMysqlPool();
     }
     return this.pool;
   }
@@ -97,8 +91,8 @@ export class Database implements Sql {
     await this.close();
   }
   async close() {
-    await this.pool?.end();
     this.pool = undefined;
+    await closeSharedMysqlPool();
   }
   fields(table: string) {
     if (!Object.hasOwn(schema, table)) throw new Error("Unknown table");

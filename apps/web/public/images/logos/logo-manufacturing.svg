@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="38" fill="url(#g)"/>
+  <polygon points="100,18 172,58 172,142 100,182 28,142 28,58" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="4"/>
+  <text x="100" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="800" fill="#ffffff" letter-spacing="-2">MF</text>
+</svg>

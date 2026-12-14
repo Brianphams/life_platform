@@ -1,3 +1,5 @@
+import "../company-intel.css";
+import "../career-interview.css";
 import { metadata } from "../../lib/seo";
 import { WorkspaceClientLoader } from "../../components/workspace-client-loader";
 

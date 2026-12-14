@@ -387,9 +387,18 @@ export class Recruitment {
   }
   async details(user: Row, id: string) {
     const application = await this.application(user, id);
-    const [job, cvFile, profile, candidateUser, offer, history, scores, scorecards, assignedHrProfile] =
+    const job = await found(this.db, "jobs", { id: application.jobId });
+    const isCompanyStaff =
+      user.role === "ADMIN" ||
+      user.id !== application.candidateId ||
+      Boolean(
+        await this.db.record("company_members", {
+          companyId: job.companyId,
+          userId: user.id,
+        }),
+      );
+    const [cvFile, profile, candidateUser, offer, history, scores, scorecards, assignedHrProfile] =
       await Promise.all([
-        found(this.db, "jobs", { id: application.jobId }),
         found(this.db, "cv_files", { id: application.cvFileId }),
         this.db.record("user_profiles", { userId: application.candidateId }),
         this.db.record("users", { id: application.candidateId }),
@@ -401,16 +410,27 @@ export class Recruitment {
           "ORDER BY changed_at,id LIMIT 100",
         ),
         this.db.records("ai_screening_results", "application_id=?", [id]),
-        this.db.records(
-          "interview_scorecards",
-          "application_id=?",
-          [id],
-          "ORDER BY created_at DESC LIMIT 20",
-        ),
+        isCompanyStaff
+          ? this.db.records(
+              "interview_scorecards",
+              "application_id=?",
+              [id],
+              "ORDER BY created_at DESC LIMIT 20",
+            )
+          : Promise.resolve([]),
         application.assignedHrId
           ? this.db.record("user_profiles", { userId: application.assignedHrId })
           : null,
       ]);
+    const safeHistory = isCompanyStaff
+      ? history
+      : history.map((entry) => ({
+          ...entry,
+          note:
+            typeof entry.note === "string" && entry.note.startsWith("Interview:")
+              ? entry.note
+              : null,
+        }));
     return {
       ...application,
       job,
@@ -424,7 +444,7 @@ export class Recruitment {
         ? { id: application.assignedHrId, fullName: assignedHrProfile?.fullName || "HR" }
         : null,
       offer,
-      statusHistory: history,
+      statusHistory: safeHistory,
       aiResult: scores[0] || null,
       scorecards,
     };

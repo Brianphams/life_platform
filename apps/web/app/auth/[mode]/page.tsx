@@ -1,3 +1,4 @@
+import "../../auth-experience.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuthForm } from "../../../components/auth-form";

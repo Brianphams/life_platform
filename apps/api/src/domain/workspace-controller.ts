@@ -30,6 +30,14 @@ import {
   requireOrgPermission,
   resolveOrgPermissions,
 } from "./org-rbac.js";
+import { hasAdminPermission } from "./rbac.js";
+import { resolveEffectiveVerificationStatus } from "./user-tiers.js";
+import { evaluateContentSafety, logSafetyEvent } from "./content-safety.js";
+import { equal } from "./identity.js";
+import { TtlCache } from "./ai-guardrails.js";
+
+const adClickDedupe = new TtlCache<number>(24 * 60 * 60 * 1000, 10_000);
+const adUserHourlyClicks = new TtlCache<number>(60 * 60 * 1000, 5_000);
 
 const hashToken = (raw: string) =>
   createHash("sha256").update(raw).digest("hex");
@@ -95,6 +103,21 @@ export class WorkspaceController {
 
   @Get("my-invitations") async myInvitations(@Req() request: Request) {
     const user = await actor(this.db, request);
+    const emailVerified = resolveEffectiveVerificationStatus(user) !== "UNVERIFIED";
+    if (emailVerified) {
+      return this.db.all(
+        `SELECT i.id, i.company_id AS companyId, c.name AS companyName, c.industry,
+                i.role, i.department, i.expires_at AS expiresAt, i.created_at AS createdAt,
+                p.full_name AS inviterName
+         FROM company_invitations i
+         JOIN companies c ON c.id = i.company_id
+         LEFT JOIN user_profiles p ON p.user_id = i.inviter_id
+         WHERE i.status = 'PENDING' AND i.expires_at > UTC_TIMESTAMP(3)
+           AND (i.invitee_user_id = ? OR (i.invitee_user_id IS NULL AND LOWER(i.invitee_email) = LOWER(?)))
+         ORDER BY i.created_at DESC`,
+        [user.id, user.email],
+      );
+    }
     return this.db.all(
       `SELECT i.id, i.company_id AS companyId, c.name AS companyName, c.industry,
               i.role, i.department, i.expires_at AS expiresAt, i.created_at AS createdAt,
@@ -103,9 +126,9 @@ export class WorkspaceController {
        JOIN companies c ON c.id = i.company_id
        LEFT JOIN user_profiles p ON p.user_id = i.inviter_id
        WHERE i.status = 'PENDING' AND i.expires_at > UTC_TIMESTAMP(3)
-         AND (i.invitee_user_id = ? OR i.invitee_email = ?)
+         AND i.invitee_user_id = ?
        ORDER BY i.created_at DESC`,
-      [user.id, user.email],
+      [user.id],
     );
   }
 
@@ -119,6 +142,11 @@ export class WorkspaceController {
     if (!["ACCEPT", "DECLINE"].includes(action)) {
       throw new BadRequestException("Phản hồi lời mời không hợp lệ.");
     }
+    const emailVerified = resolveEffectiveVerificationStatus(user) !== "UNVERIFIED";
+    const suppliedToken =
+      typeof input.token === "string" && input.token.trim().length >= 16
+        ? input.token.trim()
+        : "";
     return this.db.transaction(async (db) => {
       const invite = await found(db, "company_invitations", { id }, true);
       if (
@@ -127,11 +155,26 @@ export class WorkspaceController {
       ) {
         throw new ConflictException("Lời mời không còn hiệu lực.");
       }
-      if (
-        invite.inviteeUserId !== user.id &&
-        invite.inviteeEmail !== user.email
-      ) {
-        throw new ForbiddenException("Lời mời này không dành cho tài khoản của bạn.");
+      const directUserMatch = Boolean(invite.inviteeUserId && invite.inviteeUserId === user.id);
+      const emailOnlyMatch =
+        !invite.inviteeUserId &&
+        typeof invite.inviteeEmail === "string" &&
+        invite.inviteeEmail.toLowerCase() === String(user.email || "").toLowerCase();
+      const validInviteToken = Boolean(
+        suppliedToken &&
+          typeof invite.tokenHash === "string" &&
+          invite.tokenHash.length === 64 &&
+          equal(hashToken(suppliedToken), invite.tokenHash),
+      );
+      if (!directUserMatch) {
+        if (!emailOnlyMatch) {
+          throw new ForbiddenException("Lời mời này không dành cho tài khoản của bạn.");
+        }
+        if (!emailVerified && !validInviteToken) {
+          throw new ForbiddenException(
+            "Vui lòng xác minh địa chỉ email của tài khoản trước khi chấp nhận lời mời qua email.",
+          );
+        }
       }
       if (action === "DECLINE") {
         return db.write(
@@ -377,11 +420,12 @@ export class WorkspaceController {
     @Body() input: Row,
   ) {
     const user = await actor(this.db, request, true);
-    await companyRole(this.db, user, companyId, [
-      "OWNER",
-      "ADMIN",
-      "HR_MANAGER",
-    ]);
+    const actorMembership = await requireOrgPermission(
+      this.db,
+      user,
+      companyId,
+      "ORG_TEAM_INVITE",
+    );
     const company = await found(this.db, "companies", { id: companyId });
     const targetRole = String(input.role || "RECRUITER").toUpperCase();
     if (
@@ -390,6 +434,26 @@ export class WorkspaceController {
       )
     ) {
       throw new BadRequestException("Vai trò được mời không hợp lệ.");
+    }
+    if (actorMembership) {
+      const actorRole = String(actorMembership.role || "").toUpperCase();
+      const actorPerms: string[] = Array.isArray(actorMembership.resolvedPermissions)
+        ? actorMembership.resolvedPermissions
+        : resolveOrgPermissions(actorMembership);
+      const targetPresetPerms = ORG_ROLE_PRESETS[targetRole]?.permissions || [];
+      if (targetRole === "ADMIN" && !["OWNER", "ADMIN"].includes(actorRole)) {
+        throw new ForbiddenException(
+          "Chỉ Chủ sở hữu hoặc Quản trị viên tổ chức mới có quyền mời vai trò Quản trị viên.",
+        );
+      }
+      if (
+        actorRole !== "OWNER" &&
+        targetPresetPerms.some((perm) => !actorPerms.includes(perm))
+      ) {
+        throw new ForbiddenException(
+          "Bạn không thể mời thành viên với vai trò có quyền cao hơn quyền của chính mình.",
+        );
+      }
     }
     const rawTarget = String(input.identifier || input.email || "").trim();
     if (!rawTarget) {
@@ -495,7 +559,12 @@ export class WorkspaceController {
     @Body() input: Row,
   ) {
     const user = await actor(this.db, request, true);
-    await requireOrgPermission(this.db, user, companyId, "ORG_TEAM_MANAGE");
+    const actorMembership = await requireOrgPermission(
+      this.db,
+      user,
+      companyId,
+      "ORG_TEAM_MANAGE",
+    );
     const target = await found(this.db, "company_members", {
       companyId,
       userId: memberId,
@@ -515,6 +584,35 @@ export class WorkspaceController {
       input.permissions !== undefined
         ? normalizeOrgPermissions(input.permissions)
         : target.permissions;
+
+    if (actorMembership) {
+      const actorRole = String(actorMembership.role || "").toUpperCase();
+      const actorPerms: string[] = Array.isArray(actorMembership.resolvedPermissions)
+        ? actorMembership.resolvedPermissions
+        : resolveOrgPermissions(actorMembership);
+      if (actorRole !== "OWNER") {
+        if (memberId === user.id) {
+          throw new ForbiddenException("Bạn không thể tự thay đổi vai trò/quyền của chính mình.");
+        }
+        if (target.role === "ADMIN" || nextRole === "ADMIN") {
+          throw new ForbiddenException(
+            "Chỉ Chủ sở hữu tổ chức mới có thể cấp hoặc chỉnh sửa vai trò Quản trị viên.",
+          );
+        }
+        const effectiveNextPerms = Array.isArray(nextPermissions)
+          ? nextPermissions
+          : ORG_ROLE_PRESETS[nextRole]?.permissions || [];
+        const effectiveTargetPerms = resolveOrgPermissions(target);
+        if (
+          effectiveTargetPerms.some((p) => !actorPerms.includes(p)) ||
+          effectiveNextPerms.some((p) => !actorPerms.includes(p))
+        ) {
+          throw new ForbiddenException(
+            "Bạn chỉ có thể quản lý các quyền nằm trong phạm vi quyền mình đang sở hữu.",
+          );
+        }
+      }
+    }
 
     const updated = await this.db.write(
       "company_members",
@@ -542,7 +640,12 @@ export class WorkspaceController {
     @Param("memberId") memberId: string,
   ) {
     const user = await actor(this.db, request, true);
-    await requireOrgPermission(this.db, user, companyId, "ORG_TEAM_MANAGE");
+    const actorMembership = await requireOrgPermission(
+      this.db,
+      user,
+      companyId,
+      "ORG_TEAM_MANAGE",
+    );
     if (memberId === user.id) {
       throw new BadRequestException("Bạn không thể tự gỡ chính mình khỏi tổ chức.");
     }
@@ -552,6 +655,13 @@ export class WorkspaceController {
     });
     if (target.role === "OWNER") {
       throw new BadRequestException("Không thể xóa Chủ sở hữu công ty.");
+    }
+    if (
+      actorMembership &&
+      String(actorMembership.role || "").toUpperCase() !== "OWNER" &&
+      target.role === "ADMIN"
+    ) {
+      throw new ForbiddenException("Chỉ Chủ sở hữu tổ chức mới có thể gỡ Quản trị viên.");
     }
     await this.db.delete("company_members", { companyId, userId: memberId });
     return { ok: true };
@@ -634,49 +744,101 @@ export class WorkspaceController {
     @Body() input: Row,
   ) {
     const user = await actor(this.db, request, true);
-    await companyRole(this.db, user, companyId, [
-      "OWNER",
-      "ADMIN",
-      "HR_MANAGER",
-    ]);
+    const isPlatformBillingAdmin = hasAdminPermission(user, "MONETIZATION");
+    if (!isPlatformBillingAdmin) {
+      await requireOrgPermission(this.db, user, companyId, "ORG_BILLING_MANAGE");
+    }
+    await found(this.db, "companies", { id: companyId });
     const amountVnd = Number(input.amountVnd || 0);
     if (!Number.isSafeInteger(amountVnd) || amountVnd < 50_000 || amountVnd > 200_000_000) {
       throw new BadRequestException(
         "Số tiền nạp cần từ 50.000 VNĐ đến 200.000.000 VNĐ.",
       );
     }
-    return this.db.transaction(async (db) => {
-      const current = await db.record("company_wallets", { companyId }, true);
-      const nextBalance = Number(current?.balanceVnd || 0) + amountVnd;
-      const nextDeposited = Number(current?.totalDepositedVnd || 0) + amountVnd;
-      const wallet = current
-        ? await db.write(
-            "company_wallets",
-            { balanceVnd: nextBalance, totalDepositedVnd: nextDeposited },
-            { companyId },
+
+    // Security: only Platform Billing Admins may credit wallet balance directly.
+    // Company users create a PENDING VietQR top-up order reconciled in /admin -> Billing.
+    if (isPlatformBillingAdmin) {
+      return this.db.transaction(async (db) => {
+        const current = await db.record("company_wallets", { companyId }, true);
+        const nextBalance = Number(current?.balanceVnd || 0) + amountVnd;
+        const nextDeposited = Number(current?.totalDepositedVnd || 0) + amountVnd;
+        const wallet = current
+          ? await db.write(
+              "company_wallets",
+              { balanceVnd: nextBalance, totalDepositedVnd: nextDeposited },
+              { companyId },
+            )
+          : await db.write("company_wallets", {
+              companyId,
+              balanceVnd: nextBalance,
+              totalDepositedVnd: nextDeposited,
+              totalSpentVnd: 0,
+              planTier: "STARTER",
+              cvCredits: 10,
+            });
+        const referenceCode = `ADM-TOPUP-${randomUUID().slice(0, 8).toUpperCase()}`;
+        await db.write("wallet_transactions", {
+          companyId,
+          actorId: user.id,
+          kind: "TOPUP",
+          amountVnd,
+          balanceAfterVnd: nextBalance,
+          referenceCode,
+          note:
+            typeof input.note === "string"
+              ? input.note.slice(0, 200)
+              : "Quản trị viên cộng ngân sách Ví Doanh nghiệp",
+        });
+        await db
+          .run(
+            "INSERT INTO admin_audit_log(id,actor_id,action,target_type,target_id) VALUES(?,?,?,?,?)",
+            [randomUUID(), user.id, "WALLET_DIRECT_TOPUP", "COMPANY", companyId],
           )
-        : await db.write("company_wallets", {
-            companyId,
-            balanceVnd: nextBalance,
-            totalDepositedVnd: nextDeposited,
-            totalSpentVnd: 0,
-            planTier: "GROWTH",
-            cvCredits: 20,
-          });
-      await db.write("wallet_transactions", {
-        companyId,
-        actorId: user.id,
-        kind: "TOPUP",
-        amountVnd,
-        balanceAfterVnd: nextBalance,
-        referenceCode: `VIETQR-${randomUUID().slice(0, 8).toUpperCase()}`,
-        note:
-          typeof input.note === "string"
-            ? input.note.slice(0, 200)
-            : "Nạp ngân sách quảng cáo qua VietQR",
+          .catch(() => {});
+        return {
+          ...wallet,
+          pendingApproval: false,
+          referenceCode,
+          message: `Đã cộng trực tiếp ${amountVnd.toLocaleString("vi-VN")} VNĐ vào Ví Doanh nghiệp.`,
+        };
       });
-      return wallet;
+    }
+
+    const pendingRow = await this.db.one(
+      "SELECT COUNT(*) AS total FROM billing_orders WHERE user_id=? AND status='PENDING'",
+      [user.id],
+    );
+    if (Number(pendingRow?.total || 0) >= 5) {
+      throw new BadRequestException(
+        "Bạn đang có nhiều yêu cầu thanh toán chờ đối soát. Vui lòng hoàn tất hoặc chờ duyệt trước khi tạo yêu cầu mới.",
+      );
+    }
+
+    const referenceCode = `TOPUP-${randomUUID().slice(0, 8).toUpperCase()}`;
+    const order = await this.db.write("billing_orders", {
+      userId: user.id,
+      companyId,
+      audience: "B2B",
+      planCode: "WALLET_TOPUP",
+      billingCycle: "MONTHLY",
+      amountVnd,
+      paymentMethod: "VIETQR",
+      referenceCode,
+      status: "PENDING",
+      note:
+        typeof input.note === "string" && input.note.trim()
+          ? input.note.trim().slice(0, 260)
+          : `Nạp ${amountVnd.toLocaleString("vi-VN")} VNĐ vào Ví Doanh nghiệp qua VietQR`,
     });
+
+    return {
+      pendingApproval: true,
+      order,
+      referenceCode,
+      amountVnd,
+      message: `Đã tạo yêu cầu nạp ${amountVnd.toLocaleString("vi-VN")} VNĐ (Mã đối soát: ${referenceCode}). Sau khi chuyển khoản VietQR, Quản trị viên sẽ đối soát và cộng ngay vào Ví Doanh nghiệp.`,
+    };
   }
 
   @Post("companies/:companyId/campaigns") async createAdCampaign(
@@ -685,12 +847,13 @@ export class WorkspaceController {
     @Body() input: Row,
   ) {
     const user = await actor(this.db, request, true);
-    await companyRole(this.db, user, companyId, [
-      "OWNER",
-      "ADMIN",
-      "HR_MANAGER",
-      "RECRUITER",
-    ]);
+    await requireOrgPermission(this.db, user, companyId, "ORG_ADS_MANAGE");
+    const company = await found(this.db, "companies", { id: companyId });
+    if (company.approvalStatus && company.approvalStatus !== "APPROVED") {
+      throw new BadRequestException(
+        "Hồ sơ tổ chức cần được Quản trị viên phê duyệt trước khi tạo chiến dịch quảng cáo.",
+      );
+    }
     const name = typeof input.name === "string" ? input.name.trim() : "";
     if (!name || name.length > 180) {
       throw new BadRequestException("Tên chiến dịch quảng cáo không hợp lệ.");
@@ -717,16 +880,48 @@ export class WorkspaceController {
       if (job.companyId !== companyId) {
         throw new ForbiddenException("Tin tuyển dụng không thuộc công ty này.");
       }
+      if (job.status !== "ACTIVE") {
+        throw new BadRequestException("Chỉ có thể đẩy tin tuyển dụng đang ở trạng thái hoạt động.");
+      }
       targetJobId = job.id;
     } else {
       if (input.targetPostId) {
         const post = await found(this.db, "posts", { id: input.targetPostId });
+        if (post.deletedAt || post.visibility !== "PUBLIC") {
+          throw new BadRequestException("Chỉ có thể tài trợ bài viết đang hiển thị công khai.");
+        }
+        const belongsToCompanyOrActor =
+          post.companyId === companyId || post.authorId === user.id;
+        if (!belongsToCompanyOrActor && user.role !== "ADMIN") {
+          throw new ForbiddenException(
+            "Bạn chỉ có thể tài trợ bài viết thuộc doanh nghiệp hoặc do chính bạn đăng.",
+          );
+        }
         targetPostId = post.id;
       } else if (typeof input.postContent === "string" && input.postContent.trim()) {
+        const cleanPostContent = input.postContent.trim().slice(0, 5000);
+        const safety = await evaluateContentSafety({
+          scope: "POST",
+          text: cleanPostContent,
+          db: this.db,
+          userId: user.id,
+          isAdmin: user.role === "ADMIN",
+        });
+        if (!safety.allowed || safety.action === "HOLD") {
+          await logSafetyEvent(this.db, {
+            userId: user.id,
+            scope: "POST",
+            result: safety,
+            rawText: cleanPostContent,
+          });
+          throw new BadRequestException(
+            safety.reason || "Nội dung bài tài trợ không đạt tiêu chuẩn an toàn cộng đồng.",
+          );
+        }
         const createdPost = await this.db.write("posts", {
           authorId: user.id,
           companyId,
-          content: input.postContent.trim().slice(0, 5000),
+          content: cleanPostContent,
           visibility: "PUBLIC",
           isSponsored: true,
         });
@@ -807,15 +1002,21 @@ export class WorkspaceController {
   ) {
     const user = await actor(this.db, request, true);
     const campaign = await found(this.db, "ad_campaigns", { id: campaignId });
-    await companyRole(this.db, user, campaign.companyId, [
-      "OWNER",
-      "ADMIN",
-      "HR_MANAGER",
-      "RECRUITER",
-    ]);
+    await requireOrgPermission(this.db, user, campaign.companyId, "ORG_ADS_MANAGE");
     const nextStatus = String(input.status || "PAUSED").toUpperCase();
     if (!["ACTIVE", "PAUSED"].includes(nextStatus)) {
       throw new BadRequestException("Trạng thái chiến dịch không hợp lệ.");
+    }
+    if (
+      nextStatus === "ACTIVE" &&
+      !hasAdminPermission(user, "MONETIZATION") &&
+      ["REJECTED", "EXHAUSTED"].includes(String(campaign.status || "").toUpperCase())
+    ) {
+      throw new ForbiddenException(
+        campaign.status === "REJECTED"
+          ? "Chiến dịch đã bị Quản trị viên từ chối, không thể tự kích hoạt lại."
+          : "Chiến dịch đã hết ngân sách. Vui lòng tạo chiến dịch mới sau khi nạp ví.",
+      );
     }
     return this.db.write("ad_campaigns", { status: nextStatus }, { id: campaignId });
   }
@@ -824,10 +1025,32 @@ export class WorkspaceController {
     @Req() request: Request,
     @Param("campaignId") campaignId: string,
   ) {
-    const viewer = await actor(this.db, request, true).catch(() => null);
+    const viewer = await actor(this.db, request, true);
+    const hourlyKey = `u:${viewer.id}`;
+    const hourlyCount = adUserHourlyClicks.get(hourlyKey) || 0;
+    if (hourlyCount >= 30) {
+      return { charged: false, deduplicated: true };
+    }
+    const dedupeKey = `${campaignId}:${viewer.id}`;
+    if (adClickDedupe.get(dedupeKey)) {
+      return { charged: false, deduplicated: true };
+    }
     return this.db.transaction(async (db) => {
       const campaign = await found(db, "ad_campaigns", { id: campaignId }, true);
       if (campaign.status !== "ACTIVE") return { charged: false };
+      const now = Date.now();
+      if (
+        (campaign.startAt && Date.parse(campaign.startAt) > now) ||
+        (campaign.endAt && Date.parse(campaign.endAt) < now)
+      ) {
+        return { charged: false };
+      }
+      if (
+        Number(campaign.dailyBudgetVnd || 0) > 0 &&
+        Number(campaign.spentTodayVnd || 0) >= Number(campaign.dailyBudgetVnd)
+      ) {
+        return { charged: false, reason: "DAILY_BUDGET_REACHED" };
+      }
       const wallet = await db.record(
         "company_wallets",
         { companyId: campaign.companyId },
@@ -875,17 +1098,17 @@ export class WorkspaceController {
           [campaignId, charge],
         )
         .catch(() => {});
-      if (viewer) {
-        await db.write("wallet_transactions", {
-          companyId: campaign.companyId,
-          actorId: viewer.id,
-          kind: "AD_CLICK",
-          amountVnd: -charge,
-          balanceAfterVnd: nextBalance,
-          referenceCode: campaign.id.slice(0, 8),
-          note: `Lượt nhấp chiến dịch: ${campaign.name}`,
-        });
-      }
+      await db.write("wallet_transactions", {
+        companyId: campaign.companyId,
+        actorId: viewer.id,
+        kind: "AD_CLICK",
+        amountVnd: -charge,
+        balanceAfterVnd: nextBalance,
+        referenceCode: campaign.id.slice(0, 8),
+        note: `Lượt nhấp chiến dịch: ${campaign.name}`,
+      });
+      adClickDedupe.set(dedupeKey, now);
+      adUserHourlyClicks.set(hourlyKey, hourlyCount + 1);
       return { charged: true, chargeVnd: charge };
     });
   }

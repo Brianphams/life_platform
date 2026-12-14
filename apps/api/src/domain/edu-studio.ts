@@ -290,7 +290,12 @@ function normalizeVisualAsset(raw: unknown): SlideVisualAsset | undefined {
   }
   const sha256 = typeof r.sha256 === "string" && /^[a-f0-9]{64}$/i.test(r.sha256) ? r.sha256 : "";
   if (!sha256) return undefined;
-  const assetUrl = typeof r.assetUrl === "string" ? r.assetUrl.slice(0, 300) : "";
+  const assetUrl =
+    typeof r.assetUrl === "string" &&
+    r.assetUrl.startsWith("/api/v1/career-edu/assets/") &&
+    !r.assetUrl.includes("..")
+      ? r.assetUrl.slice(0, 300)
+      : "";
   const pageNumber = Number.isFinite(Number(r.pageNumber)) ? Math.max(1, Math.round(Number(r.pageNumber))) : 1;
   const aspectRatio =
     Number.isFinite(Number(r.aspectRatio)) && Number(r.aspectRatio) > 0.3 && Number(r.aspectRatio) < 4

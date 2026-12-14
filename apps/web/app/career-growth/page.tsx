@@ -1,3 +1,4 @@
+import "../career-interview.css";
 import { metadata } from "../../lib/seo";
 import { CareerGrowthHub } from "../../components/career-growth-hub";
 

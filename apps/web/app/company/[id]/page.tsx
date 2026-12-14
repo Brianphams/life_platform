@@ -1,3 +1,4 @@
+import "../../company-intel.css";
 import { notFound } from "next/navigation";
 import { jsonLd } from "@talentflow/contracts";
 import { company, jobs } from "../../../lib/data";

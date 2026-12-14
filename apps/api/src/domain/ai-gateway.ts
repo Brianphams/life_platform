@@ -24,6 +24,7 @@ import {
   type KnowledgeTrustTier,
   type RetrievedChunk,
 } from "./knowledge-pipeline.js";
+import { decryptSecret, encryptSecret } from "./security.js";
 
 export const PROMPT_VERSIONS = {
   COMPANY_QA: "company-qa/v1.0.0",
@@ -176,7 +177,13 @@ function aiConfigFilePath(): string {
 function hydrateApiEnvOnce(): void {
   if (envHydrated) return;
   envHydrated = true;
-  if (!existsSync(API_ENV_PATH)) return;
+  if (
+    process.env.NODE_ENV === "production" ||
+    process.env.HOSTINGER_MANAGED === "1" ||
+    !existsSync(API_ENV_PATH)
+  ) {
+    return;
+  }
   try {
     const raw = readFileSync(API_ENV_PATH, "utf8");
     for (const line of raw.split(/\r?\n/)) {
@@ -202,6 +209,29 @@ function hydrateApiEnvOnce(): void {
   }
 }
 
+function decodeRuntimeSlot(raw: RuntimeAiSlot): RuntimeAiSlot {
+  const decoded: RuntimeAiSlot = { ...raw };
+  if (typeof decoded.geminiApiKey === "string" && decoded.geminiApiKey) {
+    decoded.geminiApiKey = decryptSecret(decoded.geminiApiKey);
+  }
+  if (typeof decoded.openaiApiKey === "string" && decoded.openaiApiKey) {
+    decoded.openaiApiKey = decryptSecret(decoded.openaiApiKey);
+  }
+  return decoded;
+}
+
+function encodeRuntimeSlotForStorage(slot: RuntimeAiSlot): RuntimeAiSlot {
+  const encoded: RuntimeAiSlot = { ...slot };
+  const canEncrypt = (process.env.AUTH_SECRET || "").length >= 32;
+  if (encoded.geminiApiKey && canEncrypt) {
+    encoded.geminiApiKey = encryptSecret(encoded.geminiApiKey);
+  }
+  if (encoded.openaiApiKey && canEncrypt) {
+    encoded.openaiApiKey = encryptSecret(encoded.openaiApiKey);
+  }
+  return encoded;
+}
+
 function readRuntimeSlot(): RuntimeAiSlot {
   const now = Date.now();
   if (cachedSlot && now - cachedSlot.mtimeLoaded < 3000) {
@@ -212,13 +242,58 @@ function readRuntimeSlot(): RuntimeAiSlot {
   if (existsSync(filePath)) {
     try {
       const parsed = JSON.parse(readFileSync(filePath, "utf8"));
-      if (parsed && typeof parsed === "object") data = parsed as RuntimeAiSlot;
+      if (parsed && typeof parsed === "object") {
+        data = decodeRuntimeSlot(parsed as RuntimeAiSlot);
+      }
     } catch {
       data = {};
     }
   }
   cachedSlot = { mtimeLoaded: now, data };
   return data;
+}
+
+/**
+ * Hydrates encrypted AI runtime config from MySQL platform_settings on startup/admin view
+ * so Admin-saved keys persist safely across Hostinger ZIP redeployments.
+ */
+export async function hydrateAiConfigFromDb(db: Database): Promise<void> {
+  try {
+    const row = await db.one(
+      "SELECT setting_value FROM platform_settings WHERE setting_key='ai_runtime_config' LIMIT 1",
+    );
+    if (!row?.setting_value) return;
+    const parsed =
+      typeof row.setting_value === "string"
+        ? JSON.parse(row.setting_value)
+        : row.setting_value;
+    if (parsed && typeof parsed === "object") {
+      cachedSlot = {
+        mtimeLoaded: Date.now(),
+        data: decodeRuntimeSlot(parsed as RuntimeAiSlot),
+      };
+    }
+  } catch {
+    // Non-fatal fallback to disk/env
+  }
+}
+
+export async function persistAiConfigToDb(
+  db: Database,
+  updatedBy?: string | null,
+): Promise<void> {
+  try {
+    const slot = readRuntimeSlot();
+    const encoded = encodeRuntimeSlotForStorage(slot);
+    await db.run(
+      `INSERT INTO platform_settings (setting_key, setting_value, updated_by)
+       VALUES ('ai_runtime_config', ?, ?)
+       ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)`,
+      [JSON.stringify(encoded), updatedBy || null],
+    );
+  } catch {
+    // Non-fatal if DB table not yet migrated
+  }
 }
 
 export function maskApiKey(key: string): string | null {
@@ -500,7 +575,8 @@ export function saveRuntimeAiConfig(input: {
 
   const filePath = aiConfigFilePath();
   mkdirSync(dirname(filePath), { recursive: true });
-  writeFileSync(filePath, JSON.stringify(next, null, 2), { mode: 0o600 });
+  const encodedForDisk = encodeRuntimeSlotForStorage(next);
+  writeFileSync(filePath, JSON.stringify(encodedForDisk, null, 2), { mode: 0o600 });
   cachedSlot = { mtimeLoaded: Date.now(), data: next };
   llmBreaker.recordSuccess();
   return getPublicAiConfig();

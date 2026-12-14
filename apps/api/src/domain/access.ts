@@ -6,6 +6,7 @@ import {
 import { Database, type Row } from "./database.js";
 import { Identity } from "./identity.js";
 import { cookies } from "./identity-controller.js";
+import { isAllowedOrigin } from "./security.js";
 
 export type Request = Parameters<typeof cookies>[0];
 
@@ -29,10 +30,7 @@ export async function actor(db: Database, request: Request, mutation = false) {
     return identity.current(bearer);
   }
   if (mutation) {
-    if (
-      request.headers.origin !==
-      new URL(process.env.APP_URL || "http://localhost:3000").origin
-    )
+    if (!isAllowedOrigin(request.headers.origin))
       throw new ForbiddenException();
     identity.checkCsrf(
       cookies(request).csrf_token || "",

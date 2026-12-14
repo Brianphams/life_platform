@@ -240,6 +240,51 @@ export async function activateSubscriptionForOrder(
         data: { planCode: order.planCode, url: "/pricing" },
       })
       .catch(() => {});
+  } else if (order.audience === "B2B" && order.companyId && order.planCode === "WALLET_TOPUP") {
+    const amountVnd = Number(order.amountVnd || 0);
+    if (!Number.isSafeInteger(amountVnd) || amountVnd <= 0) {
+      throw new BadRequestException("Số tiền nạp ví không hợp lệ.");
+    }
+    const wallet = await db.record("company_wallets", { companyId: order.companyId }, true);
+    const nextBalance = Number(wallet?.balanceVnd || 0) + amountVnd;
+    const nextDeposited = Number(wallet?.totalDepositedVnd || 0) + amountVnd;
+    if (wallet) {
+      await db.write(
+        "company_wallets",
+        { balanceVnd: nextBalance, totalDepositedVnd: nextDeposited },
+        { companyId: order.companyId },
+      );
+    } else {
+      await db.write("company_wallets", {
+        companyId: order.companyId,
+        balanceVnd: nextBalance,
+        totalDepositedVnd: nextDeposited,
+        totalSpentVnd: 0,
+        planTier: "STARTER",
+        cvCredits: 10,
+      });
+    }
+    await db.write("wallet_transactions", {
+      companyId: order.companyId,
+      actorId: approverId || order.userId,
+      kind: "TOPUP",
+      amountVnd,
+      balanceAfterVnd: nextBalance,
+      referenceCode: String(order.referenceCode || `TOPUP-${randomUUID().slice(0, 8).toUpperCase()}`),
+      note:
+        typeof order.note === "string" && order.note.trim()
+          ? order.note.slice(0, 200)
+          : "Nạp ngân sách quảng cáo VietQR (đã đối soát)",
+    });
+    await db
+      .write("notifications", {
+        userId: order.userId,
+        type: "SUBSCRIPTION_ACTIVE",
+        title: `Đã cộng ${amountVnd.toLocaleString("vi-VN")} VNĐ vào Ví Doanh nghiệp`,
+        body: `Đơn nạp ngân sách ${order.referenceCode} đã được đối soát và cộng vào ví doanh nghiệp.`,
+        data: { companyId: order.companyId, url: "/workspace" },
+      })
+      .catch(() => {});
   } else if (order.audience === "B2B" && order.companyId) {
     const plans = await listSubscriptionPlans(db, "B2B");
     const plan = plans.find((p) => p.code === order.planCode);

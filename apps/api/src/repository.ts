@@ -1,5 +1,9 @@
-import { createPool, type Pool, type RowDataPacket } from "mysql2/promise";
-import { databaseTls } from "./db-tls.js";
+import { type Pool, type RowDataPacket } from "mysql2/promise";
+import {
+  closeSharedMysqlPool,
+  getSharedMysqlPool,
+  normalizeSqlUtc,
+} from "./db-config.js";
 import {
   publicCompany,
   publicJob,
@@ -38,22 +42,22 @@ function mapJob(row: RecordData): Job {
     logo_url: row.c_logo_url,
     is_verified: row.c_is_verified,
   });
-  return publicJob(row, company);
+  return publicJob(
+    {
+      ...row,
+      published_at: normalizeSqlUtc(row.published_at),
+      expires_at: normalizeSqlUtc(row.expires_at),
+    },
+    company,
+  );
 }
 export class MysqlPublicRepository implements PublicRepository {
   private pool?: Pool;
+  private usesSharedPool = false;
   private db(): Pool {
     if (!this.pool) {
-      const uri = process.env.DATABASE_URL;
-      if (!uri) throw new Error("DATABASE_URL is required");
-      this.pool = createPool({
-        uri,
-        ssl: databaseTls(),
-        connectionLimit: 5,
-        timezone: "Z",
-        enableKeepAlive: true,
-        multipleStatements: false,
-      });
+      this.pool = getSharedMysqlPool();
+      this.usesSharedPool = true;
     }
     return this.pool;
   }
@@ -68,7 +72,14 @@ export class MysqlPublicRepository implements PublicRepository {
     await this.rows("SELECT 1");
   }
   async close() {
-    await this.pool?.end();
+    if (this.usesSharedPool) {
+      this.pool = undefined;
+      this.usesSharedPool = false;
+      await closeSharedMysqlPool();
+    } else {
+      await this.pool?.end();
+      this.pool = undefined;
+    }
   }
   async onModuleDestroy() {
     await this.close();

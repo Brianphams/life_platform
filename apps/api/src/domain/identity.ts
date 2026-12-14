@@ -31,6 +31,7 @@ import {
   resolveEffectiveStarTier,
   resolveEffectiveVerificationStatus,
 } from "./user-tiers.js";
+import { encryptSecret } from "./security.js";
 
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -536,7 +537,14 @@ export class Identity {
       );
       await db.run(
         "INSERT INTO mail_outbox(id,recipient,template,payload) VALUES(?,?,?,?)",
-        [randomUUID(), address, purpose, JSON.stringify({ token })],
+        [
+          randomUUID(),
+          address,
+          purpose,
+          JSON.stringify({
+            tokenEncrypted: encryptSecret(token, this.csrfSecret),
+          }),
+        ],
       );
     });
   }

@@ -24,7 +24,7 @@ body:has(.auth-layout) .main-content { padding: 0; }
   inset: -3%;
   background:
     linear-gradient(98deg, #071b2eea 0%, #0a2537c7 43%, #062c35a0 100%),
-    url('/images/talentflow-career-hero.png') center / cover no-repeat;
+    url('/images/talentflow-career-hero.jpg') center / cover no-repeat;
   transform: scale(1.04);
 }
 .auth-layout .auth-context::after {

@@ -508,7 +508,7 @@ export default function CompanyWorkspace() {
     setBusy(true);
     setError("");
     try {
-      await accountRequest(
+      const res = await accountRequest(
         `workspace/companies/${selectedId}/wallet/topup`,
         "POST",
         {
@@ -516,7 +516,11 @@ export default function CompanyWorkspace() {
           note: "Nạp ngân sách quảng cáo VietQR",
         },
       );
-      setNotice(`Đã nạp thành công ${formatVnd(topupAmount)} vào Ví Doanh nghiệp.`);
+      setNotice(
+        typeof res?.message === "string" && res.message
+          ? res.message
+          : `Đã gửi yêu cầu nạp ${formatVnd(topupAmount)} vào Ví Doanh nghiệp.`,
+      );
       await loadWorkspace(selectedId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không thể nạp ví.");

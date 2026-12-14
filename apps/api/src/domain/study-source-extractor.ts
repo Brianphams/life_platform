@@ -58,11 +58,15 @@ function decodeXmlEntities(raw: string): string {
     if (XML_ENTITY_MAP[low] !== undefined) return XML_ENTITY_MAP[low];
     if (low.startsWith("#x")) {
       const code = parseInt(low.slice(2), 16);
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : "";
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : "";
     }
     if (low.startsWith("#")) {
       const code = parseInt(low.slice(1), 10);
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : "";
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : "";
     }
     return full;
   });
@@ -475,6 +479,7 @@ export async function extractStudyFileSource(input: {
   fileName: string;
   mimeType?: string;
   bytes: Buffer;
+  ownerId?: string;
 }): Promise<ExtractedStudySource> {
   const safeFileName =
     String(input.fileName || "tai-lieu")
@@ -526,6 +531,7 @@ export async function extractStudyFileSource(input: {
       fileName: safeFileName,
       pagesText: pages,
       totalPages: Math.max(1, totalPages || pages.length || 1),
+      ownerId: input.ownerId,
     });
     rawText = normalizeWhitespace(pdfVis.extractedText);
     unitLabel = "trang";
@@ -539,6 +545,7 @@ export async function extractStudyFileSource(input: {
       db: input.db,
       bytes,
       fileName: safeFileName,
+      ownerId: input.ownerId,
     });
     rawText = normalizeWhitespace(pptxVis.extractedText);
     unitLabel = "slide";
@@ -566,6 +573,7 @@ export async function extractStudyFileSource(input: {
       bytes,
       fileName: safeFileName,
       mimeType: detectedMime,
+      ownerId: input.ownerId,
     });
     rawText = normalizeWhitespace(imgVis.extractedText);
     unitLabel = "ảnh";

@@ -3,12 +3,27 @@ import { NextResponse, type NextRequest } from "next/server";
 const authPage =
   /^\/auth\/(sign-in|sign-up|forgot-password|reset-password|verify-email)\/?$/;
 const authApi =
-  /^\/api\/v1\/(?:auth\/(?!handle$|devices$)|companies\/[a-f0-9-]{36}\/intelligence$)/i;
+  /^\/api\/v1\/(?:auth\/(?!handle$|devices$)|companies\/[a-f0-9-]{36}\/intelligence$|assets\/library$)/i;
 const publicFile =
-  /^\/(?:_next|images|favicon\.ico|icon(?:\.svg)?|apple-icon|opengraph-image|twitter-image|manifest\.webmanifest|robots\.txt|sitemap\.xml)(?:\/|$)/;
+  /^\/(?:_next|images|favicon\.ico|icon(?:\.svg)?|apple-icon|opengraph-image|twitter-image|manifest\.webmanifest|robots\.txt|sitemap\.xml|pdf\.worker\.min\.mjs)(?:\/|$)/;
+const blockedPath =
+  /^\/(?:\.env|\.git|runtime-storage|server\.mjs|package(?:-lock)?\.json|database|scripts)(?:\/|$|\.)/i;
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  let decodedPath = pathname;
+  try {
+    decodedPath = decodeURIComponent(pathname).replace(/\\/g, "/");
+  } catch {
+    return new NextResponse("Bad Request", { status: 400 });
+  }
+  if (
+    decodedPath.includes("\0") ||
+    blockedPath.test(pathname) ||
+    blockedPath.test(decodedPath)
+  ) {
+    return new NextResponse("Not Found", { status: 404 });
+  }
   if (
     authPage.test(pathname) ||
     authApi.test(pathname) ||
@@ -16,7 +31,11 @@ export async function proxy(request: NextRequest) {
   )
     return NextResponse.next();
   const isApi = pathname.startsWith("/api/");
-  const token = request.cookies.get("access_token")?.value;
+  const rawToken = request.cookies.get("access_token")?.value;
+  const token =
+    rawToken && /^[a-f0-9-]{36}\.[a-f0-9]{64}$/i.test(rawToken)
+      ? rawToken
+      : undefined;
   const authHeader = request.headers.get("authorization");
   const hasBearer = Boolean(authHeader && /^Bearer\s+\S+/i.test(authHeader));
   if (!token && !(isApi && hasBearer))
@@ -39,7 +58,7 @@ export async function proxy(request: NextRequest) {
     if (!response.ok) return unavailable(isApi);
     if (pathname.startsWith("/admin")) {
       const user = await response.json();
-      if (user.role !== "ADMIN")
+      if (user.role !== "ADMIN" && !user.hasAdminAccess)
         return new NextResponse("Không có quyền truy cập.", { status: 403 });
     }
     return NextResponse.next();

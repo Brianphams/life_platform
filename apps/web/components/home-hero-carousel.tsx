@@ -14,6 +14,7 @@ type HeroSlide = {
   titleLine2: string;
   description: string;
   image: string;
+  imageMobile: string;
   imageAlt: string;
   primaryCta: { label: string; href: string };
   secondaryCta: { label: string; href: string };
@@ -31,6 +32,7 @@ const HERO_SLIDES: HeroSlide[] = [
     description:
       "Khám phá hàng loạt vị trí chất lượng từ doanh nghiệp đã xác thực, chuẩn hóa CV trong 5 phút và kết nối trực tiếp với nhà tuyển dụng.",
     image: "/images/hero/hero-career-skyline.jpg",
+    imageMobile: "/images/hero/hero-career-skyline-800w.jpg",
     imageAlt: "Hai chuyên gia Việt Nam trao đổi cơ hội nghề nghiệp trong văn phòng hiện đại",
     primaryCta: { label: "Khám phá việc làm", href: "/jobs" },
     secondaryCta: { label: "Tạo CV miễn phí", href: "/cv-builder" },
@@ -46,6 +48,7 @@ const HERO_SLIDES: HeroSlide[] = [
     description:
       "Luyện nói trực tiếp với AI chấm điểm 4 tiêu chí, học Slide tương tác bôi đen hỏi Gia sư AI tức thì và tích lũy huy hiệu kỹ năng xác thực.",
     image: "/images/hero/hero-ai-studio.jpg",
+    imageMobile: "/images/hero/hero-ai-studio-800w.jpg",
     imageAlt: "Ứng viên Việt Nam luyện phỏng vấn trực tuyến tại không gian làm việc hiện đại",
     primaryCta: { label: "Bắt đầu Luyện AI ngay", href: "/ai-coach" },
     secondaryCta: { label: "Mở Edu Studio", href: "/career-growth" },
@@ -61,6 +64,7 @@ const HERO_SLIDES: HeroSlide[] = [
     description:
       "Theo dõi chuyên gia đầu ngành, tham gia nhóm thảo luận nghề nghiệp, trao đổi tin nhắn trực tiếp và khám phá văn hóa công ty minh bạch.",
     image: "/images/hero/hero-community-hub.jpg",
+    imageMobile: "/images/hero/hero-community-hub-800w.jpg",
     imageAlt: "Cộng đồng chuyên gia kết nối và trao đổi tại không gian sáng tạo hiện đại",
     primaryCta: { label: "Khám phá bảng tin", href: "/feed" },
     secondaryCta: { label: "Mở rộng mạng lưới", href: "/network" },
@@ -71,14 +75,29 @@ const HERO_SLIDES: HeroSlide[] = [
 export function HomeHeroCarousel() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [deferredReady, setDeferredReady] = useState(false);
+  const [isLitePerf, setIsLitePerf] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
+    const syncTier = () => {
+      setIsLitePerf(document.documentElement.dataset.perfTier === "lite");
+    };
+    syncTier();
+    window.addEventListener("life:perf-tier", syncTier);
+    const idleTimer = window.setTimeout(() => setDeferredReady(true), 1200);
+    return () => {
+      window.removeEventListener("life:perf-tier", syncTier);
+      window.clearTimeout(idleTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (paused || isLitePerf) return;
     const timer = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 6800);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [paused, isLitePerf]);
 
   const active = HERO_SLIDES[index];
 
@@ -93,14 +112,29 @@ export function HomeHeroCarousel() {
     >
       {/* Full-Bleed Background Slide Layers */}
       <div className="home-hero-slides-bg" aria-hidden="true">
-        {HERO_SLIDES.map((slide, idx) => (
-          <div
-            key={slide.id}
-            className={`home-hero-bg-layer ${idx === index ? "is-active" : ""}`}
-          >
-            <img src={slide.image} alt={slide.imageAlt} />
-          </div>
-        ))}
+        {HERO_SLIDES.map((slide, idx) => {
+          const shouldRenderImg = idx === 0 || idx === index || deferredReady;
+          return (
+            <div
+              key={slide.id}
+              className={`home-hero-bg-layer ${idx === index ? "is-active" : ""}`}
+            >
+              {shouldRenderImg && (
+                <img
+                  src={isLitePerf ? slide.imageMobile : slide.image}
+                  srcSet={`${slide.imageMobile} 800w, ${slide.image} 1376w`}
+                  sizes="100vw"
+                  width={1376}
+                  height={768}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  fetchPriority={idx === 0 ? "high" : "low"}
+                  alt={slide.imageAlt}
+                />
+              )}
+            </div>
+          );
+        })}
         <div className="home-hero-scrim" />
       </div>
 

@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import "@fontsource/be-vietnam-pro/latin-400.css";
+import "@fontsource/be-vietnam-pro/latin-500.css";
+import "@fontsource/be-vietnam-pro/latin-600.css";
+import "@fontsource/be-vietnam-pro/latin-700.css";
+import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+import "@fontsource/be-vietnam-pro/vietnamese-700.css";
 import { SiteFooter } from "../components/site-footer";
 import { ThemeSync } from "../components/theme-sync";
 import { SiteHeader } from "../components/site-header";
@@ -7,29 +14,12 @@ import { site } from "../lib/seo";
 import "./globals.css";
 import "./portal-system.css";
 import "./life-themes.css";
-import "./auth-experience.css";
 import "./interface-polish.css";
 import "./review-12-11.css";
 import "./mobile-experience.css";
 import "./ecosystem-v2.css";
-import "./cv-studio.css";
-import "./company-intel.css";
-import "./career-interview.css";
 import "./taste-polish.css";
-
-const plexSans = IBM_Plex_Sans({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-sans-loaded",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500"],
-  display: "swap",
-  variable: "--font-mono-loaded",
-});
+import "./adaptive-performance.css";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -96,11 +86,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="vi"
-      className={`${plexSans.variable} ${plexMono.variable}`}
       data-type="software"
       data-radius="soft"
+      data-perf-tier="balanced"
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var p=localStorage.getItem("life:perf-pref")||"auto";var t=p;if(p==="auto"){var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;var c=navigator.connection||{};var sd=c.saveData||c.effectiveType==="2g"||c.effectiveType==="slow-2g";var hc=navigator.hardwareConcurrency||4;var dm=navigator.deviceMemory||0;var coarse=matchMedia("(pointer: coarse)").matches;if(rm||sd||hc<=3||(dm>0&&dm<=3))t="lite";else if(!coarse&&hc>=8&&(dm===0||dm>=8)&&innerWidth>=1024)t="high";else t="balanced";}document.documentElement.dataset.perfTier=t;document.documentElement.dataset.perfPref=p;}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Bỏ qua điều hướng

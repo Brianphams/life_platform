@@ -7,6 +7,15 @@ import {
   storeAppearance,
   type Appearance,
 } from "../lib/appearance";
+import {
+  currentEffectivePerfTier,
+  PERF_OPTIONS,
+  PERF_TIER_LABELS,
+  savedPerfPreference,
+  storePerfPreference,
+  type PerfPreference,
+  type PerfTier,
+} from "../lib/perf-tier";
 
 const modes = [
   { value: "light", label: "Sáng" },
@@ -28,10 +37,16 @@ export function AppearanceMenu() {
     palette: "forest",
     mode: "system",
   });
+  const [perfPref, setPerfPref] = useState<PerfPreference>("auto");
+  const [effectiveTier, setEffectiveTier] = useState<PerfTier>("balanced");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const sync = () => setValue(savedAppearance());
+    const sync = () => {
+      setValue(savedAppearance());
+      setPerfPref(savedPerfPreference());
+      setEffectiveTier(currentEffectivePerfTier());
+    };
     const close = (event: PointerEvent) => {
       if (root.current && !root.current.contains(event.target as Node))
         root.current.open = false;
@@ -44,14 +59,21 @@ export function AppearanceMenu() {
     };
     sync();
     window.addEventListener("life:appearance", sync);
+    window.addEventListener("life:perf-tier", sync);
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("life:appearance", sync);
+      window.removeEventListener("life:perf-tier", sync);
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", escape);
     };
   }, []);
+
+  function choosePerf(next: PerfPreference) {
+    setPerfPref(next);
+    setEffectiveTier(storePerfPreference(next));
+  }
 
   function choose(next: Appearance) {
     setValue(next);
@@ -104,6 +126,25 @@ export function AppearanceMenu() {
               {names[palette]}
             </button>
           ))}
+        </div>
+        <span className="appearance-label">Hiệu ứng &amp; Phần cứng</span>
+        <div className="perf-tier-grid" role="group" aria-label="Mức hiệu ứng theo phần cứng">
+          {PERF_OPTIONS.map((opt) => (
+            <button
+              type="button"
+              key={opt.value}
+              className="perf-tier-btn"
+              title={opt.hint}
+              aria-pressed={perfPref === opt.value}
+              onClick={() => choosePerf(opt.value)}
+            >
+              <span>{opt.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="perf-tier-status">
+          <span>Đang chạy:</span>
+          <span className="perf-tier-pill">{PERF_TIER_LABELS[effectiveTier]}</span>
         </div>
         <a href="/settings/appearance">Cài đặt giao diện →</a>
         {error && <p role="alert">{error}</p>}

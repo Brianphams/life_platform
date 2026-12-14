@@ -15,6 +15,7 @@ import {
 import { Database, type Row } from "./database.js";
 import { actor, bearerToken } from "./access.js";
 import { Identity, email, type Session } from "./identity.js";
+import { extractClientIp, isAllowedOrigin } from "./security.js";
 
 type Request = {
   headers: Record<string, string | string[] | undefined>;
@@ -60,11 +61,28 @@ export class IdentityController {
       maxAge,
     });
   }
+  private isNativeMobileClient(
+    request: Request,
+    allowMobileClient = false,
+  ): boolean {
+    if (!allowMobileClient) return false;
+    if (request.headers["x-client-platform"] !== "mobile") return false;
+    // Browsers always attach Origin on cross-site/same-site POSTs or hold session cookies;
+    // never allow browser requests to bypass CSRF or read raw tokens from JSON.
+    const hasOrigin =
+      typeof request.headers.origin === "string" &&
+      request.headers.origin.trim().length > 0;
+    const reqCookies = cookies(request);
+    const hasBrowserCookies = Boolean(
+      reqCookies.csrf_token || reqCookies.access_token || reqCookies.refresh_token,
+    );
+    return !hasOrigin && !hasBrowserCookies;
+  }
   private async mutation(request: Request, allowMobileClient = false) {
-    const isMobileHeader =
-      allowMobileClient && request.headers["x-client-platform"] === "mobile";
+    const isMobileHeader = this.isNativeMobileClient(request, allowMobileClient);
+    const clientIp = extractClientIp(request);
     if (!isMobileHeader) {
-      if (request.headers.origin !== this.origin())
+      if (!isAllowedOrigin(request.headers.origin))
         throw new ForbiddenException("Nguồn yêu cầu không hợp lệ.");
       const service = this.service();
       service.checkCsrf(
@@ -73,17 +91,11 @@ export class IdentityController {
           ? request.headers["x-csrf-token"]
           : "",
       );
-      await service.limit(
-        "auth-peer:" + (request.socket.remoteAddress || "unknown"),
-        300,
-      );
+      await service.limit("auth-peer:" + clientIp, 300);
       return service;
     }
     const service = this.service();
-    await service.limit(
-      "auth-mobile-peer:" + (request.socket.remoteAddress || "unknown"),
-      120,
-    );
+    await service.limit("auth-mobile-peer:" + clientIp, 120);
     return service;
   }
   private session(response: Response, value: Session, includeTokens = false) {
@@ -168,7 +180,7 @@ export class IdentityController {
     @Res({ passthrough: true }) response: Response,
     @Body() input: Row,
   ) {
-    const isMobile = request.headers["x-client-platform"] === "mobile";
+    const isMobile = this.isNativeMobileClient(request, true);
     const service = await this.mutation(request, true);
     return this.session(response, await service.register(input), isMobile);
   }
@@ -177,7 +189,7 @@ export class IdentityController {
     @Res({ passthrough: true }) response: Response,
     @Body() input: Row,
   ) {
-    const isMobile = request.headers["x-client-platform"] === "mobile";
+    const isMobile = this.isNativeMobileClient(request, true);
     const service = await this.mutation(request, true);
     return this.session(response, await service.login(input), isMobile);
   }
@@ -203,7 +215,7 @@ export class IdentityController {
     @Res({ passthrough: true }) response: Response,
     @Body() input?: Row,
   ) {
-    const isMobile = request.headers["x-client-platform"] === "mobile";
+    const isMobile = this.isNativeMobileClient(request, true);
     const service = await this.mutation(request, true);
     const refreshToken =
       isMobile && typeof input?.refreshToken === "string"
@@ -215,7 +227,6 @@ export class IdentityController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const isMobile = request.headers["x-client-platform"] === "mobile";
     const service = await this.mutation(request, true);
     const token = bearerToken(request) || cookies(request).access_token || "";
     await service.logout(token);

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   SquaresFour,
@@ -18,6 +19,7 @@ import {
   Key,
   PencilSimple,
   SealCheck,
+  Palette,
 } from "@phosphor-icons/react";
 import { accountRequest } from "../lib/account";
 import { formatDotNumber, formatVnd } from "../lib/format";
@@ -34,6 +36,14 @@ import {
   type EditableAdminUser,
 } from "./admin-user-edit-modal";
 import { UserStarBadge, UserVerifiedBadge } from "./user-star-badge";
+
+const AdminSystemBrandPanel = dynamic(
+  () =>
+    import("./admin-system-brand-panel").then(
+      (mod) => mod.AdminSystemBrandPanel,
+    ),
+  { ssr: false },
+);
 
 type Overview = {
   users: number;
@@ -59,6 +69,7 @@ type SectionKey =
   | "jobs"
   | "ads"
   | "data"
+  | "brand"
   | "audit";
 
 const NAV_GROUPS: {
@@ -125,6 +136,12 @@ const NAV_GROUPS: {
         label: "Dữ liệu & AI",
         icon: Database,
         requiredPerms: ["AI_CONFIG", "EDU_MANAGE"],
+      },
+      {
+        key: "brand",
+        label: "Thương hiệu & Hệ thống",
+        icon: Palette,
+        requiredPerms: ["CONTENT_MANAGE", "MONETIZATION", "OVERVIEW_VIEW"],
       },
       {
         key: "audit",
@@ -2712,6 +2729,10 @@ export function AdminDashboard() {
         )}
 
         {/* 8. NHẬT KÝ */}
+        {section === "brand" && (
+          <AdminSystemBrandPanel onNotify={(msg) => setMessage(msg)} />
+        )}
+
         {section === "audit" && (
           <section className="adm-panel">
             <div className="adm-table-scroll">

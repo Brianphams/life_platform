@@ -349,9 +349,12 @@ export class Worker {
               .replace(/&#39;|&apos;/gi, "'")
               .replace(/&lt;/gi, "<")
               .replace(/&gt;/gi, ">")
-              .replace(/&#(\d+);/g, (_, code: string) =>
-                String.fromCodePoint(Number(code)),
-              )
+              .replace(/&#(\d+);/g, (_, code: string) => {
+                const cp = Number(code);
+                return Number.isSafeInteger(cp) && cp > 0 && cp <= 0x10ffff
+                  ? String.fromCodePoint(cp)
+                  : "";
+              })
               .replace(/\s+/g, " ")
               .trim();
           const seen = new Set<string>();

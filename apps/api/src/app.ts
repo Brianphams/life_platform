@@ -29,6 +29,8 @@ import { AdminController } from "./domain/admin-controller.js";
 import { WorkspaceController } from "./domain/workspace-controller.js";
 import { IntelligenceController } from "./domain/intelligence-controller.js";
 import { BillingController } from "./domain/billing-controller.js";
+import { PlatformAssetsController } from "./domain/platform-assets-controller.js";
+import { SanitizedExceptionFilter } from "./domain/security.js";
 const REPOSITORY = Symbol("PublicRepository");
 async function available<T>(operation: () => Promise<T>): Promise<T> {
   try {
@@ -127,6 +129,7 @@ export async function createApp(
         WorkspaceController,
         IntelligenceController,
         BillingController,
+        PlatformAssetsController,
         // Keep the generic users/me/:collection routes behind concrete paths.
         ProfileController,
       ],
@@ -134,6 +137,8 @@ export async function createApp(
     },
     { logger: ["error", "warn"], bodyParser: false },
   );
+  app.disable("x-powered-by");
+  app.useGlobalFilters(new SanitizedExceptionFilter());
   app.useBodyParser("json", { limit: "12mb" });
   app.useBodyParser("urlencoded", { limit: "12mb", extended: true });
   app.use(
@@ -144,6 +149,12 @@ export async function createApp(
     ) => {
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("X-Frame-Options", "DENY");
+      res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+      res.setHeader(
+        "Content-Security-Policy",
+        "default-src 'none'; frame-ancestors 'none'; sandbox",
+      );
       next();
     },
   );

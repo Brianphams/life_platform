@@ -6,6 +6,7 @@ import {
   Delete,
   Get,
   Inject,
+  NotFoundException,
   Param,
   Patch,
   Post,
@@ -80,14 +81,69 @@ function validateJob(input: Row) {
   if (input.status && !["DRAFT", "ACTIVE", "CLOSED"].includes(input.status))
     throw new BadRequestException("Invalid job status");
 }
+function sanitizeSafeWebsite(raw: unknown): string | null {
+  if (raw == null || raw === "") return null;
+  if (typeof raw !== "string" || raw.trim().length > 512) {
+    throw new BadRequestException("Website công ty không hợp lệ.");
+  }
+  const trimmed = raw.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new BadRequestException("Website công ty phải là liên kết HTTP(S) hợp lệ.");
+  }
+  if (
+    !["https:", "http:"].includes(parsed.protocol) ||
+    parsed.username ||
+    parsed.password
+  ) {
+    throw new BadRequestException("Website công ty chỉ chấp nhận giao thức http:// hoặc https://.");
+  }
+  return parsed.href;
+}
+
+function sanitizePublicCompany(value: Row): Row {
+  const {
+    slug: _slug,
+    taxCode: _taxCode,
+    businessEmail: _businessEmail,
+    rejectionReason: _rejectionReason,
+    approvedBy: _approvedBy,
+    ...publicCompany
+  } = value;
+  let safeWebsite: string | null = null;
+  if (typeof publicCompany.website === "string" && publicCompany.website.trim()) {
+    try {
+      const u = new URL(publicCompany.website.trim());
+      if (["https:", "http:"].includes(u.protocol) && !u.username && !u.password) {
+        safeWebsite = u.href;
+      }
+    } catch {
+      safeWebsite = null;
+    }
+  }
+  return { ...publicCompany, website: safeWebsite };
+}
+
 @Controller("api/v1")
 export class RecruitmentController {
   constructor(@Inject(Database) private readonly db: Database) {}
   private service() {
     return new Recruitment(this.db);
   }
-  @Get("companies/:id") async company(@Param("id") id: string) {
+  @Get("companies/:id") async company(
+    @Req() request: Request,
+    @Param("id") id: string,
+  ) {
     const value = await found(this.db, "companies", { id });
+    if (value.approvalStatus && value.approvalStatus !== "APPROVED") {
+      const user = await actor(this.db, request).catch(() => null);
+      if (!user) throw new NotFoundException();
+      await companyAccess(this.db, user, id).catch(() => {
+        throw new NotFoundException();
+      });
+    }
     const [jobs, follower] = await Promise.all([
       this.db.all(
         "SELECT id,title,location,job_type,level,is_remote,min_salary,max_salary,salary_currency,status,published_at,expires_at FROM jobs WHERE company_id=? AND status='ACTIVE' AND published_at<=UTC_TIMESTAMP(3) AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(3)) ORDER BY published_at DESC,id DESC LIMIT 100",
@@ -98,9 +154,8 @@ export class RecruitmentController {
         [id],
       ),
     ]);
-    const { slug: _slug, ...publicCompany } = value;
     return {
-      ...publicCompany,
+      ...sanitizePublicCompany(value),
       jobs: jobs.map((job) => this.db.map("jobs", job)),
       jobsCount: jobs.length,
       followerCount: Number(follower?.total || 0),
@@ -146,7 +201,13 @@ export class RecruitmentController {
         [user.id],
       );
     }
-    return this.db.records("companies");
+    const rows = await this.db.records(
+      "companies",
+      "approval_status='APPROVED'",
+      [],
+      "ORDER BY is_verified DESC, name ASC LIMIT 100",
+    );
+    return rows.map((row) => sanitizePublicCompany(row));
   }
   @Post("companies") async createCompany(
     @Req() request: Request,
@@ -191,6 +252,11 @@ export class RecruitmentController {
       ? rawOrgType
       : "ENTERPRISE";
 
+    const pickedCompany = pick(input, companyFields);
+    if (Object.hasOwn(pickedCompany, "website")) {
+      pickedCompany.website = sanitizeSafeWebsite(pickedCompany.website);
+    }
+
     const created = await this.db.transaction(async (db) => {
       const slugBase = cleanName
         .normalize("NFD")
@@ -201,7 +267,7 @@ export class RecruitmentController {
         .replace(/^-+|-+$/g, "")
         .slice(0, 40);
       const company = await db.write("companies", {
-        ...pick(input, companyFields),
+        ...pickedCompany,
         name: cleanName,
         orgType,
         approvalStatus,
@@ -278,8 +344,11 @@ export class RecruitmentController {
     @Body() input: Row,
   ) {
     const user = await actor(this.db, request, true);
-    await companyAccess(this.db, user, id, true);
+    await requireOrgPermission(this.db, user, id, "ORG_PROFILE_EDIT");
     const data = pick(input, companyFields);
+    if (Object.hasOwn(data, "website")) {
+      data.website = sanitizeSafeWebsite(data.website);
+    }
     const text = [
       typeof data.name === "string" ? data.name : "",
       typeof data.description === "string" ? data.description : "",
@@ -480,8 +549,39 @@ export class RecruitmentController {
   ) {
     const user = await actor(this.db, request, true);
     const data = pick(input, jobFields);
-    if (typeof data.title === "string" || typeof data.description === "string") {
-      const checkText = `${String(data.title || "")}\n${String(data.description || "")}`;
+    const existingJob = await found(this.db, "jobs", { id });
+    await requireOrgPermission(this.db, user, existingJob.companyId, "ORG_JOBS_MANAGE");
+    const company = await found(this.db, "companies", { id: existingJob.companyId });
+    if (
+      data.status === "ACTIVE" &&
+      company.approvalStatus &&
+      company.approvalStatus !== "APPROVED"
+    ) {
+      throw new BadRequestException(
+        "Hồ sơ tổ chức cần được Quản trị viên phê duyệt trước khi công khai tin tuyển dụng.",
+      );
+    }
+
+    const activatingFromNonActive =
+      data.status === "ACTIVE" && existingJob.status !== "ACTIVE";
+    if (activatingFromNonActive && user.role !== "ADMIN") {
+      const pendingHold = await this.db.one(
+        "SELECT id FROM moderation_reports WHERE target_type='JOB' AND target_id=? AND status='PENDING' AND auto_hidden=1 LIMIT 1",
+        [id],
+      );
+      if (pendingHold) {
+        throw new BadRequestException(
+          "Tin tuyển dụng đang được đội ngũ kiểm duyệt rà soát, chưa thể tự mở công khai.",
+        );
+      }
+    }
+
+    if (
+      typeof data.title === "string" ||
+      typeof data.description === "string" ||
+      activatingFromNonActive
+    ) {
+      const checkText = `${String(data.title ?? existingJob.title ?? "")}\n${String(data.description ?? existingJob.description ?? "")}`;
       const safety = await evaluateContentSafety({
         scope: "JOB",
         text: checkText,
@@ -489,7 +589,7 @@ export class RecruitmentController {
         userId: user.id,
         isAdmin: user.role === "ADMIN",
       });
-      if (!safety.allowed) {
+      if (!safety.allowed || safety.action === "HOLD") {
         await logSafetyEvent(this.db, {
           userId: user.id,
           scope: "JOB",
@@ -497,12 +597,14 @@ export class RecruitmentController {
           rawText: checkText,
           targetId: id,
         });
-        throw new BadRequestException(safety.reason);
+        throw new BadRequestException(
+          safety.reason || "Tin tuyển dụng không đạt tiêu chuẩn an toàn để hiển thị công khai.",
+        );
       }
     }
     return this.db.transaction(async (db) => {
       const job = await found(db, "jobs", { id }, true);
-      await companyAccess(db, user, job.companyId);
+      await requireOrgPermission(db, user, job.companyId, "ORG_JOBS_MANAGE");
       validateJob({ ...job, ...data });
       if (data.status === "ACTIVE" && !job.publishedAt)
         data.publishedAt = new Date().toISOString();

@@ -1,3 +1,4 @@
+import "../cv-studio.css";
 import { metadata as seoMetadata } from "../../lib/seo";
 import { CvStudioLoader } from "../../components/cv-studio-loader";
 

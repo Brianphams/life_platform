@@ -31,14 +31,44 @@ export class BillingController {
   async publicPlans(@Query("audience") audience?: string) {
     const cleanAudience =
       audience === "B2C" || audience === "B2B" ? audience : undefined;
-    const plans = await listSubscriptionPlans(this.db, cleanAudience);
+    const [plans, vietQrRow] = await Promise.all([
+      listSubscriptionPlans(this.db, cleanAudience),
+      this.db
+        .one(
+          "SELECT setting_value FROM platform_settings WHERE setting_key='vietqr_bank_config' LIMIT 1",
+        )
+        .catch(() => null),
+    ]);
+    let savedBank: Record<string, string> | null = null;
+    if (vietQrRow?.setting_value) {
+      try {
+        savedBank =
+          typeof vietQrRow.setting_value === "string"
+            ? JSON.parse(vietQrRow.setting_value)
+            : (vietQrRow.setting_value as Record<string, string>);
+      } catch {
+        savedBank = null;
+      }
+    }
     return {
       plans: plans.filter((p) => p.isActive),
       vietQrBank: {
-        bankName: "MB Bank (Ngân hàng Quân đội)",
-        accountName: "CONG TY TNHH CONG NGHE HMB LIFE",
-        accountNumber: "0900188866688",
-        noteHint: "Giữ đúng mã đơn hàng khi chuyển khoản để hệ thống kích hoạt nhanh",
+        bankName:
+          savedBank?.bankName ||
+          process.env.VIETQR_BANK_NAME ||
+          "MB Bank (Ngân hàng Quân đội)",
+        accountName:
+          savedBank?.accountName ||
+          process.env.VIETQR_ACCOUNT_NAME ||
+          "HMB LIFE TECHNOLOGY",
+        accountNumber:
+          savedBank?.accountNumber ||
+          process.env.VIETQR_ACCOUNT_NUMBER ||
+          "LIEN-HE-ADMIN-DE-CAU-HINH",
+        noteHint:
+          savedBank?.noteHint ||
+          process.env.VIETQR_NOTE_HINT ||
+          "Giữ đúng mã đơn hàng khi chuyển khoản để hệ thống kích hoạt nhanh",
       },
     };
   }
@@ -161,6 +191,17 @@ export class BillingController {
           message: `Đã nâng cấp thành công tổ chức lên gói ${plan.name}!`,
         };
       });
+    }
+
+    // Anti-spam guard: cap concurrent PENDING orders per user so Admin queue cannot be flooded
+    const pendingRow = await this.db.one(
+      "SELECT COUNT(*) AS total FROM billing_orders WHERE user_id=? AND status='PENDING'",
+      [user.id],
+    );
+    if (Number(pendingRow?.total || 0) >= 5) {
+      throw new BadRequestException(
+        "Bạn đang có nhiều đơn thanh toán chờ đối soát. Vui lòng hoàn tất hoặc chờ duyệt các đơn hiện có trước khi tạo đơn mới.",
+      );
     }
 
     // Standard VietQR transfer order -> Admin confirms in /admin -> Billing
@@ -349,6 +390,10 @@ export class BillingController {
 
     if (plan.audience === "B2B" && !companyId) {
       throw new BadRequestException("Cần chọn doanh nghiệp khi cấp gói B2B.");
+    }
+    await found(this.db, "users", { id: targetUserId });
+    if (companyId) {
+      await found(this.db, "companies", { id: companyId });
     }
 
     return this.db.transaction(async (db) => {

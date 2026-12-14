@@ -37,9 +37,14 @@ test-results/
 .vercel/
 .vercel
 .env*
+!.env.example
+!.env.hostinger.example
+dist-hostinger/
+runtime-storage/
 
 # Non-runtime docs, exports, mockups & agent scratch (kept local only)
-docs/
+docs/*
+!docs/PHAN_CONG_CHUC_NANG_4_NGUOI.md
 _stitch_ref/
 tmp/
 specs/

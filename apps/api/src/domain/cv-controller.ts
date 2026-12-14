@@ -18,12 +18,15 @@ import {
   StreamableFile,
 } from "@nestjs/common";
 import { Database, type Row } from "./database.js";
-import { actor, companyAccess, found, type Request } from "./access.js";
+import { actor, found, type Request } from "./access.js";
+import { requireOrgPermission } from "./org-rbac.js";
 import { cookies } from "./identity-controller.js";
 
-// Base64 in JSON must stay below Vercel's 4.5 MB function payload limit.
+// Base64 in JSON stays compact; default to MySQL blob storage when STORAGE_ROOT is not explicitly configured.
 const maximum = 3 * 1024 * 1024;
-const databaseFiles = () => process.env.FILE_STORAGE === "database";
+const databaseFiles = () =>
+  process.env.FILE_STORAGE === "database" ||
+  (process.env.FILE_STORAGE !== "disk" && !process.env.STORAGE_ROOT?.trim());
 const extractionTimeout = Number(process.env.AI_TIMEOUT_SECONDS || 10) * 1000;
 const skillCatalog = [
   "python",
@@ -340,6 +343,18 @@ export class CvController {
     }
     try {
       return await this.db.transaction(async (db) => {
+        const usage = await db.one(
+          "SELECT COUNT(*) AS cnt, COALESCE(SUM(file_size), 0) AS totalBytes FROM cv_files WHERE user_id=?",
+          [user.id],
+        );
+        if (
+          Number(usage?.cnt || 0) >= 15 ||
+          Number(usage?.totalBytes || 0) + bytes.length > 30 * 1024 * 1024
+        ) {
+          throw new BadRequestException(
+            "Bạn đã đạt giới hạn lưu tối đa 15 CV / 30 MB. Hãy xóa CV cũ không sử dụng trước khi tải lên mới.",
+          );
+        }
         await db.write("stored_files", {
           storageKey: key,
           ownerId: user.id,
@@ -422,19 +437,34 @@ export class CvController {
   ) {
     const user = await this.user(request);
     const file = await found(this.db, "stored_files", { storageKey: key });
-    let permitted = file.ownerId === user.id;
+    let permitted = file.ownerId === user.id || user.role === "ADMIN";
     if (!permitted) {
-      const application = await this.db.one(
-        "SELECT a.id,j.company_id FROM applications a JOIN jobs j ON j.id=a.job_id JOIN cv_files c ON c.id=a.cv_file_id WHERE c.file_url=?",
+      const applications = await this.db.all(
+        "SELECT DISTINCT j.company_id AS companyId FROM applications a JOIN jobs j ON j.id=a.job_id JOIN cv_files c ON c.id=a.cv_file_id WHERE c.file_url=?",
         [`/api/v1/files/${key}`],
       );
-      if (application) {
-        await companyAccess(this.db, user, application.company_id);
-        permitted = true;
+      for (const appRow of applications) {
+        try {
+          await requireOrgPermission(
+            this.db,
+            user,
+            String(appRow.companyId),
+            "ORG_APPLICANTS_MANAGE",
+          );
+          permitted = true;
+          break;
+        } catch {
+          // Try next company if candidate applied to multiple companies with the same CV
+        }
       }
     }
     if (!permitted) throw new NotFoundException();
     response.setHeader("Content-Type", file.mimeType);
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader(
+      "Content-Security-Policy",
+      "default-src 'none'; frame-ancestors 'none'; sandbox",
+    );
     response.setHeader(
       "Content-Disposition",
       `attachment; filename="${basename(file.originalName).replace(/["\r\n]/g, "")}"`,

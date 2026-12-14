@@ -393,7 +393,12 @@ export class SocialController {
     for (const win of winners) {
       if (!win.targetPostId) continue;
       const adPost = await this.db.record("posts", { id: win.targetPostId });
-      if (adPost && !adPost.deletedAt) {
+      if (
+        adPost &&
+        !adPost.deletedAt &&
+        adPost.visibility === "PUBLIC" &&
+        (await this.visible(adPost, user))
+      ) {
         await this.db
           .run("UPDATE ad_campaigns SET impressions=impressions+1 WHERE id=?", [
             win.id,
@@ -678,6 +683,9 @@ export class SocialController {
   ) {
     const user = await actor(this.db, request, true);
     const post = await found(this.db, "posts", { id });
+    if (!(await this.visible(post, user))) {
+      throw new NotFoundException();
+    }
     const eventType = String(input.eventType || "DWELL").toUpperCase();
     if (!["DWELL", "SAVE", "SHARE", "CLICK", "HIDE"].includes(eventType)) {
       throw new BadRequestException("Tín hiệu tương tác không hợp lệ.");
@@ -1908,8 +1916,8 @@ export class SocialController {
     const user = await actor(this.db, request);
     const rows = await this.db.records(
       "connections",
-      "requester_id=? OR addressee_id=?",
-      [user.id, user.id],
+      "(status<>'BLOCKED' AND (requester_id=? OR addressee_id=?)) OR (status='BLOCKED' AND requester_id=?)",
+      [user.id, user.id, user.id],
       "ORDER BY id DESC LIMIT 200",
     );
     return Promise.all(
@@ -1977,8 +1985,20 @@ export class SocialController {
         (connection.addresseeId !== user.id || connection.status !== "PENDING")
       )
         throw new ForbiddenException();
-      if (connection.status === "BLOCKED" && input.status === "ACCEPTED")
+      if (connection.status === "BLOCKED")
         throw new ConflictException("Kết nối đã bị chặn.");
+      const otherUserId =
+        connection.requesterId === user.id
+          ? connection.addresseeId
+          : connection.requesterId;
+      // When blocking, normalize requester_id = blocker so ONLY the blocker can unblock later
+      if (input.status === "BLOCKED") {
+        await db.run(
+          "UPDATE connections SET requester_id=?, addressee_id=?, status='BLOCKED' WHERE id=?",
+          [user.id, otherUserId, id],
+        );
+        return found(db, "connections", { id });
+      }
       const updated = await db.write(
         "connections",
         { status: input.status },
@@ -2157,6 +2177,9 @@ export class SocialController {
     const connection = await found(this.db, "connections", { id });
     if (![connection.requesterId, connection.addresseeId].includes(user.id))
       throw new ForbiddenException();
+    if (connection.status === "BLOCKED" && connection.requesterId !== user.id) {
+      throw new ForbiddenException("Bạn không thể tự gỡ trạng thái chặn này.");
+    }
     await this.db.delete("connections", { id });
     return { ok: true };
   }

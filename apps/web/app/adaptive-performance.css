@@ -1,0 +1,367 @@
+/* ==========================================================================
+   HMB Life — Self-Hosted Vietnamese Font Variables,
+   Hardware-Adaptive Visual Effects Engine (3 Tiers)
+   + Multi-Device Responsive Optimization (PC / Laptop / Tablet / Mobile)
+   ========================================================================== */
+
+:root {
+  --font-sans-loaded: "Be Vietnam Pro";
+  --font-mono-loaded: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas;
+}
+
+/* 1. Scroll & Rendering Virtualization for Long Lists */
+.feed-post-card,
+.job-card,
+.home-company-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
+
+/* 2. TIER: HIGH (PC / Workstation / High-spec Devices)
+   Smooth GPU-composited polish & elevation without layout thrashing */
+html[data-perf-tier="high"] .job-card,
+html[data-perf-tier="high"] .home-company-card,
+html[data-perf-tier="high"] .portal-kpi-card {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-perf-tier="high"] .job-card:hover,
+  html[data-perf-tier="high"] .home-company-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* 3. TIER: BALANCED (Standard Laptops, Tablets & Mid-Range Phones)
+   Trim heavy blur radii & stop decorative infinite keyframe loops */
+html[data-perf-tier="balanced"] .tf-header,
+html[data-perf-tier="balanced"] .tf-nav,
+html[data-perf-tier="balanced"] .home-hero-pill-badge,
+html[data-perf-tier="balanced"] .home-hero-cta-ghost,
+html[data-perf-tier="balanced"] .home-hero-chip {
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+html[data-perf-tier="balanced"] .auth-form-stage::after,
+html[data-perf-tier="balanced"] .hero-orb,
+html[data-perf-tier="balanced"] .hero-glow {
+  filter: none !important;
+  opacity: 0.25 !important;
+  animation: none !important;
+}
+
+html[data-perf-tier="balanced"] .vip-ad-badge::after,
+html[data-perf-tier="balanced"] .vip-sheen,
+html[data-perf-tier="balanced"] .home-hero-pill-dot {
+  animation: none !important;
+}
+
+html[data-perf-tier="balanced"] .home-hero-bg-layer {
+  transition: opacity 420ms ease !important;
+}
+
+/* 4. TIER: LITE (Older Laptops, Low-End Mobile, Battery Saver, Reduced Motion)
+   Zero backdrop-filter, zero blur filters, zero infinite animations, crisp instant UI */
+html[data-perf-tier="lite"] *,
+html[data-perf-tier="lite"] *::before,
+html[data-perf-tier="lite"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-perf-tier="lite"] .tf-header,
+html[data-perf-tier="lite"] .tf-nav,
+html[data-perf-tier="lite"] .tf-menu,
+html[data-perf-tier="lite"] .appearance-popover,
+html[data-perf-tier="lite"] .tf-search-dropdown {
+  background: var(--surface) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-perf-tier="lite"] .auth-form-stage::after,
+html[data-perf-tier="lite"] .auth-context-inner::after {
+  display: none !important;
+}
+
+html[data-perf-tier="lite"] .home-hero-bg-layer {
+  transition: opacity 120ms linear !important;
+}
+
+html[data-perf-tier="lite"] .job-card,
+html[data-perf-tier="lite"] .home-company-card,
+html[data-perf-tier="lite"] .feed-post-card {
+  transition: border-color 80ms linear !important;
+}
+
+html[data-perf-tier="lite"] .job-card:hover,
+html[data-perf-tier="lite"] .home-company-card:hover {
+  transform: none !important;
+}
+
+/* Appearance Menu & Settings Performance Selector */
+.perf-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.perf-tier-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  min-height: 36px;
+}
+
+.perf-tier-btn[aria-pressed="true"] {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.perf-tier-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.perf-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   5. Multi-Device Responsive Breakpoints (PC -> Laptop -> Tablet -> Mobile)
+   ========================================================================== */
+
+/* Desktop Wide / 2K / 4K (>= 1440px) */
+@media screen and (min-width: 1440px) {
+  .tf-header-inner,
+  .home-band-inner,
+  .jobs-section-inner {
+    max-width: 1320px;
+  }
+}
+
+/* Standard Laptop (1024px - 1366px): Keep 7 nav links + search crisp without crowding */
+@media screen and (min-width: 1024px) and (max-width: 1366px) {
+  .tf-header-inner {
+    padding-inline: 16px;
+    gap: 10px;
+  }
+  .tf-search-wrap {
+    max-width: 240px;
+    flex: 0 1 240px;
+  }
+  .tf-nav {
+    gap: 2px;
+  }
+  .tf-nav .tf-header-item {
+    padding-inline: 8px;
+    font-size: 11.5px;
+  }
+  .tf-brand > .hmb-logo-plate,
+  .hmb-logo-plate {
+    width: 108px;
+    height: 36px;
+  }
+}
+
+/* Dedicated Tablet Breakpoint (769px - 1023px): Bridge gap between Desktop & Mobile */
+@media screen and (min-width: 769px) and (max-width: 1023px) {
+  .tf-header-inner {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  .tf-search-wrap {
+    max-width: 190px;
+    flex: 0 1 190px;
+  }
+  .tf-nav {
+    gap: 2px;
+  }
+  .tf-nav .tf-header-item {
+    padding: 6px 7px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .tf-nav .tf-header-item > span {
+    font-size: 10.5px;
+  }
+  .home-companies-grid,
+  .jobs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+  .portal-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm-table-wrap,
+  .ws-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Mobile & Small Screens (<= 768px): Touch targets, table scroll & dynamic viewport height */
+@media screen and (max-width: 768px) {
+  .adm-table-wrap,
+  .ws-table-wrap,
+  .pricing-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  .adm-system-grid,
+  .adm-asset-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .adm-brand-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+  button,
+  a.btn,
+  .tf-header-item {
+    touch-action: manipulation;
+  }
+}
+
+/* Admin System & Logo Library Panel Styles */
+.adm-system-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.adm-sys-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-sys-card small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adm-sys-card strong {
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.adm-sys-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.adm-brand-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.adm-asset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media screen and (max-width: 1100px) {
+  .adm-asset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adm-asset-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adm-asset-preview {
+  height: 76px;
+  border-radius: 9px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.adm-asset-preview.is-dark {
+  background: #111827;
+}
+
+.adm-asset-preview img {
+  max-width: 100%;
+  max-height: 60px;
+  object-fit: contain;
+}
+
+.adm-asset-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.adm-asset-meta strong {
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.adm-asset-meta span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.adm-asset-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}

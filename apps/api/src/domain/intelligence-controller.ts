@@ -62,6 +62,8 @@ import {
 import {
   getPublicAiConfig,
   getPublicVoiceCapabilities,
+  hydrateAiConfigFromDb,
+  persistAiConfigToDb,
   runCompanyQaAgent,
   saveRuntimeAiConfig,
   synthesizeInterviewSpeech,
@@ -119,8 +121,13 @@ import {
   normalizeCacheText,
   setCachedAiResponse,
 } from "./ai-cache.js";
-import { resolveSafeStudyAssetFile } from "./study-visual-assets.js";
-import { requireAdminPermission } from "./rbac.js";
+import {
+  consumeStudyStorageQuota,
+  isStudyAssetOwnedBy,
+  resolveSafeStudyAssetFile,
+} from "./study-visual-assets.js";
+import { hasAdminPermission, requireAdminPermission } from "./rbac.js";
+import { extractClientIp } from "./security.js";
 import { consumePersistentAiQuota } from "./monetization.js";
 import {
   extractStudyFileSource,
@@ -130,6 +137,7 @@ import {
 import { evaluateContentSafety } from "./content-safety.js";
 
 const qaQuota = new DailyQuotaLimiter(30);
+const briefQuota = new DailyQuotaLimiter(10);
 const mockEvalQuota = new DailyQuotaLimiter(25);
 const onboardingQuota = new DailyQuotaLimiter(30);
 const voiceSttQuota = new DailyQuotaLimiter(30);
@@ -239,8 +247,8 @@ export class IntelligenceController {
     @Param("id") companyId: string,
     @Body() input: Row,
   ) {
+    const viewer = await actor(this.db, request, true);
     const company = await found(this.db, "companies", { id: companyId });
-    const viewer = await this.optionalActor(request);
     const question =
       typeof input.question === "string" ? input.question.trim() : "";
     const mode = input.mode === "BRIEF_3MIN" ? "BRIEF_3MIN" : "QA";
@@ -248,14 +256,8 @@ export class IntelligenceController {
       throw new BadRequestException("Câu hỏi cần từ 2 đến 500 ký tự.");
     }
 
-    // Layer 1 Guardrail: Daily per-user/IP quota
-    const forwarded = request.headers["x-forwarded-for"];
-    const remoteIp =
-      (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim() ||
-      request.socket?.remoteAddress ||
-      "anon";
-    const quotaKey = viewer?.id || remoteIp;
-    const quota = qaQuota.consume(quotaKey);
+    // Layer 1 Guardrail: Daily per-user quota
+    const quota = qaQuota.consume(String(viewer.id));
     if (!quota.allowed) {
       throw new HttpException(
         "Bạn đã đạt giới hạn 30 lượt hỏi đáp hôm nay. Vui lòng thử lại vào ngày mai.",
@@ -283,6 +285,9 @@ export class IntelligenceController {
     if (cached) {
       return { ...cached, cacheHit: true };
     }
+
+    // Persistent DB quota checked only on cache miss (0-cost cache hits never burn quota)
+    await consumePersistentAiQuota(this.db, viewer, "companyQaDaily");
 
     // Layer 2 Guardrail: Hard PUBLIC ACL retrieval + Abstain Gate
     const allPublic = await this.db.records(
@@ -364,6 +369,18 @@ export class IntelligenceController {
     const cacheKey = `${companyId}:${version}:BRIEF_3MIN`;
     const cached = qaCache.get(cacheKey);
     if (cached) return { ...cached, cacheHit: true };
+
+    const briefQuotaKey = viewer ? `u:${viewer.id}` : `ip:${extractClientIp(request)}`;
+    const briefLim = briefQuota.consume(briefQuotaKey);
+    if (!briefLim.allowed) {
+      throw new HttpException(
+        "Bạn đã đạt giới hạn tạo bản tóm tắt doanh nghiệp hôm nay. Vui lòng thử lại sau.",
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    if (viewer) {
+      await consumePersistentAiQuota(this.db, viewer, "companyQaDaily");
+    }
 
     const allPublic = await this.db.records(
       "company_knowledge_chunks",
@@ -639,7 +656,7 @@ export class IntelligenceController {
     @Req() request: Request,
     @Body() input: Row,
   ) {
-    const viewer = await this.optionalActor(request);
+    const viewer = await actor(this.db, request, true);
     const evalLogId = typeof input.evalLogId === "string" ? input.evalLogId.trim() : "";
     const rating = Number(input.rating);
     if (!evalLogId || ![1, -1].includes(rating)) {
@@ -647,8 +664,8 @@ export class IntelligenceController {
     }
     const existing = await this.db.record("ai_eval_logs", { id: evalLogId });
     if (!existing) throw new BadRequestException("Không tìm thấy phiên trả lời.");
-    if (existing.userId && viewer && existing.userId !== viewer.id) {
-      throw new BadRequestException("Không có quyền đánh giá phiên này.");
+    if (existing.userId !== viewer.id && viewer.role !== "ADMIN") {
+      throw new ForbiddenException("Không có quyền đánh giá phiên này.");
     }
     await this.db.write("ai_eval_logs", { userRating: rating }, { id: evalLogId });
     return { ok: true, evalLogId, rating };
@@ -694,6 +711,7 @@ export class IntelligenceController {
   @Get("admin/ai-config") async adminGetAiConfig(@Req() request: Request) {
     const admin = await actor(this.db, request);
     requireAdminPermission(admin, "AI_CONFIG");
+    await hydrateAiConfigFromDb(this.db);
     return getPublicAiConfig();
   }
 
@@ -750,6 +768,7 @@ export class IntelligenceController {
             : undefined,
       });
       qaCache.invalidatePrefix("");
+      await persistAiConfigToDb(this.db, admin.id);
       await this.db.run(
         "INSERT INTO admin_audit_log(id, actor_id, action, target_type, target_id) VALUES(?,?,?,?,?)",
         [randomUUID(), admin.id, "AI_CONFIG_UPDATE", "SYSTEM", admin.id],
@@ -1192,6 +1211,7 @@ export class IntelligenceController {
     @Body() input: Row,
   ) {
     const user = await actor(this.db, request, true);
+    await consumePersistentAiQuota(this.db, user, "mockEvalDaily");
     const jobId =
       typeof input.jobId === "string" && /^[a-f0-9-]{36}$/i.test(input.jobId)
         ? input.jobId
@@ -1572,6 +1592,8 @@ export class IntelligenceController {
       };
     }
 
+    await consumePersistentAiQuota(this.db, user, "eduAiDaily");
+
     const gapSummary = Array.isArray(prevEval.gaps) && prevEval.gaps.length
       ? prevEval.gaps.join("; ")
       : `Cần bổ sung cấu trúc, số liệu và chiều sâu cấp ${session.level}`;
@@ -1779,6 +1801,8 @@ export class IntelligenceController {
       };
     }
 
+    await consumePersistentAiQuota(this.db, user, "mockEvalDaily");
+
     const evalRes = await runInterviewEvaluatorAgent({
       db: this.db,
       userId: user.id,
@@ -1878,6 +1902,8 @@ export class IntelligenceController {
     if (lessonHit?.responseJson) {
       return { ...lessonHit.responseJson, cached: true, cacheLayer: lessonHit.layer };
     }
+
+    await consumePersistentAiQuota(this.db, user, "eduAiDaily");
 
     const lessonRes = await runEduMicroLessonAgent({
       db: this.db,
@@ -3015,11 +3041,13 @@ export class IntelligenceController {
         throw new BadRequestException("Mỗi tệp tải lên tối đa 8 MB.");
       }
       const bytes = Buffer.from(cleanB64, "base64");
+      consumeStudyStorageQuota(String(user.id), bytes.length);
       const extracted = await extractStudyFileSource({
         db: this.db,
         fileName,
         mimeType,
         bytes,
+        ownerId: String(user.id),
       });
       return extracted;
     } catch (err) {
@@ -3042,13 +3070,29 @@ export class IntelligenceController {
     @Param("sha256") sha256: string,
     @Param("fileName") fileName: string,
   ) {
-    await actor(this.db, request);
+    const user = await actor(this.db, request);
     const resolved = resolveSafeStudyAssetFile(sha256, fileName);
     if (!resolved) {
       throw new NotFoundException("Không tìm thấy tệp hình slide gốc.");
     }
+    const cleanHash = sha256.toLowerCase();
+    const isAdminViewer =
+      user.role === "ADMIN" || hasAdminPermission(user, "EDU_MANAGE");
+    let authorized = isAdminViewer || isStudyAssetOwnedBy(cleanHash, String(user.id));
+    if (!authorized) {
+      const deckRef = await this.db
+        .one(
+          "SELECT id FROM user_study_decks WHERE user_id=? AND slides LIKE ? LIMIT 1",
+          [user.id, `%${cleanHash}%`],
+        )
+        .catch(() => null);
+      authorized = Boolean(deckRef);
+    }
+    if (!authorized) {
+      throw new NotFoundException("Không tìm thấy tệp hình slide gốc.");
+    }
     const stat = statSync(resolved.absPath);
-    const etag = `"${sha256.slice(0, 16)}-${stat.size}"`;
+    const etag = `"${cleanHash.slice(0, 16)}-${stat.size}"`;
     if (request.headers["if-none-match"] === etag) {
       res.status(304);
       res.setHeader("ETag", etag);
@@ -3063,6 +3107,10 @@ export class IntelligenceController {
     res.setHeader("ETag", etag);
     res.setHeader("Cache-Control", "private, max-age=86400, immutable");
     res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'none'; frame-ancestors 'none'; sandbox",
+    );
     res.end(bytes);
   }
 

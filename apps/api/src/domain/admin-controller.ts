@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   Inject,
   Param,
@@ -387,6 +388,22 @@ export class AdminController {
       if (!target) throw new BadRequestException("Không tìm thấy tài khoản.");
 
       const targetWasSuper = isSuperAdmin(target);
+      const targetPerms = resolveUserPermissions(target);
+
+      // Non-SuperAdmin with ROLE_GRANT cannot demote/modify Super Admins or any admin holding permissions they do not possess
+      if (!isSuperAdmin(admin)) {
+        if (targetWasSuper || String(target.role || "").toUpperCase() === "ADMIN") {
+          throw new ForbiddenException(
+            "Chỉ Quản trị viên toàn quyền (Super Admin) mới có thể thay đổi quyền của Quản trị viên cấp cao.",
+          );
+        }
+        if (targetPerms.some((p) => !actorPerms.includes(p))) {
+          throw new ForbiddenException(
+            "Bạn không thể chỉnh sửa tài khoản đang giữ những quyền cao hơn quyền của chính mình.",
+          );
+        }
+      }
+
       const nextWillBeSuper =
         rawRole === "ADMIN" &&
         finalPerms.includes("ROLE_GRANT") &&
@@ -438,12 +455,19 @@ export class AdminController {
       throw new BadRequestException("Không thể khóa tài khoản của chính bạn.");
     return this.db.transaction(async (db) => {
       const target = await db.one(
-        "SELECT id,role FROM users WHERE id=? AND deleted_at IS NULL FOR UPDATE",
+        "SELECT id, role, admin_permissions AS adminPermissions FROM users WHERE id=? AND deleted_at IS NULL FOR UPDATE",
         [id],
       );
       if (!target) throw new BadRequestException("Không tìm thấy tài khoản.");
-      if (target.role === "ADMIN" && input.action === "SUSPEND")
-        throw new BadRequestException("Không thể khóa tài khoản quản trị khác.");
+      if (input.action === "SUSPEND") {
+        if (
+          target.role === "ADMIN" ||
+          isSuperAdmin(target) ||
+          (!isSuperAdmin(admin) && hasAnyAdminPermission(target))
+        ) {
+          throw new ForbiddenException("Không thể khóa tài khoản quản trị khác.");
+        }
+      }
       if (["SUSPEND", "RESTORE"].includes(input.action)) {
         await db.run("UPDATE users SET suspended_at=? WHERE id=?", [
           input.action === "SUSPEND" ? new Date() : null,
