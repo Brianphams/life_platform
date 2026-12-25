@@ -61,6 +61,77 @@ export function buildDefaultOnboarding(jobTitle: string) {
   };
 }
 
+function sanitizeCandidateSnapshot(raw: unknown): Row | null {
+  if (!raw || typeof raw !== "object") return null;
+  const src = raw as Record<string, unknown>;
+  const cleanStr = (v: unknown, max: number) =>
+    typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
+  const fullName = cleanStr(src.fullName, 120);
+  const phone = cleanStr(src.phone, 32);
+  const email = cleanStr(src.email, 160);
+  const headline = cleanStr(src.headline, 160);
+  const yearsExperience = cleanStr(src.yearsExperience, 40);
+  const expectedSalary = cleanStr(src.expectedSalary, 80);
+  const notes =
+    typeof src.notes === "string" ? src.notes.trim().slice(0, 2000) : "";
+  let portfolioUrl = "";
+  const rawUrl = cleanStr(src.portfolioUrl, 400);
+  if (rawUrl) {
+    try {
+      const parsed = new URL(rawUrl);
+      if (["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password) {
+        portfolioUrl = parsed.href;
+      } else {
+        throw new BadRequestException("Liên kết Portfolio/LinkedIn chỉ hỗ trợ http:// hoặc https://.");
+      }
+    } catch (err) {
+      if (err instanceof BadRequestException) throw err;
+      throw new BadRequestException("Liên kết Portfolio/LinkedIn không hợp lệ.");
+    }
+  }
+  if (!fullName && !phone && !email && !headline && !portfolioUrl && !notes) {
+    return null;
+  }
+  return {
+    fullName: fullName || null,
+    phone: phone || null,
+    email: email || null,
+    headline: headline || null,
+    yearsExperience: yearsExperience || null,
+    expectedSalary: expectedSalary || null,
+    portfolioUrl: portfolioUrl || null,
+    notes: notes || null,
+  };
+}
+
+function maskPhone(phone: unknown): string | null {
+  if (phone == null) return null;
+  const text = String(phone).trim();
+  if (!text) return null;
+  const digits = text.replace(/\s+/g, "");
+  if (digits.length < 7) return "***";
+  return `${digits.slice(0, 3)}****${digits.slice(-3)}`;
+}
+
+function maskEmail(email: unknown): string | null {
+  if (email == null) return null;
+  const text = String(email).trim();
+  if (!text || !text.includes("@")) return null;
+  const [local, domain] = text.split("@");
+  const prefix = local.slice(0, Math.min(2, local.length));
+  return `${prefix}***@${domain}`;
+}
+
+const STATUS_NOTIF_COPY: Record<string, string> = {
+  HR_REVIEW: "Nhà tuyển dụng đã tiếp nhận và đang xem xét hồ sơ của bạn.",
+  INTERVIEW: "Bạn có cập nhật mời phỏng vấn mới từ nhà tuyển dụng.",
+  OFFER: "Chúc mừng! Bạn vừa nhận được đề nghị tuyển dụng (Offer).",
+  HIRED: "Chúc mừng bạn đã trúng tuyển! Lộ trình hội nhập đã sẵn sàng.",
+  REJECTED: "Nhà tuyển dụng đã cập nhật kết quả vòng xét duyệt hồ sơ.",
+  WITHDRAWN: "Bạn đã rút hồ sơ ứng tuyển.",
+  APPLIED: "Hồ sơ ứng tuyển của bạn đã được gửi lại thành công.",
+};
+
 export class Recruitment {
   constructor(readonly db: Database) {}
   async application(
@@ -102,13 +173,42 @@ export class Recruitment {
   async apply(user: Row, input: Row) {
     return this.db.transaction(async (db) => {
       const job = await found(db, "jobs", { id: input.jobId }, true);
-      if (!acceptingJob(job))
+      if (!acceptingJob(job) || job.scamConfirmed)
         throw new ConflictException("Vị trí này đã ngừng nhận hồ sơ.");
-      await found(db, "cv_files", { id: input.cvFileId, userId: user.id });
+
+      const rawCvId =
+        typeof input.cvFileId === "string" && input.cvFileId.trim()
+          ? input.cvFileId.trim()
+          : null;
+      const snapshot = sanitizeCandidateSnapshot(input.candidateSnapshot);
+
+      if (!rawCvId && !snapshot) {
+        throw new BadRequestException(
+          "Vui lòng chọn/tải lên CV hoặc điền thông tin ứng viên để nộp hồ sơ.",
+        );
+      }
+      if (!rawCvId && snapshot) {
+        if (!snapshot.fullName || (!snapshot.phone && !snapshot.email)) {
+          throw new BadRequestException(
+            "Khi nộp trực tiếp bằng thông tin, vui lòng nhập Họ tên và ít nhất Số điện thoại hoặc Email liên hệ.",
+          );
+        }
+      }
+      if (rawCvId) {
+        await found(db, "cv_files", { id: rawCvId, userId: user.id });
+      }
       if (
         await db.record("applications", { jobId: job.id, candidateId: user.id })
       )
         throw new ConflictException("Bạn đã ứng tuyển vị trí này.");
+
+      const applicationMode =
+        rawCvId && snapshot
+          ? "CV_AND_INFO"
+          : rawCvId
+            ? "CV_ONLY"
+            : "INFO_ONLY";
+
       const assignedHrId = await this.pickLeastLoadedHr(
         db,
         job.companyId,
@@ -118,8 +218,13 @@ export class Recruitment {
       const application = await db.write("applications", {
         jobId: job.id,
         candidateId: user.id,
-        cvFileId: input.cvFileId,
-        coverLetter: input.coverLetter || null,
+        cvFileId: rawCvId,
+        applicationMode,
+        coverLetter:
+          typeof input.coverLetter === "string" && input.coverLetter.trim()
+            ? input.coverLetter.trim().slice(0, 5000)
+            : null,
+        candidateSnapshot: snapshot,
         assignedHrId,
         slaDueAt,
       });
@@ -128,7 +233,9 @@ export class Recruitment {
         toStatus: "APPLIED",
         changedBy: user.id,
       });
-      await this.queue(db, "SCREEN", { applicationId: application.id });
+      if (rawCvId) {
+        await this.queue(db, "SCREEN", { applicationId: application.id });
+      }
       // Track conversion if this job is actively boosted by an ad campaign
       const activeAd = await db
         .one(
@@ -228,9 +335,9 @@ export class Recruitment {
     await db.write("notifications", {
       userId: application.candidateId,
       type: "APPLICATION_STATUS",
-      title: "Hồ sơ được cập nhật",
-      body: status,
-      data: { applicationId: application.id },
+      title: "Cập nhật hồ sơ ứng tuyển",
+      body: STATUS_NOTIF_COPY[status] || status,
+      data: { applicationId: application.id, url: `/applications/${application.id}` },
     });
     if (status === "HIRED") {
       await this.ensurePostHireOnboarding(db, updated, actorId);
@@ -238,7 +345,41 @@ export class Recruitment {
     if (["INTERVIEW", "OFFER", "HIRED", "WITHDRAWN"].includes(status)) {
       void syncUserStarTier(this.db, String(application.candidateId)).catch(() => {});
     }
+    // Behavioral Auto-Upgrade: INSTANT -> TRUSTED_RECRUITER after >=3 timely responses & 0 confirmed scam reports
+    if (
+      actorId !== application.candidateId &&
+      ["HR_REVIEW", "INTERVIEW", "OFFER", "HIRED", "REJECTED"].includes(status)
+    ) {
+      void this.tryBehavioralRecruiterUpgrade(String(application.jobId)).catch(
+        () => {},
+      );
+    }
     return updated;
+  }
+  private async tryBehavioralRecruiterUpgrade(jobId: string) {
+    const job = await this.db.record("jobs", { id: jobId });
+    if (!job?.companyId) return;
+    const company = await this.db.record("companies", { id: job.companyId });
+    if (!company || company.verificationTier !== "INSTANT") return;
+    const stats = await this.db.one(
+      `SELECT
+         SUM(CASE WHEN a.first_contacted_at IS NOT NULL AND (a.sla_due_at IS NULL OR a.first_contacted_at <= a.sla_due_at) THEN 1 ELSE 0 END) AS timelyCount,
+         (SELECT COUNT(*) FROM jobs j2 WHERE j2.company_id=? AND j2.scam_confirmed=1) AS scamCount
+       FROM applications a
+       JOIN jobs j ON j.id = a.job_id
+       WHERE j.company_id = ?`,
+      [company.id, company.id],
+    );
+    if (Number(stats?.timelyCount || 0) >= 3 && Number(stats?.scamCount || 0) === 0) {
+      await this.db.write(
+        "companies",
+        {
+          verificationTier: "TRUSTED_RECRUITER",
+          maxActiveJobs: Math.max(Number(company.maxActiveJobs || 2), 6),
+        },
+        { id: company.id },
+      );
+    }
   }
   async change(
     user: Row,
@@ -388,40 +529,77 @@ export class Recruitment {
   async details(user: Row, id: string) {
     const application = await this.application(user, id);
     const job = await found(this.db, "jobs", { id: application.jobId });
+    const company = await this.db.record("companies", { id: job.companyId });
+    const isAdmin = String(user.role || "").toUpperCase() === "ADMIN";
+    const isCandidate = user.id === application.candidateId;
     const isCompanyStaff =
-      user.role === "ADMIN" ||
-      user.id !== application.candidateId ||
+      isAdmin ||
+      !isCandidate ||
       Boolean(
         await this.db.record("company_members", {
           companyId: job.companyId,
           userId: user.id,
         }),
       );
-    const [cvFile, profile, candidateUser, offer, history, scores, scorecards, assignedHrProfile] =
+    const cvRevokedForViewer = Boolean(application.cvAccessRevoked) && !isCandidate && !isAdmin;
+    const [cvFileRaw, profile, candidateUser, offer, history, scores, scorecards, assignedHrProfile] =
       await Promise.all([
-        found(this.db, "cv_files", { id: application.cvFileId }),
-        this.db.record("user_profiles", { userId: application.candidateId }),
-        this.db.record("users", { id: application.candidateId }),
-        this.db.record("offers", { applicationId: id }),
-        this.db.records(
-          "application_status_history",
-          "application_id=?",
-          [id],
-          "ORDER BY changed_at,id LIMIT 100",
-        ),
-        this.db.records("ai_screening_results", "application_id=?", [id]),
+        application.cvFileId && !cvRevokedForViewer
+          ? this.db.record("cv_files", { id: application.cvFileId }).catch(() => null)
+          : Promise.resolve(null),
+        this.db.record("user_profiles", { userId: application.candidateId }).catch(() => null),
+        this.db.record("users", { id: application.candidateId }).catch(() => null),
+        this.db.record("offers", { applicationId: id }).catch(() => null),
+        this.db
+          .records(
+            "application_status_history",
+            "application_id=?",
+            [id],
+            "ORDER BY changed_at ASC, to_status ASC LIMIT 100",
+          )
+          .catch(() => []),
+        this.db
+          .records("ai_screening_results", "application_id=?", [id])
+          .catch(() => []),
         isCompanyStaff
-          ? this.db.records(
-              "interview_scorecards",
-              "application_id=?",
-              [id],
-              "ORDER BY created_at DESC LIMIT 20",
-            )
+          ? this.db
+              .records(
+                "interview_scorecards",
+                "application_id=?",
+                [id],
+                "ORDER BY created_at DESC LIMIT 20",
+              )
+              .catch(() => [])
           : Promise.resolve([]),
         application.assignedHrId
-          ? this.db.record("user_profiles", { userId: application.assignedHrId })
-          : null,
+          ? this.db
+              .record("user_profiles", { userId: application.assignedHrId })
+              .catch(() => null)
+          : Promise.resolve(null),
       ]);
+
+    // Anti-CV-Harvesting: mask direct phone/email for Cấp 0 (INSTANT) unverified employers
+    const shouldMaskContacts =
+      !isCandidate &&
+      !isAdmin &&
+      company &&
+      !company.isVerified &&
+      String(company.verificationTier || "INSTANT") === "INSTANT";
+
+    let safeSnapshot =
+      application.candidateSnapshot &&
+      typeof application.candidateSnapshot === "object" &&
+      !Array.isArray(application.candidateSnapshot)
+        ? application.candidateSnapshot
+        : null;
+    if (safeSnapshot && shouldMaskContacts) {
+      safeSnapshot = {
+        ...safeSnapshot,
+        phone: maskPhone(safeSnapshot.phone),
+        email: maskEmail(safeSnapshot.email),
+      };
+    }
+
     const safeHistory = isCompanyStaff
       ? history
       : history.map((entry) => ({
@@ -433,8 +611,23 @@ export class Recruitment {
         }));
     return {
       ...application,
-      job,
-      cvFile,
+      candidateSnapshot: safeSnapshot,
+      contactMasked: Boolean(shouldMaskContacts),
+      job: {
+        ...job,
+        companyName: company?.name || null,
+        companyVerificationTier: company?.verificationTier || "INSTANT",
+        company: company
+          ? {
+              id: company.id,
+              name: company.name,
+              logoUrl: company.logoUrl || null,
+              isVerified: Boolean(company.isVerified),
+              verificationTier: company.verificationTier || "INSTANT",
+            }
+          : null,
+      },
+      cvFile: cvFileRaw,
       candidate: {
         id: application.candidateId,
         username: candidateUser?.username || null,
@@ -448,5 +641,25 @@ export class Recruitment {
       aiResult: scores[0] || null,
       scorecards,
     };
+  }
+
+  /**
+   * Loads details for multiple applications with bounded concurrency so large lists
+   * never saturate Hostinger MySQL pool queueLimit (60).
+   */
+  async detailsMany(user: Row, ids: string[], concurrency = 4) {
+    if (!ids.length) return [];
+    const results: Row[] = new Array(ids.length);
+    const workerCount = Math.max(1, Math.min(concurrency, ids.length));
+    let cursor = 0;
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (cursor < ids.length) {
+          const index = cursor++;
+          results[index] = await this.details(user, ids[index]);
+        }
+      }),
+    );
+    return results;
   }
 }

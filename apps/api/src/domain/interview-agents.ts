@@ -3,6 +3,7 @@ import type { Database, Row } from "./database.js";
 import {
   containsBiasViolation,
   inspectPromptInjection,
+  sanitizeLlmEvaluationOutput,
   sanitizeQuestionsAntiBias,
   scrubPii,
   verifyCitations,
@@ -364,12 +365,12 @@ export async function runInterviewPrepAgent(params: {
     });
 
     const llmRes = await callConfiguredLlm({
-      tier: "balanced",
+      tier: "fast",
       system: prompts.system,
       user: prompts.user,
       temperature: 0.25,
-      maxTokens: 1700,
-      timeoutMs: 18_000,
+      maxTokens: 1500,
+      timeoutMs: 14_000,
     });
 
     let parsed = llmRes ? extractJsonObject(llmRes.text) : null;
@@ -892,6 +893,7 @@ export async function runInterviewEvaluatorAgent(params: {
   availableCourses: Row[];
   voiceMetrics?: VoiceMetrics | null;
   offline?: boolean;
+  elapsedMs?: number;
 }): Promise<{
   output: InterviewEvaluationOutput;
   provider: string;
@@ -948,12 +950,12 @@ export async function runInterviewEvaluatorAgent(params: {
     });
 
     const llmRes = await callConfiguredLlm({
-      tier: "balanced",
+      tier: "fast",
       system: prompts.system,
       user: prompts.user,
       temperature: 0.1,
-      maxTokens: 1200,
-      timeoutMs: 16_000,
+      maxTokens: 1050,
+      timeoutMs: 12_000,
     });
 
     let parsed = llmRes ? extractJsonObject(llmRes.text) : null;
@@ -1063,6 +1065,13 @@ export async function runInterviewEvaluatorAgent(params: {
       };
     }
   }
+
+  // Post-LLM Output Guardrail: clamps scores on empty/spam answers and strips any leaked tags/links
+  const postSanitized = sanitizeLlmEvaluationOutput(output, params.userAnswer, {
+    elapsedMs: params.elapsedMs,
+  });
+  output = postSanitized.sanitized;
+  for (const tf of postSanitized.triggeredFlags) flags.add(tf);
 
   const latencyMs = Math.max(1, Date.now() - startedAt);
   if (params.db) {

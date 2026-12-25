@@ -6,12 +6,24 @@ export type VerificationStatus =
   | "FULL_VERIFIED";
 export type StarTier = "NONE" | "GOLD" | "BLUE" | "GREEN";
 export type StarTierMode = "AUTO" | "MANUAL";
-export type StarRuleMode = "HYBRID" | "CV_ONLY" | "INTERVIEW_ONLY";
+export type StarRuleMode =
+  | "TEST_ONLY"
+  | "TEST_AND_INTERVIEW"
+  | "HYBRID"
+  | "CV_ONLY"
+  | "INTERVIEW_ONLY";
 export type CvCountMode = "DISTINCT_JOBS" | "ALL_APPLICATIONS";
+export type TestCountMode = "DISTINCT_TESTS" | "ALL_PASSED_ATTEMPTS";
 
 export interface StarTierConfig {
   mode: StarRuleMode;
   countMode: CvCountMode;
+  testCountMode: TestCountMode;
+  blueTestThreshold: number;
+  blueMinAvgScore: number;
+  greenTestThreshold: number;
+  greenMinAvgScore: number;
+  allowEmailVerifiedForTestStar: boolean;
   blueCvThreshold: number;
   blueInterviewThreshold: number;
   greenCvThreshold: number;
@@ -20,8 +32,14 @@ export interface StarTierConfig {
 }
 
 export const DEFAULT_STAR_TIER_CONFIG: StarTierConfig = {
-  mode: "HYBRID",
+  mode: "TEST_ONLY",
   countMode: "DISTINCT_JOBS",
+  testCountMode: "DISTINCT_TESTS",
+  blueTestThreshold: 3,
+  blueMinAvgScore: 70,
+  greenTestThreshold: 8,
+  greenMinAvgScore: 80,
+  allowEmailVerifiedForTestStar: true,
   blueCvThreshold: 5,
   blueInterviewThreshold: 1,
   greenCvThreshold: 20,
@@ -29,16 +47,46 @@ export const DEFAULT_STAR_TIER_CONFIG: StarTierConfig = {
   autoUpgradeEnabled: true,
 };
 
+const VALID_RULE_MODES: StarRuleMode[] = [
+  "TEST_ONLY",
+  "TEST_AND_INTERVIEW",
+  "HYBRID",
+  "CV_ONLY",
+  "INTERVIEW_ONLY",
+];
+
 export function normalizeStarTierConfig(raw: unknown): StarTierConfig {
   const obj =
     raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const rawMode = String(obj.mode || DEFAULT_STAR_TIER_CONFIG.mode).toUpperCase();
-  const mode: StarRuleMode =
-    rawMode === "CV_ONLY" || rawMode === "INTERVIEW_ONLY" ? rawMode : "HYBRID";
+  const mode: StarRuleMode = VALID_RULE_MODES.includes(rawMode as StarRuleMode)
+    ? (rawMode as StarRuleMode)
+    : "TEST_ONLY";
   const countMode: CvCountMode =
     String(obj.countMode || "").toUpperCase() === "ALL_APPLICATIONS"
       ? "ALL_APPLICATIONS"
       : "DISTINCT_JOBS";
+  const testCountMode: TestCountMode =
+    String(obj.testCountMode || "").toUpperCase() === "ALL_PASSED_ATTEMPTS"
+      ? "ALL_PASSED_ATTEMPTS"
+      : "DISTINCT_TESTS";
+
+  const blueTest = Math.max(
+    1,
+    Math.min(100, Math.round(Number(obj.blueTestThreshold ?? DEFAULT_STAR_TIER_CONFIG.blueTestThreshold) || 3)),
+  );
+  const greenTest = Math.max(
+    blueTest + 1,
+    Math.min(500, Math.round(Number(obj.greenTestThreshold ?? DEFAULT_STAR_TIER_CONFIG.greenTestThreshold) || 8)),
+  );
+  const blueMinAvgScore = Math.max(
+    30,
+    Math.min(100, Math.round(Number(obj.blueMinAvgScore ?? DEFAULT_STAR_TIER_CONFIG.blueMinAvgScore) || 70)),
+  );
+  const greenMinAvgScore = Math.max(
+    blueMinAvgScore,
+    Math.min(100, Math.round(Number(obj.greenMinAvgScore ?? DEFAULT_STAR_TIER_CONFIG.greenMinAvgScore) || 80)),
+  );
 
   const blueCv = Math.max(
     1,
@@ -60,6 +108,12 @@ export function normalizeStarTierConfig(raw: unknown): StarTierConfig {
   return {
     mode,
     countMode,
+    testCountMode,
+    blueTestThreshold: blueTest,
+    blueMinAvgScore,
+    greenTestThreshold: greenTest,
+    greenMinAvgScore,
+    allowEmailVerifiedForTestStar: obj.allowEmailVerifiedForTestStar !== false,
     blueCvThreshold: blueCv,
     blueInterviewThreshold: Number.isFinite(blueIv) ? blueIv : 1,
     greenCvThreshold: greenCv,
@@ -69,21 +123,61 @@ export function normalizeStarTierConfig(raw: unknown): StarTierConfig {
 }
 
 /**
- * Pure deterministic Star Tier computation (supports HYBRID, CV_ONLY, INTERVIEW_ONLY).
- * Requires FULL_VERIFIED to unlock colored stars (GOLD -> BLUE -> GREEN).
+ * Pure deterministic Star Tier computation.
+ * Default mode (TEST_ONLY): awards Blue/Green Star based on distinct passed practice tests & avg score
+ * (preventing CV spam & same-test farming), while FULL_VERIFIED always grants at least GOLD baseline.
  */
 export function computeAutoStarTier(
   input: {
     verificationStatus: VerificationStatus;
-    cvCount: number;
-    interviewCount: number;
+    cvCount?: number;
+    interviewCount?: number;
+    passedTestsCount?: number;
+    avgTestScore?: number;
   },
   config: StarTierConfig = DEFAULT_STAR_TIER_CONFIG,
 ): StarTier {
-  if (input.verificationStatus !== "FULL_VERIFIED") return "NONE";
-
+  const vs = input.verificationStatus;
   const cv = Math.max(0, Number(input.cvCount || 0));
   const iv = Math.max(0, Number(input.interviewCount || 0));
+  const passedTests = Math.max(0, Number(input.passedTestsCount || 0));
+  const avgTestScore = Math.max(0, Number(input.avgTestScore || 0));
+
+  if (config.mode === "TEST_ONLY" || config.mode === "TEST_AND_INTERVIEW") {
+    if (vs === "UNVERIFIED") return "NONE";
+    if (vs === "EMAIL_VERIFIED" && !config.allowEmailVerifiedForTestStar) {
+      return "NONE";
+    }
+
+    const meetsGreenTest =
+      passedTests >= config.greenTestThreshold && avgTestScore >= config.greenMinAvgScore;
+    const meetsBlueTest =
+      passedTests >= config.blueTestThreshold && avgTestScore >= config.blueMinAvgScore;
+
+    if (config.mode === "TEST_ONLY") {
+      if (meetsGreenTest) return "GREEN";
+      if (meetsBlueTest) return "BLUE";
+      return vs === "FULL_VERIFIED" ? "GOLD" : "NONE";
+    }
+
+    // TEST_AND_INTERVIEW
+    if (
+      meetsGreenTest &&
+      (config.greenInterviewThreshold <= 0 || iv >= config.greenInterviewThreshold)
+    ) {
+      return "GREEN";
+    }
+    if (
+      meetsBlueTest ||
+      (vs === "FULL_VERIFIED" && config.blueInterviewThreshold > 0 && iv >= config.blueInterviewThreshold)
+    ) {
+      return "BLUE";
+    }
+    return vs === "FULL_VERIFIED" ? "GOLD" : "NONE";
+  }
+
+  // Legacy modes (HYBRID / CV_ONLY / INTERVIEW_ONLY) require FULL_VERIFIED
+  if (vs !== "FULL_VERIFIED") return "NONE";
 
   if (config.mode === "CV_ONLY") {
     if (cv >= config.greenCvThreshold) return "GREEN";
@@ -99,10 +193,7 @@ export function computeAutoStarTier(
     return "GOLD";
   }
 
-  // HYBRID (Recommended):
-  // GREEN: >= greenCvThreshold AND >= greenInterviewThreshold (if > 0)
-  // BLUE : >= blueCvThreshold OR (>= blueInterviewThreshold if > 0)
-  // GOLD : FULL_VERIFIED baseline
+  // HYBRID
   const meetsGreen =
     cv >= config.greenCvThreshold &&
     (config.greenInterviewThreshold <= 0 || iv >= config.greenInterviewThreshold);
@@ -173,6 +264,25 @@ export interface UserActivityCounts {
   distinctJobCvCount: number;
   interviewCount: number;
   offerOrHiredCount: number;
+  totalTestAttempts: number;
+  completedTestAttempts: number;
+  passedTestsDistinct: number;
+  passedAttemptsTotal: number;
+  avgTestScore: number;
+}
+
+function emptyCounts(): UserActivityCounts {
+  return {
+    totalCvCount: 0,
+    distinctJobCvCount: 0,
+    interviewCount: 0,
+    offerOrHiredCount: 0,
+    totalTestAttempts: 0,
+    completedTestAttempts: 0,
+    passedTestsDistinct: 0,
+    passedAttemptsTotal: 0,
+    avgTestScore: 0,
+  };
 }
 
 export async function getUserActivityCountsMap(
@@ -180,43 +290,93 @@ export async function getUserActivityCountsMap(
   userIds?: string[],
 ): Promise<Map<string, UserActivityCounts>> {
   const map = new Map<string, UserActivityCounts>();
-  let rows: Row[] = [];
   if (userIds && userIds.length === 0) return map;
 
-  if (userIds && userIds.length > 0) {
-    const placeholders = userIds.map(() => "?").join(",");
-    rows = await db.all(
-      `SELECT candidate_id AS userId,
-              COUNT(*) AS totalCvCount,
-              COUNT(DISTINCT job_id) AS distinctJobCvCount,
-              SUM(CASE WHEN status IN ('INTERVIEW','OFFER','HIRED') OR interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviewCount,
-              SUM(CASE WHEN status IN ('OFFER','HIRED') THEN 1 ELSE 0 END) AS offerOrHiredCount
-       FROM applications
-       WHERE candidate_id IN (${placeholders}) AND status <> 'WITHDRAWN'
-       GROUP BY candidate_id`,
-      userIds,
-    );
-  } else {
-    rows = await db.all(
-      `SELECT candidate_id AS userId,
-              COUNT(*) AS totalCvCount,
-              COUNT(DISTINCT job_id) AS distinctJobCvCount,
-              SUM(CASE WHEN status IN ('INTERVIEW','OFFER','HIRED') OR interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviewCount,
-              SUM(CASE WHEN status IN ('OFFER','HIRED') THEN 1 ELSE 0 END) AS offerOrHiredCount
-       FROM applications
-       WHERE status <> 'WITHDRAWN'
-       GROUP BY candidate_id`,
-    );
+  const hasFilter = Boolean(userIds && userIds.length > 0);
+  const placeholders = hasFilter ? userIds!.map(() => "?").join(",") : "";
+
+  const [appRows, testRows] = await Promise.all([
+    hasFilter
+      ? db
+          .all(
+            `SELECT candidate_id AS userId,
+                    COUNT(*) AS totalCvCount,
+                    COUNT(DISTINCT job_id) AS distinctJobCvCount,
+                    SUM(CASE WHEN status IN ('INTERVIEW','OFFER','HIRED') OR interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviewCount,
+                    SUM(CASE WHEN status IN ('OFFER','HIRED') THEN 1 ELSE 0 END) AS offerOrHiredCount
+             FROM applications
+             WHERE candidate_id IN (${placeholders}) AND status <> 'WITHDRAWN'
+             GROUP BY candidate_id`,
+            userIds,
+          )
+          .catch(() => [])
+      : db
+          .all(
+            `SELECT candidate_id AS userId,
+                    COUNT(*) AS totalCvCount,
+                    COUNT(DISTINCT job_id) AS distinctJobCvCount,
+                    SUM(CASE WHEN status IN ('INTERVIEW','OFFER','HIRED') OR interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviewCount,
+                    SUM(CASE WHEN status IN ('OFFER','HIRED') THEN 1 ELSE 0 END) AS offerOrHiredCount
+             FROM applications
+             WHERE status <> 'WITHDRAWN'
+             GROUP BY candidate_id`,
+          )
+          .catch(() => []),
+    hasFilter
+      ? db
+          .all(
+            `SELECT s.user_id AS userId,
+                    COUNT(*) AS totalTestAttempts,
+                    SUM(CASE WHEN s.status='COMPLETED' THEN 1 ELSE 0 END) AS completedTestAttempts,
+                    COUNT(DISTINCT CASE WHEN s.status='COMPLETED' AND COALESCE(s.overall_score,0) >= COALESCE(t.pass_score,70) THEN COALESCE(s.test_id, s.id) END) AS passedTestsDistinct,
+                    SUM(CASE WHEN s.status='COMPLETED' AND COALESCE(s.overall_score,0) >= COALESCE(t.pass_score,70) THEN 1 ELSE 0 END) AS passedAttemptsTotal,
+                    AVG(CASE WHEN s.status='COMPLETED' AND s.overall_score IS NOT NULL THEN s.overall_score END) AS avgTestScore
+             FROM interview_sessions s
+             LEFT JOIN ai_practice_tests t ON t.id = s.test_id
+             WHERE s.session_mode='TEST_MODE' AND s.user_id IN (${placeholders})
+             GROUP BY s.user_id`,
+            userIds,
+          )
+          .catch(() => [])
+      : db
+          .all(
+            `SELECT s.user_id AS userId,
+                    COUNT(*) AS totalTestAttempts,
+                    SUM(CASE WHEN s.status='COMPLETED' THEN 1 ELSE 0 END) AS completedTestAttempts,
+                    COUNT(DISTINCT CASE WHEN s.status='COMPLETED' AND COALESCE(s.overall_score,0) >= COALESCE(t.pass_score,70) THEN COALESCE(s.test_id, s.id) END) AS passedTestsDistinct,
+                    SUM(CASE WHEN s.status='COMPLETED' AND COALESCE(s.overall_score,0) >= COALESCE(t.pass_score,70) THEN 1 ELSE 0 END) AS passedAttemptsTotal,
+                    AVG(CASE WHEN s.status='COMPLETED' AND s.overall_score IS NOT NULL THEN s.overall_score END) AS avgTestScore
+             FROM interview_sessions s
+             LEFT JOIN ai_practice_tests t ON t.id = s.test_id
+             WHERE s.session_mode='TEST_MODE'
+             GROUP BY s.user_id`,
+          )
+          .catch(() => []),
+  ]);
+
+  for (const r of appRows) {
+    const uid = String(r.userId);
+    const entry = map.get(uid) || emptyCounts();
+    entry.totalCvCount = Number(r.totalCvCount || 0);
+    entry.distinctJobCvCount = Number(r.distinctJobCvCount || 0);
+    entry.interviewCount = Number(r.interviewCount || 0);
+    entry.offerOrHiredCount = Number(r.offerOrHiredCount || 0);
+    map.set(uid, entry);
   }
 
-  for (const r of rows) {
-    map.set(String(r.userId), {
-      totalCvCount: Number(r.totalCvCount || 0),
-      distinctJobCvCount: Number(r.distinctJobCvCount || 0),
-      interviewCount: Number(r.interviewCount || 0),
-      offerOrHiredCount: Number(r.offerOrHiredCount || 0),
-    });
+  for (const r of testRows) {
+    const uid = String(r.userId);
+    const entry = map.get(uid) || emptyCounts();
+    entry.totalTestAttempts = Number(r.totalTestAttempts || 0);
+    entry.completedTestAttempts = Number(r.completedTestAttempts || 0);
+    entry.passedTestsDistinct = Number(r.passedTestsDistinct || 0);
+    entry.passedAttemptsTotal = Number(r.passedAttemptsTotal || 0);
+    entry.avgTestScore = r.avgTestScore !== null && r.avgTestScore !== undefined
+      ? Math.round(Number(r.avgTestScore) * 10) / 10
+      : 0;
+    map.set(uid, entry);
   }
+
   return map;
 }
 
@@ -230,8 +390,8 @@ const STAR_RANK_ORDER: Record<StarTier, number> = {
 const STAR_TIER_NAMES: Record<StarTier, string> = {
   NONE: "Chưa xếp hạng",
   GOLD: "Sao Vàng (Đã xác minh)",
-  BLUE: "Sao Xanh nước biển (Tích cực)",
-  GREEN: "Sao Xanh lá (Tinh hoa)",
+  BLUE: "Tích Xanh nước biển (Vững chuyên môn)",
+  GREEN: "Tích Xanh lá (Chuyên gia luyện thi)",
 };
 
 export async function syncUserStarTier(
@@ -251,21 +411,23 @@ export async function syncUserStarTier(
   if (!cfg.autoUpgradeEnabled) return resolveEffectiveStarTier(user);
 
   const countsMap = await getUserActivityCountsMap(db, [userId]);
-  const counts = countsMap.get(userId) || {
-    totalCvCount: 0,
-    distinctJobCvCount: 0,
-    interviewCount: 0,
-    offerOrHiredCount: 0,
-  };
+  const counts = countsMap.get(userId) || emptyCounts();
   const effectiveCv =
     cfg.countMode === "ALL_APPLICATIONS"
       ? counts.totalCvCount
       : counts.distinctJobCvCount;
+  const effectivePassedTests =
+    cfg.testCountMode === "ALL_PASSED_ATTEMPTS"
+      ? counts.passedAttemptsTotal
+      : counts.passedTestsDistinct;
+
   const nextTier = computeAutoStarTier(
     {
       verificationStatus: resolveEffectiveVerificationStatus(user),
       cvCount: effectiveCv,
       interviewCount: counts.interviewCount,
+      passedTestsCount: effectivePassedTests,
+      avgTestScore: counts.avgTestScore,
     },
     cfg,
   );
@@ -273,12 +435,16 @@ export async function syncUserStarTier(
   if (nextTier !== prevTier) {
     await db.run("UPDATE users SET star_tier=? WHERE id=?", [nextTier, userId]);
     if (notifyOnUpgrade && STAR_RANK_ORDER[nextTier] > STAR_RANK_ORDER[prevTier]) {
+      const reasonBody =
+        cfg.mode === "TEST_ONLY" || cfg.mode === "TEST_AND_INTERVIEW"
+          ? `Dựa trên năng lực vượt qua các Bài kiểm tra chuyên môn trên HMB Life, hồ sơ của bạn đã được nâng hạng ${STAR_TIER_NAMES[nextTier]}.`
+          : `Dựa trên hoạt động nghề nghiệp tích cực của bạn, hồ sơ đã được nâng lên ${STAR_TIER_NAMES[nextTier]}.`;
       await db
         .write("notifications", {
           userId,
           type: "STAR_TIER_UPGRADED",
           title: `Chúc mừng thăng hạng ${STAR_TIER_NAMES[nextTier]}`,
-          body: `Dựa trên hoạt động nộp CV & phỏng vấn tích cực của bạn, hồ sơ đã được nâng lên ${STAR_TIER_NAMES[nextTier]}.`,
+          body: reasonBody,
           data: { starTier: nextTier, url: "/profile" },
         })
         .catch(() => {});
@@ -300,19 +466,20 @@ export async function syncAllAutoStarTiers(db: Database): Promise<{
 
   for (const u of users) {
     if (String(u.starTierMode || "AUTO").toUpperCase() === "MANUAL") continue;
-    const c = countsMap.get(String(u.id)) || {
-      totalCvCount: 0,
-      distinctJobCvCount: 0,
-      interviewCount: 0,
-      offerOrHiredCount: 0,
-    };
+    const c = countsMap.get(String(u.id)) || emptyCounts();
     const effectiveCv =
       cfg.countMode === "ALL_APPLICATIONS" ? c.totalCvCount : c.distinctJobCvCount;
+    const effectivePassedTests =
+      cfg.testCountMode === "ALL_PASSED_ATTEMPTS"
+        ? c.passedAttemptsTotal
+        : c.passedTestsDistinct;
     const nextTier = computeAutoStarTier(
       {
         verificationStatus: resolveEffectiveVerificationStatus(u),
         cvCount: effectiveCv,
         interviewCount: c.interviewCount,
+        passedTestsCount: effectivePassedTests,
+        avgTestScore: c.avgTestScore,
       },
       cfg,
     );
@@ -329,7 +496,7 @@ export async function getAdminCvAndStarAnalytics(db: Database, days = 14) {
   const safeDays = Math.max(7, Math.min(60, Math.round(days || 14)));
   const cfg = await getStarTierConfig(db);
 
-  const [users, dailyRows, countsMap] = await Promise.all([
+  const [users, dailyAppRows, dailyTestRows, countsMap] = await Promise.all([
     db.all(
       `SELECT u.id, u.email, u.username, u.role, u.role_label AS roleLabel,
               u.is_verified AS isVerified, u.verification_status AS verificationStatus,
@@ -341,52 +508,90 @@ export async function getAdminCvAndStarAnalytics(db: Database, days = 14) {
        WHERE u.deleted_at IS NULL
        ORDER BY u.created_at DESC LIMIT 200`,
     ),
-    db.all(
-      `SELECT DATE_FORMAT(applied_at, '%Y-%m-%d') AS day,
-              COUNT(*) AS cvSubmitted,
-              COUNT(DISTINCT candidate_id) AS uniqueApplicants,
-              SUM(CASE WHEN status IN ('INTERVIEW','OFFER','HIRED') OR interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviews
-       FROM applications
-       WHERE applied_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
-         AND status <> 'WITHDRAWN'
-       GROUP BY DATE_FORMAT(applied_at, '%Y-%m-%d')
-       ORDER BY day ASC`,
-      [safeDays - 1],
-    ),
+    db
+      .all(
+        `SELECT DATE_FORMAT(applied_at, '%Y-%m-%d') AS day,
+                COUNT(*) AS cvSubmitted,
+                COUNT(DISTINCT candidate_id) AS uniqueApplicants,
+                SUM(CASE WHEN status IN ('INTERVIEW','OFFER','HIRED') OR interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviews
+         FROM applications
+         WHERE applied_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+           AND status <> 'WITHDRAWN'
+         GROUP BY DATE_FORMAT(applied_at, '%Y-%m-%d')
+         ORDER BY day ASC`,
+        [safeDays - 1],
+      )
+      .catch(() => []),
+    db
+      .all(
+        `SELECT DATE_FORMAT(s.created_at, '%Y-%m-%d') AS day,
+                COUNT(*) AS testAttempts,
+                COUNT(DISTINCT s.user_id) AS uniqueTestTakers,
+                SUM(CASE WHEN s.status='COMPLETED' AND COALESCE(s.overall_score,0) >= COALESCE(t.pass_score,70) THEN 1 ELSE 0 END) AS testPassed
+         FROM interview_sessions s
+         LEFT JOIN ai_practice_tests t ON t.id = s.test_id
+         WHERE s.session_mode='TEST_MODE'
+           AND s.created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+         GROUP BY DATE_FORMAT(s.created_at, '%Y-%m-%d')
+         ORDER BY day ASC`,
+        [safeDays - 1],
+      )
+      .catch(() => []),
     getUserActivityCountsMap(db),
   ]);
 
-  // Fill every calendar day in range so chart has smooth continuous axis
-  const dailyByDate = new Map<
+  const dailyAppByDate = new Map<
     string,
     { cvSubmitted: number; uniqueApplicants: number; interviews: number }
   >();
-  for (const r of dailyRows) {
-    dailyByDate.set(String(r.day), {
+  for (const r of dailyAppRows) {
+    dailyAppByDate.set(String(r.day), {
       cvSubmitted: Number(r.cvSubmitted || 0),
       uniqueApplicants: Number(r.uniqueApplicants || 0),
       interviews: Number(r.interviews || 0),
     });
   }
+
+  const dailyTestByDate = new Map<
+    string,
+    { testAttempts: number; uniqueTestTakers: number; testPassed: number }
+  >();
+  for (const r of dailyTestRows) {
+    dailyTestByDate.set(String(r.day), {
+      testAttempts: Number(r.testAttempts || 0),
+      uniqueTestTakers: Number(r.uniqueTestTakers || 0),
+      testPassed: Number(r.testPassed || 0),
+    });
+  }
+
   const dailyTrend: Array<{
     date: string;
     label: string;
     cvSubmitted: number;
     uniqueApplicants: number;
     interviews: number;
+    testAttempts: number;
+    uniqueTestTakers: number;
+    testPassed: number;
   }> = [];
   for (let i = safeDays - 1; i >= 0; i--) {
     const d = new Date(Date.now() - i * 86_400_000);
     const iso = d.toISOString().slice(0, 10);
-    const hit = dailyByDate.get(iso) || {
+    const appHit = dailyAppByDate.get(iso) || {
       cvSubmitted: 0,
       uniqueApplicants: 0,
       interviews: 0,
     };
+    const testHit = dailyTestByDate.get(iso) || {
+      testAttempts: 0,
+      uniqueTestTakers: 0,
+      testPassed: 0,
+    };
     dailyTrend.push({
       date: iso,
       label: `${iso.slice(8, 10)}/${iso.slice(5, 7)}`,
-      ...hit,
+      ...appHit,
+      ...testHit,
     });
   }
 
@@ -402,9 +607,24 @@ export async function getAdminCvAndStarAnalytics(db: Database, days = 14) {
     },
     { key: "HIGH", label: `≥ ${cfg.greenCvThreshold} CV`, count: 0 },
   ];
+  const testBuckets = [
+    { key: "ZERO", label: "0 bài đạt", count: 0 },
+    { key: "LOW", label: `1–${Math.max(1, cfg.blueTestThreshold - 1)} bài đạt`, count: 0 },
+    {
+      key: "MID",
+      label: `${cfg.blueTestThreshold}–${Math.max(cfg.blueTestThreshold, cfg.greenTestThreshold - 1)} bài đạt`,
+      count: 0,
+    },
+    { key: "HIGH", label: `≥ ${cfg.greenTestThreshold} bài đạt`, count: 0 },
+  ];
 
   let totalApplicationsAllTime = 0;
   let totalInterviewsAllTime = 0;
+  let totalTestAttemptsAllTime = 0;
+  let totalCompletedTestAttempts = 0;
+  let totalPassedTestAttempts = 0;
+  let testScoreWeightedSum = 0;
+  let testScoredUsers = 0;
 
   const leaderboard = users.map((u) => {
     const vs = resolveEffectiveVerificationStatus(u);
@@ -412,14 +632,16 @@ export async function getAdminCvAndStarAnalytics(db: Database, days = 14) {
     verificationBreakdown[vs] += 1;
     starBreakdown[st] += 1;
 
-    const c = countsMap.get(String(u.id)) || {
-      totalCvCount: 0,
-      distinctJobCvCount: 0,
-      interviewCount: 0,
-      offerOrHiredCount: 0,
-    };
+    const c = countsMap.get(String(u.id)) || emptyCounts();
     totalApplicationsAllTime += c.totalCvCount;
     totalInterviewsAllTime += c.interviewCount;
+    totalTestAttemptsAllTime += c.totalTestAttempts;
+    totalCompletedTestAttempts += c.completedTestAttempts;
+    totalPassedTestAttempts += c.passedAttemptsTotal;
+    if (c.completedTestAttempts > 0 && c.avgTestScore > 0) {
+      testScoreWeightedSum += c.avgTestScore;
+      testScoredUsers += 1;
+    }
 
     const effectiveCv =
       cfg.countMode === "ALL_APPLICATIONS" ? c.totalCvCount : c.distinctJobCvCount;
@@ -428,8 +650,23 @@ export async function getAdminCvAndStarAnalytics(db: Database, days = 14) {
     else if (effectiveCv < cfg.greenCvThreshold) cvBuckets[2].count += 1;
     else cvBuckets[3].count += 1;
 
+    const effectivePassedTests =
+      cfg.testCountMode === "ALL_PASSED_ATTEMPTS"
+        ? c.passedAttemptsTotal
+        : c.passedTestsDistinct;
+    if (effectivePassedTests === 0) testBuckets[0].count += 1;
+    else if (effectivePassedTests < cfg.blueTestThreshold) testBuckets[1].count += 1;
+    else if (effectivePassedTests < cfg.greenTestThreshold) testBuckets[2].count += 1;
+    else testBuckets[3].count += 1;
+
     const recommendedTier = computeAutoStarTier(
-      { verificationStatus: vs, cvCount: effectiveCv, interviewCount: c.interviewCount },
+      {
+        verificationStatus: vs,
+        cvCount: effectiveCv,
+        interviewCount: c.interviewCount,
+        passedTestsCount: effectivePassedTests,
+        avgTestScore: c.avgTestScore,
+      },
       cfg,
     );
 
@@ -451,14 +688,25 @@ export async function getAdminCvAndStarAnalytics(db: Database, days = 14) {
       effectiveCvCount: effectiveCv,
       interviewCount: c.interviewCount,
       offerOrHiredCount: c.offerOrHiredCount,
+      totalTestAttempts: c.totalTestAttempts,
+      completedTestAttempts: c.completedTestAttempts,
+      passedTestsDistinct: c.passedTestsDistinct,
+      passedAttemptsTotal: c.passedAttemptsTotal,
+      effectivePassedTests,
+      avgTestScore: c.avgTestScore,
     };
   });
 
-  leaderboard.sort(
-    (a, b) =>
-      b.effectiveCvCount - a.effectiveCvCount ||
-      b.interviewCount - a.interviewCount ||
-      STAR_RANK_ORDER[b.starTier] - STAR_RANK_ORDER[a.starTier],
+  const isTestDriven = cfg.mode === "TEST_ONLY" || cfg.mode === "TEST_AND_INTERVIEW";
+  leaderboard.sort((a, b) =>
+    isTestDriven
+      ? b.effectivePassedTests - a.effectivePassedTests ||
+        b.avgTestScore - a.avgTestScore ||
+        b.totalTestAttempts - a.totalTestAttempts ||
+        STAR_RANK_ORDER[b.starTier] - STAR_RANK_ORDER[a.starTier]
+      : b.effectiveCvCount - a.effectiveCvCount ||
+        b.interviewCount - a.interviewCount ||
+        STAR_RANK_ORDER[b.starTier] - STAR_RANK_ORDER[a.starTier],
   );
 
   return {
@@ -471,9 +719,21 @@ export async function getAdminCvAndStarAnalytics(db: Database, days = 14) {
         totalApplicationsAllTime > 0
           ? Math.round((totalInterviewsAllTime / totalApplicationsAllTime) * 1000) / 10
           : 0,
+      totalTestAttempts: totalTestAttemptsAllTime,
+      totalCompletedTestAttempts,
+      totalPassedTestAttempts,
+      testPassRatePct:
+        totalCompletedTestAttempts > 0
+          ? Math.round((totalPassedTestAttempts / totalCompletedTestAttempts) * 1000) / 10
+          : 0,
+      avgPlatformTestScore:
+        testScoredUsers > 0
+          ? Math.round((testScoreWeightedSum / testScoredUsers) * 10) / 10
+          : 0,
       verificationBreakdown,
       starBreakdown,
     },
+    testBuckets,
     cvBuckets,
     dailyTrend,
     users: leaderboard,

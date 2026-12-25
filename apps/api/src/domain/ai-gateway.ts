@@ -25,6 +25,11 @@ import {
   type RetrievedChunk,
 } from "./knowledge-pipeline.js";
 import { decryptSecret, encryptSecret } from "./security.js";
+import {
+  hydrateLangfuseConfigFromDb,
+  recordLangfuseGeneration,
+} from "./langfuse.js";
+import { recordPlatformError } from "./platform-errors.js";
 
 export const PROMPT_VERSIONS = {
   COMPANY_QA: "company-qa/v1.0.0",
@@ -82,8 +87,13 @@ export const GEMINI_STT_MODELS = [
 
 export const GEMINI_TTS_MODELS = [
   {
-    id: "gemini-3.8-flash-lite-tts",
-    label: "Gemini 3.8 Flash-Lite TTS (Top 1 Tiếng Việt · Tự nhiên · Khuyên dùng)",
+    id: "gemini-2.5-flash-preview-tts",
+    label: "Gemini 2.5 Flash TTS (Ổn định nhất · Hỗ trợ rộng rãi Tiếng Việt · Khuyên dùng)",
+    recommendedFor: "Đọc câu hỏi phỏng vấn tiếng Việt rõ ràng, ổn định trên mọi API Key Gemini",
+  },
+  {
+    id: "gemini-3.1-flash-tts",
+    label: "Gemini 3.1 Flash TTS (Nhanh · Biểu cảm tự nhiên)",
     recommendedFor: "Đọc câu hỏi phỏng vấn tự nhiên như người Việt kèm lưu đệm đĩa",
   },
   {
@@ -92,9 +102,9 @@ export const GEMINI_TTS_MODELS = [
     recommendedFor: "Âm sắc ấm áp, rõ nét trên mọi thiết bị",
   },
   {
-    id: "gemini-2.5-flash-preview-tts",
-    label: "Gemini 2.5 Flash TTS (Ổn định tiêu chuẩn)",
-    recommendedFor: "Đọc câu hỏi tốc độ ổn định",
+    id: "gemini-2.5-pro-preview-tts",
+    label: "Gemini 2.5 Pro TTS (Chất giọng phòng thu)",
+    recommendedFor: "Đọc câu hỏi chuyên sâu chất lượng cao",
   },
 ] as const;
 
@@ -126,6 +136,7 @@ export const OPENAI_TTS_MODELS = GEMINI_TTS_MODELS;
 
 export type TtsProviderCode =
   | "auto"
+  | "fast_stream"
   | "gemini"
   | "azure"
   | "fpt"
@@ -135,14 +146,29 @@ export type TtsProviderCode =
 
 export const TTS_PROVIDER_CATALOG = [
   {
+    id: "fast_stream",
+    label: "Tối ưu tốc độ TTFA siêu nhanh (Ưu tiên OpenAI MP3 → Gemini TTS · Khuyên dùng)",
+    hint: "Ưu tiên MP3 nhẹ & phản hồi đầu tiên nhanh nhất (~0.5–0.9s), tự dự phòng sang Gemini TTS nếu chỉ gắn Gemini Key.",
+  },
+  {
+    id: "auto",
+    label: "Tự động Cloud AI Tiếng Việt (Ưu tiên Gemini TTS → OpenAI TTS → Trình duyệt)",
+    hint: "Tự chọn nhà cung cấp có API Key hợp lệ, đọc tiếng Việt mượt trên mọi trình duyệt kể cả Brave/Chrome Windows.",
+  },
+  {
     id: "gemini",
-    label: "Google Gemini TTS (Giọng Việt tự nhiên Top 1 · Dùng chung khóa Gemini)",
-    hint: "Đọc tiếng Việt mượt mà trên mọi thiết bị kèm lưu đệm đĩa.",
+    label: "Google Gemini Native TTS (Dùng chung Gemini API Key)",
+    hint: "Đọc tiếng Việt mượt mà kèm lưu đệm đĩa, tự động dự phòng qua các model Gemini TTS khả dụng.",
+  },
+  {
+    id: "openai",
+    label: "OpenAI TTS (gpt-4o-mini-tts / tts-1 · Dùng chung OpenAI API Key)",
+    hint: "Đọc tiếng Việt chuẩn rõ ràng ngay khi bạn chỉ gắn OpenAI API Key.",
   },
   {
     id: "browser",
     label: "Chỉ dùng giọng Việt trình duyệt (0 chi phí máy chủ)",
-    hint: "Ưu tiên giọng Hoài My / Nam Minh / Google Tiếng Việt trên máy người dùng.",
+    hint: "Phụ thuộc gói giọng tiếng Việt cài sẵn trên máy người dùng (Edge / Safari / Android).",
   },
 ] as const;
 
@@ -193,7 +219,7 @@ function hydrateApiEnvOnce(): void {
       if (eq <= 0) continue;
       const key = trimmed.slice(0, eq).trim();
       if (
-        !/^(AI_PROVIDER|OPENAI_|GEMINI_|ANTHROPIC_|AZURE_SPEECH_|FPT_TTS_|ELEVENLABS_|TTS_)/.test(key) ||
+        !/^(AI_PROVIDER|OPENAI_|GEMINI_|ANTHROPIC_|AZURE_SPEECH_|FPT_TTS_|ELEVENLABS_|TTS_|LANGFUSE_)/.test(key) ||
         process.env[key]?.trim()
       ) {
         continue;
@@ -258,6 +284,7 @@ function readRuntimeSlot(): RuntimeAiSlot {
  * so Admin-saved keys persist safely across Hostinger ZIP redeployments.
  */
 export async function hydrateAiConfigFromDb(db: Database): Promise<void> {
+  await hydrateLangfuseConfigFromDb(db).catch(() => {});
   try {
     const row = await db.one(
       "SELECT setting_value FROM platform_settings WHERE setting_key='ai_runtime_config' LIMIT 1",
@@ -444,12 +471,19 @@ export function getPublicAiConfig() {
     slot.geminiModelStt?.trim() ||
     process.env.GEMINI_MODEL_STT?.trim() ||
     "gemini-3.1-flash-lite";
-  const ttsModel =
+  const rawSavedTts =
     slot.geminiModelTts?.trim() ||
     process.env.GEMINI_MODEL_TTS?.trim() ||
-    "gemini-3.8-flash-lite-tts";
+    "gemini-2.5-flash-preview-tts";
+  const ttsModel =
+    rawSavedTts === "gemini-3.8-flash-lite-tts"
+      ? "gemini-2.5-flash-preview-tts"
+      : rawSavedTts;
   const ttsProvider: TtsProviderCode =
-    slot.ttsProvider === "browser" ? "browser" : "gemini";
+    slot.ttsProvider &&
+    ["auto", "fast_stream", "gemini", "openai", "browser"].includes(slot.ttsProvider)
+      ? slot.ttsProvider
+      : "fast_stream";
   const caps = getPublicVoiceCapabilities();
 
   return {
@@ -460,9 +494,9 @@ export function getPublicAiConfig() {
       "openai",
     source: fastCfg.source,
     hasOpenAiKey: Boolean(effectiveOpenAiKey),
-    maskedOpenAiKey: maskApiKey(effectiveOpenAiKey),
+    maskedOpenAiKey: "",
     hasGeminiKey: Boolean(effectiveGeminiKey),
-    maskedGeminiKey: maskApiKey(effectiveGeminiKey),
+    maskedGeminiKey: "",
     fastModel,
     balancedModel,
     openaiModelFast,
@@ -568,8 +602,11 @@ export function saveRuntimeAiConfig(input: {
     if (!SAFE_MODEL_RE.test(nextTts)) throw new Error("Tên model đọc câu hỏi không hợp lệ.");
     next.geminiModelTts = nextTts;
   }
-  if (input.ttsProvider && ["gemini", "browser", "auto"].includes(input.ttsProvider)) {
-    next.ttsProvider = input.ttsProvider === "browser" ? "browser" : "gemini";
+  if (
+    input.ttsProvider &&
+    ["auto", "fast_stream", "gemini", "openai", "browser"].includes(input.ttsProvider)
+  ) {
+    next.ttsProvider = input.ttsProvider as TtsProviderCode;
   }
   next.updatedAt = new Date().toISOString();
 
@@ -646,27 +683,58 @@ export async function callConfiguredLlm(params: {
   maxTokens: number;
   timeoutMs?: number;
   tier?: LlmTier;
+  trace?: {
+    name?: string;
+    userId?: string | null;
+    sessionId?: string | null;
+    tags?: string[];
+    metadata?: Record<string, unknown>;
+  };
 }): Promise<LlmCallResult | null> {
   if (process.env.AI_OFFLINE_MODE === "1") return null;
   const cfg = activeLlmConfig(params.tier || "fast");
   if (cfg.provider === "local-fallback" || llmBreaker.isOpen()) return null;
   const timeoutMs = params.timeoutMs ?? 18_000;
+  const startedAtMs = Date.now();
+
+  const emitTrace = (res: LlmCallResult | null, errMsg?: string) => {
+    recordLangfuseGeneration({
+      traceName: params.trace?.name || "hmb-llm-call",
+      provider: res?.provider || cfg.provider,
+      model: res?.model || cfg.model,
+      inputPreview: params.user,
+      outputPreview: res?.text || "",
+      tokensIn: res?.tokensIn || 0,
+      tokensOut: res?.tokensOut || 0,
+      startedAtMs,
+      userId: params.trace?.userId,
+      sessionId: params.trace?.sessionId,
+      level: res ? "DEFAULT" : "ERROR",
+      statusMessage: errMsg,
+      tags: [params.tier || "fast", ...(params.trace?.tags || [])],
+      metadata: params.trace?.metadata,
+    });
+  };
 
   try {
     if (cfg.provider === "gemini") {
-      const invokeGemini = async (modelId: string) => {
+      const invokeGemini = async (modelId: string, disableThinking: boolean) => {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+        const genConfig: Record<string, unknown> = {
+          temperature: params.temperature,
+          maxOutputTokens: Math.max(params.maxTokens, 1024),
+          responseMimeType: "application/json",
+        };
+        if (disableThinking && /gemini-(2\.5|3\.)/i.test(modelId)) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: params.system }] },
             contents: [{ role: "user", parts: [{ text: params.user }] }],
-            generationConfig: {
-              temperature: params.temperature,
-              maxOutputTokens: Math.max(params.maxTokens, 1024),
-              responseMimeType: "application/json",
-            },
+            generationConfig: genConfig,
           }),
           signal: AbortSignal.timeout(timeoutMs),
         });
@@ -674,15 +742,20 @@ export async function callConfiguredLlm(params: {
         return { res, json };
       };
 
+      const wantZeroThinking = params.tier !== "balanced";
       let usedModel = cfg.model;
-      let { res, json } = await invokeGemini(usedModel);
+      let { res, json } = await invokeGemini(usedModel, wantZeroThinking);
+      // Graceful retry without thinkingConfig if a specific preview model rejects it with HTTP 400
+      if (!res.ok && res.status === 400 && wantZeroThinking) {
+        ({ res, json } = await invokeGemini(usedModel, false));
+      }
       if (
         !res.ok &&
         (res.status === 404 || res.status === 400) &&
         usedModel !== "gemini-3.1-flash-lite"
       ) {
         usedModel = "gemini-3.1-flash-lite";
-        ({ res, json } = await invokeGemini(usedModel));
+        ({ res, json } = await invokeGemini(usedModel, false));
       }
       if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
       const parts = Array.isArray(json?.candidates?.[0]?.content?.parts)
@@ -694,13 +767,15 @@ export async function callConfiguredLlm(params: {
         .map((p: any) => p.text)
         .join("");
       llmBreaker.recordSuccess();
-      return {
+      const out: LlmCallResult = {
         text,
         provider: "gemini",
         model: usedModel,
         tokensIn: Number(json?.usageMetadata?.promptTokenCount || 0),
         tokensOut: Number(json?.usageMetadata?.candidatesTokenCount || 0),
       };
+      emitTrace(out);
+      return out;
     }
 
     if (cfg.provider === "anthropic") {
@@ -727,13 +802,15 @@ export async function callConfiguredLlm(params: {
         .map((b: any) => b.text)
         .join("");
       llmBreaker.recordSuccess();
-      return {
+      const out: LlmCallResult = {
         text,
         provider: "anthropic",
         model: cfg.model,
         tokensIn: Number(json?.usage?.input_tokens || 0),
         tokensOut: Number(json?.usage?.output_tokens || 0),
       };
+      emitTrace(out);
+      return out;
     }
 
     if (cfg.provider === "openai") {
@@ -751,10 +828,27 @@ export async function callConfiguredLlm(params: {
         throw new Error(`OpenAI ${attempt.errorCode || attempt.status}`);
       }
       llmBreaker.recordSuccess();
+      emitTrace(attempt.result);
       return attempt.result;
     }
-  } catch {
+  } catch (err) {
     llmBreaker.recordFailure();
+    const errText = err instanceof Error ? err.message : "LLM call failed";
+    emitTrace(null, errText);
+    void recordPlatformError({
+      source: "LLM_ERROR",
+      severity: "HIGH",
+      errorCode: `LLM_${cfg.provider.toUpperCase()}_CALL_FAILED`,
+      title: `LLM (${cfg.provider}/${cfg.model}) thất bại · ${params.trace?.name || "hmb-llm-call"}`,
+      message: errText,
+      provider: cfg.provider,
+      model: cfg.model,
+      userId: params.trace?.userId || null,
+      context: {
+        tier: params.tier || "fast",
+        traceName: params.trace?.name || "hmb-llm-call",
+      },
+    });
   }
   return null;
 }
@@ -773,11 +867,37 @@ export async function streamConfiguredLlm(params: {
   tier?: LlmTier;
   signal?: AbortSignal;
   onDelta: (chunk: string) => void;
+  trace?: {
+    name?: string;
+    userId?: string | null;
+    sessionId?: string | null;
+    tags?: string[];
+    metadata?: Record<string, unknown>;
+  };
 }): Promise<LlmCallResult | null> {
   if (process.env.AI_OFFLINE_MODE === "1") return null;
   const cfg = activeLlmConfig(params.tier || "fast");
   if (cfg.provider === "local-fallback" || llmBreaker.isOpen()) return null;
   const timeoutMs = params.timeoutMs ?? 45_000;
+  const startedAtMs = Date.now();
+  const emitStreamTrace = (res: LlmCallResult | null, errMsg?: string) => {
+    recordLangfuseGeneration({
+      traceName: params.trace?.name || "hmb-llm-stream",
+      provider: res?.provider || cfg.provider,
+      model: res?.model || cfg.model,
+      inputPreview: params.user,
+      outputPreview: res?.text || "",
+      tokensIn: res?.tokensIn || 0,
+      tokensOut: res?.tokensOut || 0,
+      startedAtMs,
+      userId: params.trace?.userId,
+      sessionId: params.trace?.sessionId,
+      level: res ? "DEFAULT" : "ERROR",
+      statusMessage: errMsg,
+      tags: ["stream", params.tier || "fast", ...(params.trace?.tags || [])],
+      metadata: params.trace?.metadata,
+    });
+  };
   const combinedSignal = params.signal
     ? AbortSignal.any([AbortSignal.timeout(timeoutMs), params.signal])
     : AbortSignal.timeout(timeoutMs);
@@ -855,42 +975,52 @@ export async function streamConfiguredLlm(params: {
       }
       if (!fullText.trim()) return null;
       llmBreaker.recordSuccess();
-      return {
+      const out: LlmCallResult = {
         text: fullText,
         provider: "openai",
         model: cfg.model,
         tokensIn,
         tokensOut,
       };
+      emitStreamTrace(out);
+      return out;
     }
 
     if (cfg.provider === "gemini") {
-      const invokeGeminiStream = async (modelId: string) => {
+      const invokeGeminiStream = async (modelId: string, disableThinking: boolean) => {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(cfg.apiKey)}`;
+        const genConfig: Record<string, unknown> = {
+          temperature: params.temperature,
+          maxOutputTokens: Math.max(params.maxTokens, 1024),
+        };
+        if (disableThinking && /gemini-(2\.5|3\.)/i.test(modelId)) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
         return fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: params.system }] },
             contents: [{ role: "user", parts: [{ text: params.user }] }],
-            generationConfig: {
-              temperature: params.temperature,
-              maxOutputTokens: Math.max(params.maxTokens, 1024),
-            },
+            generationConfig: genConfig,
           }),
           signal: combinedSignal,
         });
       };
 
+      const wantZeroThinking = params.tier !== "balanced";
       let usedModel = cfg.model;
-      let res = await invokeGeminiStream(usedModel);
+      let res = await invokeGeminiStream(usedModel, wantZeroThinking);
+      if (!res.ok && res.status === 400 && wantZeroThinking) {
+        res = await invokeGeminiStream(usedModel, false);
+      }
       if (
         !res.ok &&
         (res.status === 404 || res.status === 400) &&
         usedModel !== "gemini-3.1-flash-lite"
       ) {
         usedModel = "gemini-3.1-flash-lite";
-        res = await invokeGeminiStream(usedModel);
+        res = await invokeGeminiStream(usedModel, false);
       }
       if (!res.ok || !res.body) throw new Error(`Gemini stream HTTP ${res.status}`);
 
@@ -934,13 +1064,15 @@ export async function streamConfiguredLlm(params: {
       }
       if (!fullText.trim()) return null;
       llmBreaker.recordSuccess();
-      return {
+      const out: LlmCallResult = {
         text: fullText,
         provider: "gemini",
         model: usedModel,
         tokensIn,
         tokensOut,
       };
+      emitStreamTrace(out);
+      return out;
     }
 
     if (cfg.provider === "anthropic") {
@@ -994,15 +1126,17 @@ export async function streamConfiguredLlm(params: {
       }
       if (!fullText.trim()) return null;
       llmBreaker.recordSuccess();
-      return {
+      const out: LlmCallResult = {
         text: fullText,
         provider: "anthropic",
         model: cfg.model,
         tokensIn,
         tokensOut,
       };
+      emitStreamTrace(out);
+      return out;
     }
-  } catch {
+  } catch (err) {
     if (params.signal?.aborted) {
       // User cancelled intentionally — do not penalize circuit breaker
       if (fullText.trim()) {
@@ -1017,6 +1151,22 @@ export async function streamConfiguredLlm(params: {
       return null;
     }
     llmBreaker.recordFailure();
+    const errText = err instanceof Error ? err.message : "LLM stream failed";
+    emitStreamTrace(null, errText);
+    void recordPlatformError({
+      source: "LLM_ERROR",
+      severity: "HIGH",
+      errorCode: `LLM_${cfg.provider.toUpperCase()}_STREAM_FAILED`,
+      title: `LLM Stream (${cfg.provider}/${cfg.model}) thất bại · ${params.trace?.name || "stream"}`,
+      message: errText,
+      provider: cfg.provider,
+      model: cfg.model,
+      userId: params.trace?.userId || null,
+      context: {
+        tier: params.tier || "fast",
+        traceName: params.trace?.name || "stream",
+      },
+    });
   }
   return null;
 }
@@ -1127,6 +1277,7 @@ export function wrapPcm16AsWav(
 export function activeGeminiAudioConfig(): {
   enabled: boolean;
   apiKey: string;
+  openaiApiKey: string;
   sttModel: string;
   ttsModel: string;
   ttsProvider: TtsProviderCode;
@@ -1134,29 +1285,42 @@ export function activeGeminiAudioConfig(): {
   hydrateApiEnvOnce();
   const slot = readRuntimeSlot();
   const ttsProvider: TtsProviderCode =
-    slot.ttsProvider === "browser" ? "browser" : "gemini";
+    slot.ttsProvider &&
+    ["auto", "fast_stream", "gemini", "openai", "browser"].includes(slot.ttsProvider)
+      ? slot.ttsProvider
+      : "fast_stream";
+  const rawTtsModel =
+    slot.geminiModelTts?.trim() ||
+    process.env.GEMINI_MODEL_TTS?.trim() ||
+    "gemini-2.5-flash-preview-tts";
+  // Auto-upgrade legacy broken default model ID so existing DB slots immediately work
+  const ttsModel =
+    rawTtsModel === "gemini-3.8-flash-lite-tts"
+      ? "gemini-2.5-flash-preview-tts"
+      : rawTtsModel;
   if (slot.provider === "local-fallback") {
     return {
       enabled: false,
       apiKey: "",
+      openaiApiKey: "",
       sttModel: "gemini-3.1-flash-lite",
-      ttsModel: "gemini-3.8-flash-lite-tts",
+      ttsModel,
       ttsProvider,
     };
   }
   const apiKey =
     slot.geminiApiKey?.trim() || process.env.GEMINI_API_KEY?.trim() || "";
+  const openaiApiKey =
+    slot.openaiApiKey?.trim() || process.env.OPENAI_API_KEY?.trim() || "";
   return {
     enabled: Boolean(apiKey),
     apiKey,
+    openaiApiKey,
     sttModel:
       slot.geminiModelStt?.trim() ||
       process.env.GEMINI_MODEL_STT?.trim() ||
       "gemini-3.1-flash-lite",
-    ttsModel:
-      slot.geminiModelTts?.trim() ||
-      process.env.GEMINI_MODEL_TTS?.trim() ||
-      "gemini-3.8-flash-lite-tts",
+    ttsModel,
     ttsProvider,
   };
 }
@@ -1165,16 +1329,39 @@ export const activeOpenAiAudioConfig = activeGeminiAudioConfig;
 
 export function getPublicVoiceCapabilities() {
   const cfg = activeGeminiAudioConfig();
-  const activeCloudTtsProvider =
-    cfg.ttsProvider === "browser" || !cfg.enabled ? "browser" : "gemini";
+  let activeCloudTtsProvider: "gemini" | "openai" | "browser" = "browser";
+  if (cfg.ttsProvider === "browser") {
+    activeCloudTtsProvider = "browser";
+  } else if (cfg.ttsProvider === "openai") {
+    activeCloudTtsProvider = cfg.openaiApiKey ? "openai" : "browser";
+  } else if (cfg.ttsProvider === "gemini") {
+    activeCloudTtsProvider = cfg.apiKey ? "gemini" : "browser";
+  } else if (cfg.ttsProvider === "fast_stream") {
+    activeCloudTtsProvider = cfg.openaiApiKey
+      ? "openai"
+      : cfg.apiKey
+        ? "gemini"
+        : "browser";
+  } else {
+    // auto: prefer Gemini Native TTS -> OpenAI TTS -> browser
+    activeCloudTtsProvider = cfg.apiKey
+      ? "gemini"
+      : cfg.openaiApiKey
+        ? "openai"
+        : "browser";
+  }
+  const cloudAvailable = activeCloudTtsProvider !== "browser";
   return {
     ttsProvider: cfg.ttsProvider,
     activeCloudTtsProvider,
-    hasNativeVietnameseCloudTts: activeCloudTtsProvider === "gemini",
-    cloudTtsAvailable: activeCloudTtsProvider === "gemini",
+    hasNativeVietnameseCloudTts: cloudAvailable,
+    cloudTtsAvailable: cloudAvailable,
+    hasGeminiKey: Boolean(cfg.apiKey),
+    hasOpenAiKey: Boolean(cfg.openaiApiKey),
     sttModel: cfg.sttModel,
-    ttsModel: cfg.ttsModel,
-    provider: cfg.enabled ? "gemini" : "browser",
+    ttsModel:
+      activeCloudTtsProvider === "openai" ? "gpt-4o-mini-tts" : cfg.ttsModel,
+    provider: activeCloudTtsProvider,
   };
 }
 
@@ -1257,6 +1444,17 @@ export async function transcribeInterviewAudio(params: {
     const json = (await res.json().catch(() => ({}))) as any;
     if (!res.ok) {
       llmBreaker.recordFailure();
+      void recordPlatformError({
+        source: "LLM_ERROR",
+        severity: "HIGH",
+        errorCode: `LLM_STT_HTTP_${res.status}`,
+        title: `Voice STT (${model}) trả lỗi HTTP ${res.status}`,
+        message: `STT upstream HTTP ${res.status}`,
+        provider: "gemini",
+        model,
+        routePath: "/api/v1/interview/voice/transcribe",
+        httpStatus: res.status,
+      });
       return null;
     }
     const parts = Array.isArray(json?.candidates?.[0]?.content?.parts)
@@ -1277,8 +1475,18 @@ export async function transcribeInterviewAudio(params: {
       model,
       latencyMs: Math.max(1, Date.now() - startedAt),
     };
-  } catch {
+  } catch (err) {
     llmBreaker.recordFailure();
+    void recordPlatformError({
+      source: "LLM_ERROR",
+      severity: "HIGH",
+      errorCode: "LLM_STT_EXCEPTION",
+      title: `Voice STT (${model}) gặp ngoại lệ kết nối`,
+      message: err instanceof Error ? err.message : "STT request failed",
+      provider: "gemini",
+      model,
+      routePath: "/api/v1/interview/voice/transcribe",
+    });
     return null;
   }
 }
@@ -1490,9 +1698,291 @@ export async function extractImageLayoutWithGemini(params: {
   return null;
 }
 
+let lastTtsDiagnostic: { code: string; message: string; at: string } = {
+  code: "OK",
+  message: "",
+  at: "",
+};
+
+export function getLastTtsDiagnostic() {
+  return { ...lastTtsDiagnostic };
+}
+
+function recordTtsDiag(code: string, message: string) {
+  lastTtsDiagnostic = { code, message, at: new Date().toISOString() };
+  if (code && code !== "OK" && code !== "BROWSER_MODE") {
+    void recordPlatformError({
+      source: "LLM_ERROR",
+      severity: code === "NO_API_KEY" ? "MEDIUM" : "HIGH",
+      errorCode: `LLM_TTS_${code}`,
+      title: `Voice TTS lỗi (${code})`,
+      message: message || `TTS failed with code ${code}`,
+      provider: "tts",
+      routePath: "/api/v1/interview/voice/speak",
+    });
+  }
+}
+
+function sanitizeTtsInputText(raw: string): string {
+  return String(raw || "")
+    .replace(/[*_`#>~]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 700);
+}
+
+async function synthesizeWithGeminiTts(params: {
+  apiKey: string;
+  preferredModel: string;
+  voiceName: string;
+  cleanText: string;
+  timeoutMs: number;
+}): Promise<{ wavBuffer: Buffer; model: string } | null> {
+  const modelCandidates = [
+    ...new Set(
+      [
+        params.preferredModel,
+        "gemini-2.5-flash-preview-tts",
+        "gemini-3.1-flash-tts",
+        "gemini-3.8-flash-tts",
+      ].filter((m) => Boolean(m) && m !== "gemini-3.8-flash-lite-tts"),
+    ),
+  ];
+
+  // CRITICAL: Gemini TTS speaks EVERY character in `contents` verbatim.
+  // NEVER prepend meta-instructions ("Hãy đọc tự nhiên...") or they will be read out loud!
+  const spokenText = sanitizeTtsInputText(params.cleanText);
+  if (!spokenText) return null;
+
+  let lastStatus = 0;
+  let lastDetail = "";
+
+  for (const model of modelCandidates) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(params.apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: spokenText }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: params.voiceName },
+              },
+            },
+          },
+        }),
+        signal: AbortSignal.timeout(params.timeoutMs),
+      });
+      if (!res.ok) {
+        lastStatus = res.status;
+        const errJson = (await res.json().catch(() => ({}))) as any;
+        lastDetail = String(errJson?.error?.message || `HTTP ${res.status}`).slice(0, 180);
+        // On 404/400 (model not enabled on key), try next model cleanly WITHOUT tripping LLM circuit breaker
+        if (res.status === 404 || res.status === 400) continue;
+        if (res.status === 401 || res.status === 403) {
+          recordTtsDiag(
+            "INVALID_GEMINI_KEY",
+            "Gemini API Key không hợp lệ hoặc chưa bật quyền Generative Language API.",
+          );
+          return null;
+        }
+        if (res.status === 429) {
+          recordTtsDiag(
+            "GEMINI_QUOTA_EXCEEDED",
+            "Gemini API Key đã chạm hạn mức tốc độ/quota (HTTP 429). Vui lòng kiểm tra quota Google AI Studio hoặc gắn thêm OpenAI Key.",
+          );
+          return null;
+        }
+        continue;
+      }
+
+      const json = (await res.json().catch(() => ({}))) as any;
+      const parts = Array.isArray(json?.candidates?.[0]?.content?.parts)
+        ? json.candidates[0].content.parts
+        : [];
+      const audioPart = parts.find((p: any) => typeof p?.inlineData?.data === "string");
+      if (!audioPart) continue;
+
+      const rawBytes = Buffer.from(audioPart.inlineData.data, "base64");
+      if (rawBytes.length <= 256) continue;
+
+      const inlineMime = String(audioPart.inlineData.mimeType || "").toLowerCase();
+      const isAlreadyWav =
+        inlineMime.includes("wav") ||
+        (rawBytes.length >= 12 &&
+          rawBytes.subarray(0, 4).toString("ascii") === "RIFF" &&
+          rawBytes.subarray(8, 12).toString("ascii") === "WAVE");
+
+      let sampleRate = 24_000;
+      const rateMatch = inlineMime.match(/rate=(\d{4,6})/);
+      if (rateMatch) sampleRate = Number(rateMatch[1]) || 24_000;
+
+      const wavBuffer = isAlreadyWav ? rawBytes : wrapPcm16AsWav(rawBytes, sampleRate, 1);
+      recordTtsDiag("OK", "");
+      return { wavBuffer, model };
+    } catch (err) {
+      lastDetail = err instanceof Error ? err.message : "Network timeout";
+      continue;
+    }
+  }
+
+  recordTtsDiag(
+    lastStatus ? `GEMINI_HTTP_${lastStatus}` : "GEMINI_TTS_FAILED",
+    `Gemini TTS chưa tạo được âm thanh (${lastDetail || "Model chưa khả dụng trên API key"}).`,
+  );
+  return null;
+}
+
+async function synthesizeWithOpenAiTts(params: {
+  apiKey: string;
+  gender: "female" | "male";
+  speed: number;
+  cleanText: string;
+  timeoutMs: number;
+}): Promise<{ audio: Buffer; mimeType: string; model: string } | null> {
+  const voice = params.gender === "male" ? "onyx" : "nova";
+  const attempts: Array<{ model: string; body: Record<string, unknown> }> = [
+    {
+      model: "gpt-4o-mini-tts",
+      body: {
+        model: "gpt-4o-mini-tts",
+        voice,
+        input: params.cleanText,
+        speed: params.speed,
+        response_format: "mp3",
+        instructions:
+          "Đọc tự nhiên bằng tiếng Việt chuẩn, rõ ràng, ấm áp như chuyên gia phỏng vấn nhân sự.",
+      },
+    },
+    {
+      model: "tts-1",
+      body: {
+        model: "tts-1",
+        voice,
+        input: params.cleanText,
+        speed: params.speed,
+        response_format: "mp3",
+      },
+    },
+  ];
+
+  let lastDetail = "";
+  for (const att of attempts) {
+    try {
+      const res = await fetch("https://api.openai.com/v1/audio/speech", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${params.apiKey}`,
+        },
+        body: JSON.stringify(att.body),
+        signal: AbortSignal.timeout(params.timeoutMs),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => ({}))) as any;
+        lastDetail = String(errJson?.error?.message || `HTTP ${res.status}`).slice(0, 180);
+        if (res.status === 401 || res.status === 403) {
+          recordTtsDiag("INVALID_OPENAI_KEY", "OpenAI API Key không hợp lệ hoặc hết số dư.");
+          return null;
+        }
+        continue;
+      }
+      const arr = await res.arrayBuffer();
+      const buf = Buffer.from(arr);
+      if (buf.length > 256) {
+        recordTtsDiag("OK", "");
+        return { audio: buf, mimeType: "audio/mpeg", model: att.model };
+      }
+    } catch (err) {
+      lastDetail = err instanceof Error ? err.message : "Network timeout";
+    }
+  }
+
+  recordTtsDiag(
+    "OPENAI_TTS_FAILED",
+    `OpenAI TTS chưa phản hồi (${lastDetail || "lỗi kết nối"}).`,
+  );
+  return null;
+}
+
 /**
- * Pure Google Gemini Native TTS (gemini-3.8-flash-lite-tts — Top 1 Voice Arena Vietnamese)
- * with disk caching in STORAGE_ROOT/tts-cache/ so repeated interview questions cost $0.
+ * Smart Vietnamese sentence & clause splitter for ultra-low TTFA TTS pipelining.
+ * Guarantees Chunk 0 stays concise (<= firstMaxChars) so first audio plays in ~0.6-1.0s,
+ * while remaining sentences batch efficiently into chunks of <= nextMaxChars.
+ */
+export function splitVietnameseSpeechChunks(
+  rawText: string,
+  firstMaxChars = 95,
+  nextMaxChars = 220,
+): string[] {
+  const clean = String(rawText || "").replace(/\s+/g, " ").trim().slice(0, 700);
+  if (!clean) return [];
+  if (clean.length <= firstMaxChars) return [clean];
+
+  // Split at sentence boundaries first, then clauses if needed
+  const rawSentences = clean
+    .split(/(?<=[.?!;])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const chunks: string[] = [];
+  const pushWithCap = (segment: string, cap: number) => {
+    let rem = segment.trim();
+    while (rem.length > cap) {
+      // Prefer splitting on comma / colon / dash near cap
+      const slice = rem.slice(0, cap + 1);
+      let cut = Math.max(
+        slice.lastIndexOf(", "),
+        slice.lastIndexOf(": "),
+        slice.lastIndexOf(" - "),
+        slice.lastIndexOf(" – "),
+      );
+      if (cut < Math.floor(cap * 0.42)) {
+        cut = slice.lastIndexOf(" ");
+      }
+      if (cut < 12) cut = cap;
+      else cut = cut + 1;
+      chunks.push(rem.slice(0, cut).trim());
+      rem = rem.slice(cut).trim();
+    }
+    if (rem) chunks.push(rem);
+  };
+
+  for (const sent of rawSentences) {
+    if (chunks.length === 0) {
+      pushWithCap(sent, firstMaxChars);
+    } else {
+      const last = chunks[chunks.length - 1];
+      // Do NOT merge into chunk 0 so chunk 0 stays ultra-fast for TTFA!
+      if (chunks.length >= 2 && last.length + 1 + sent.length <= nextMaxChars) {
+        chunks[chunks.length - 1] = `${last} ${sent}`;
+      } else {
+        pushWithCap(sent, nextMaxChars);
+      }
+    }
+  }
+
+  return chunks.filter(Boolean).slice(0, 8);
+}
+
+export type SynthesizedSpeechResult = {
+  audio: Buffer;
+  mimeType: string;
+  provider: string;
+  model: string;
+  cacheHit: boolean;
+  latencyMs: number;
+};
+
+// Server-side singleflight coalescing: concurrent identical TTS requests share 1 upstream call
+const ttsInFlight = new Map<string, Promise<SynthesizedSpeechResult | null>>();
+
+/**
+ * Unified Vietnamese Cloud TTS (OpenAI MP3 Fast-Stream / Google Gemini Native TTS)
+ * with Singleflight deduplication & persistent 2,000-clip disk cache in STORAGE_ROOT/tts-cache/.
  */
 export async function synthesizeInterviewSpeech(params: {
   text: string;
@@ -1500,125 +1990,256 @@ export async function synthesizeInterviewSpeech(params: {
   speed?: number;
   timeoutMs?: number;
   skipCache?: boolean;
-}): Promise<{
-  audio: Buffer;
-  mimeType: string;
-  provider: string;
-  model: string;
-  cacheHit: boolean;
-  latencyMs: number;
-} | null> {
-  const cleanText = String(params.text || "").trim().slice(0, 700);
+}): Promise<SynthesizedSpeechResult | null> {
+  const cleanText = sanitizeTtsInputText(params.text);
   if (!cleanText) return null;
 
-  const rawVoice = String(params.voice || "female").toLowerCase();
-  const gender: "female" | "male" =
-    rawVoice === "male" || rawVoice === "onyx" || rawVoice === "puck"
-      ? "male"
-      : "female";
-  const voiceName = gender === "male" ? "Puck" : "Aoede";
+  // Miu Công Sở uses a consistent, natural Male voice across the entire platform
+  const gender: "male" = "male";
+  const voiceName = "Puck";
   const rawSpeed = Number(params.speed ?? 1.0);
   const speed = Number.isFinite(rawSpeed)
     ? Math.max(0.85, Math.min(1.25, Math.round(rawSpeed * 100) / 100))
     : 1.0;
 
   const cfg = activeGeminiAudioConfig();
-  if (cfg.ttsProvider === "browser") return null;
+  if (cfg.ttsProvider === "browser") {
+    recordTtsDiag("BROWSER_ONLY_MODE", "Quản trị viên đang đặt chế độ chỉ dùng giọng trình duyệt.");
+    return null;
+  }
+
+  if (process.env.AI_OFFLINE_MODE === "1") {
+    recordTtsDiag("OFFLINE_MODE", "Hệ thống đang chạy chế độ AI cục bộ (offline).");
+    return null;
+  }
 
   const startedAt = Date.now();
-  const model = cfg.ttsModel || "gemini-3.8-flash-lite-tts";
   const cacheDir = ttsCacheDir();
-  const providerCacheModel = `gemini:${model}:${voiceName}`;
-  const cacheKey = ttsCacheKey(providerCacheModel, gender, speed, cleanText);
-  const cachePath = resolve(cacheDir, `${cacheKey}.wav`);
+  const timeoutMs = params.timeoutMs ?? 20_000;
 
-  if (!params.skipCache && existsSync(cachePath)) {
-    try {
-      const audio = readFileSync(cachePath);
-      if (audio.length > 256) {
-        return {
-          audio,
-          mimeType: "audio/wav",
-          provider: "tts-cache",
-          model,
-          cacheHit: true,
-          latencyMs: Math.max(1, Date.now() - startedAt),
-        };
+  const preferOrder: Array<"gemini" | "openai"> =
+    cfg.ttsProvider === "openai"
+      ? ["openai"]
+      : cfg.ttsProvider === "gemini"
+        ? ["gemini"]
+        : cfg.ttsProvider === "fast_stream"
+          ? ["openai", "gemini"]
+          : ["gemini", "openai"];
+
+  const availableProviders = preferOrder.filter((p) =>
+    p === "gemini" ? Boolean(cfg.apiKey) : Boolean(cfg.openaiApiKey),
+  );
+  if (availableProviders.length === 0) {
+    recordTtsDiag(
+      "NO_API_KEY",
+      "Chưa gắn Google Gemini API Key hoặc OpenAI API Key trong /admin → Dữ liệu & API AI.",
+    );
+    return null;
+  }
+
+  // 1. Check persistent disk cache first across available providers (v3 busts legacy clips)
+  for (const prov of availableProviders) {
+    const ext = prov === "openai" ? "mp3" : "wav";
+    const mime = prov === "openai" ? "audio/mpeg" : "audio/wav";
+    const cacheTag =
+      prov === "openai" ? `openai-v3:tts:${gender}` : `gemini-v3:${cfg.ttsModel}:${voiceName}`;
+    const cacheKey = ttsCacheKey(cacheTag, gender, speed, cleanText);
+    const cachePath = resolve(cacheDir, `${cacheKey}.${ext}`);
+    if (!params.skipCache && existsSync(cachePath)) {
+      try {
+        const audio = readFileSync(cachePath);
+        if (audio.length > 256) {
+          recordTtsDiag("OK", "");
+          return {
+            audio,
+            mimeType: mime,
+            provider: "tts-cache",
+            model: prov === "openai" ? "gpt-4o-mini-tts" : cfg.ttsModel,
+            cacheHit: true,
+            latencyMs: Math.max(1, Date.now() - startedAt),
+          };
+        }
+      } catch {
+        // fall through to live synth
       }
-    } catch {
-      // Fall through to live generation
     }
   }
 
-  if (process.env.AI_OFFLINE_MODE === "1" || !cfg.enabled || llmBreaker.isOpen()) {
+  // 2. Singleflight coalescing for identical concurrent synthesis requests
+  const flightKey = ttsCacheKey(
+    `flight-v3:${availableProviders.join(",")}:${cfg.ttsModel}`,
+    gender,
+    speed,
+    cleanText,
+  );
+  if (!params.skipCache && ttsInFlight.has(flightKey)) {
+    return ttsInFlight.get(flightKey)!;
+  }
+
+  const runLive = (async (): Promise<SynthesizedSpeechResult | null> => {
+    for (const prov of availableProviders) {
+      if (prov === "openai" && cfg.openaiApiKey) {
+        const oa = await synthesizeWithOpenAiTts({
+          apiKey: cfg.openaiApiKey,
+          gender,
+          speed,
+          cleanText,
+          timeoutMs,
+        });
+        if (oa) {
+          const cacheKey = ttsCacheKey(`openai-v3:tts:${gender}`, gender, speed, cleanText);
+          const cachePath = resolve(cacheDir, `${cacheKey}.mp3`);
+          try {
+            mkdirSync(cacheDir, { recursive: true });
+            writeFileSync(cachePath, oa.audio);
+            pruneTtsCache(cacheDir, 2000);
+          } catch {
+            // non-blocking cache write
+          }
+          return {
+            audio: oa.audio,
+            mimeType: oa.mimeType,
+            provider: "openai",
+            model: oa.model,
+            cacheHit: false,
+            latencyMs: Math.max(1, Date.now() - startedAt),
+          };
+        }
+      }
+
+      if (prov === "gemini" && cfg.apiKey) {
+        const gem = await synthesizeWithGeminiTts({
+          apiKey: cfg.apiKey,
+          preferredModel: cfg.ttsModel,
+          voiceName,
+          cleanText,
+          timeoutMs,
+        });
+        if (gem) {
+          const cacheKey = ttsCacheKey(`gemini-v3:${cfg.ttsModel}:${voiceName}`, gender, speed, cleanText);
+          const cachePath = resolve(cacheDir, `${cacheKey}.wav`);
+          try {
+            mkdirSync(cacheDir, { recursive: true });
+            writeFileSync(cachePath, gem.wavBuffer);
+            pruneTtsCache(cacheDir, 2000);
+          } catch {
+            // non-blocking cache write
+          }
+          return {
+            audio: gem.wavBuffer,
+            mimeType: "audio/wav",
+            provider: "gemini",
+            model: gem.model,
+            cacheHit: false,
+            latencyMs: Math.max(1, Date.now() - startedAt),
+          };
+        }
+      }
+    }
     return null;
+  })();
+
+  if (!params.skipCache) {
+    ttsInFlight.set(flightKey, runLive);
+    runLive.finally(() => ttsInFlight.delete(flightKey)).catch(() => {});
   }
 
-  const timeoutMs = params.timeoutMs ?? 18_000;
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: cleanText }] }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName },
-            },
-          },
-        },
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    if (!res.ok) {
-      llmBreaker.recordFailure();
-      return null;
+  return runLive;
+}
+
+/**
+ * Parallel bounded-concurrency TTS batch synthesizer for sentence chunks & bank pre-warming.
+ */
+export async function synthesizeInterviewSpeechBatch(params: {
+  texts: string[];
+  voice?: string;
+  speed?: number;
+  concurrency?: number;
+  skipCache?: boolean;
+}): Promise<{
+  chunks: Array<{
+    index: number;
+    text: string;
+    result: SynthesizedSpeechResult | null;
+  }>;
+  totalLatencyMs: number;
+}> {
+  const startedAt = Date.now();
+  const list = params.texts
+    .map((t) => String(t || "").trim().slice(0, 700))
+    .filter(Boolean)
+    .slice(0, 12);
+  const concurrency = Math.max(1, Math.min(3, Number(params.concurrency || 2)));
+  const out: Array<{ index: number; text: string; result: SynthesizedSpeechResult | null }> =
+    new Array(list.length);
+
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < list.length) {
+      const idx = cursor++;
+      const text = list[idx];
+      const result = await synthesizeInterviewSpeech({
+        text,
+        voice: params.voice,
+        speed: params.speed,
+        skipCache: params.skipCache,
+      }).catch(() => null);
+      out[idx] = { index: idx, text, result };
     }
-    const json = (await res.json().catch(() => ({}))) as any;
-    const parts = Array.isArray(json?.candidates?.[0]?.content?.parts)
-      ? json.candidates[0].content.parts
-      : [];
-    const audioPart = parts.find((p: any) => typeof p?.inlineData?.data === "string");
-    if (!audioPart) return null;
+  };
 
-    const rawBytes = Buffer.from(audioPart.inlineData.data, "base64");
-    if (rawBytes.length <= 256) return null;
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, list.length) }, () => worker()),
+  );
 
-    const inlineMime = String(audioPart.inlineData.mimeType || "").toLowerCase();
-    const isAlreadyWav =
-      inlineMime.includes("wav") ||
-      (rawBytes.length >= 12 &&
-        rawBytes.subarray(0, 4).toString("ascii") === "RIFF" &&
-        rawBytes.subarray(8, 12).toString("ascii") === "WAVE");
+  return {
+    chunks: out,
+    totalLatencyMs: Math.max(1, Date.now() - startedAt),
+  };
+}
 
-    let sampleRate = 24_000;
-    const rateMatch = inlineMime.match(/rate=(\d{4,6})/);
-    if (rateMatch) sampleRate = Number(rateMatch[1]) || 24_000;
-
-    const wavBuffer = isAlreadyWav ? rawBytes : wrapPcm16AsWav(rawBytes, sampleRate, 1);
-    llmBreaker.recordSuccess();
-    try {
-      mkdirSync(cacheDir, { recursive: true });
-      writeFileSync(cachePath, wavBuffer);
-      pruneTtsCache(cacheDir, 150);
-    } catch {
-      // Non-blocking cache write
-    }
+export async function testActiveTtsConnection(): Promise<{
+  ok: boolean;
+  provider: string;
+  model: string;
+  latencyMs: number;
+  mimeType?: string;
+  audioBase64?: string;
+  errorCode?: string;
+  message: string;
+}> {
+  const startedAt = Date.now();
+  const sampleText =
+    "Xin chào, mình là Miu Công Sở của HMB Life. Chúc bạn có một buổi phỏng vấn thật tự tin và đạt điểm cao!";
+  const res = await synthesizeInterviewSpeech({
+    text: sampleText,
+    voice: "male",
+    speed: 1.0,
+    skipCache: true,
+    timeoutMs: 22_000,
+  });
+  if (!res) {
+    const diag = getLastTtsDiagnostic();
     return {
-      audio: wavBuffer,
-      mimeType: "audio/wav",
-      provider: "gemini",
-      model,
-      cacheHit: false,
+      ok: false,
+      provider: activeGeminiAudioConfig().ttsProvider,
+      model: activeGeminiAudioConfig().ttsModel,
       latencyMs: Math.max(1, Date.now() - startedAt),
+      errorCode: diag.code,
+      message:
+        diag.message ||
+        "Không tạo được âm thanh tiếng Việt. Vui lòng kiểm tra Gemini API Key hoặc OpenAI API Key.",
     };
-  } catch {
-    llmBreaker.recordFailure();
-    return null;
   }
+  return {
+    ok: true,
+    provider: res.provider,
+    model: res.model,
+    latencyMs: res.latencyMs,
+    mimeType: res.mimeType,
+    audioBase64: res.audio.toString("base64"),
+    message: `Phát giọng Tiếng Việt thành công qua ${res.provider.toUpperCase()} (${res.model}) trong ${res.latencyMs}ms!`,
+  };
 }
 
 export const synthesizeSpeechWithOpenAi = synthesizeInterviewSpeech;

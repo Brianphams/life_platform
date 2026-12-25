@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import {
   BadRequestException,
   Body,
@@ -16,12 +17,26 @@ import { Database, type Row } from "./database.js";
 import { actor, bearerToken } from "./access.js";
 import { Identity, email, type Session } from "./identity.js";
 import { extractClientIp, isAllowedOrigin } from "./security.js";
+import { resolveMailConfig } from "./mailer.js";
+import { issueEmailOtp, verifyAndConsumeEmailOtp, type OtpPurpose } from "./otp.js";
+import {
+  buildGoogleAuthorizeUrl,
+  createPkcePair,
+  decodeOAuthTxCookie,
+  encodeOAuthTxCookie,
+  exchangeGoogleCodeForProfile,
+  resolveGoogleOAuthConfig,
+  sanitizePostLoginRedirect,
+} from "./google-oauth.js";
 
 type Request = {
   headers: Record<string, string | string[] | undefined>;
   socket: { remoteAddress?: string };
 };
-type Response = { cookie(name: string, value: string, options: Row): void };
+type Response = {
+  cookie(name: string, value: string, options: Row): void;
+  redirect(statusOrUrl: number | string, url?: string): void;
+};
 export function cookies(request: Request): Record<string, string> {
   const source = request.headers.cookie;
   if (typeof source !== "string") return {};
@@ -115,6 +130,191 @@ export class IdentityController {
     const token = this.service().csrf();
     this.cookie(response, "csrf_token", token, 3600000, false);
     return { csrfToken: token };
+  }
+  @Get("providers") async providers() {
+    const [googleCfg, mailCfg] = await Promise.all([
+      resolveGoogleOAuthConfig(this.db),
+      resolveMailConfig(this.db),
+    ]);
+    return {
+      google: googleCfg.configured,
+      emailOtp: mailCfg.provider !== "none",
+      mailProvider: mailCfg.provider,
+    };
+  }
+  @Post("otp/request") async requestOtp(
+    @Req() request: Request,
+    @Body() input: Row,
+  ) {
+    const service = await this.mutation(request, true);
+    const rawPurpose = String(input.purpose || "REGISTER_VERIFY").trim().toUpperCase();
+    if (!["REGISTER_VERIFY", "LOGIN_OTP", "RESET_PASSWORD"].includes(rawPurpose)) {
+      throw new BadRequestException("Mục đích OTP không hợp lệ.");
+    }
+    const purpose = rawPurpose as OtpPurpose;
+    const token = bearerToken(request) || cookies(request).access_token || "";
+    let targetEmail = "";
+    let userId: string | null = null;
+
+    if (purpose === "REGISTER_VERIFY" && token && !input.email) {
+      const current = await service.current(token);
+      targetEmail = email(current.email);
+      userId = String(current.id);
+    } else {
+      targetEmail = email(input.email);
+      const user = await this.db.one(
+        "SELECT id, deleted_at AS deletedAt, suspended_at AS suspendedAt FROM users WHERE email=? LIMIT 1",
+        [targetEmail],
+      );
+      if (purpose === "LOGIN_OTP") {
+        if (!user || user.deletedAt || user.suspendedAt) {
+          throw new BadRequestException("Email này chưa đăng ký tài khoản trên HMB Life.");
+        }
+        userId = String(user.id);
+      } else if (purpose === "REGISTER_VERIFY") {
+        if (!user || user.deletedAt) {
+          throw new BadRequestException("Không tìm thấy tài khoản gắn với email này.");
+        }
+        userId = String(user.id);
+      } else if (purpose === "RESET_PASSWORD") {
+        if (!user || user.deletedAt) {
+          // Do not reveal account existence on forgot-password
+          return {
+            ok: true,
+            maskedEmail: targetEmail.replace(/(^..).*(@.*$)/, "$1***$2"),
+            expiresInSeconds: 600,
+            resendAfterSeconds: 45,
+            message: "Nếu tài khoản tồn tại, mã OTP 6 số đã được gửi tới email của bạn.",
+          };
+        }
+        userId = String(user.id);
+      }
+    }
+
+    const res = await issueEmailOtp(this.db, {
+      email: targetEmail,
+      purpose,
+      userId,
+      ipAddress: extractClientIp(request),
+    });
+    return {
+      ...res,
+      message: `Đã gửi mã OTP 6 số tới ${res.maskedEmail}. Vui lòng kiểm tra hộp thư đến hoặc thư mục Spam.`,
+    };
+  }
+  @Post("otp/verify") async verifyOtp(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+    @Body() input: Row,
+  ) {
+    const isMobile = this.isNativeMobileClient(request, true);
+    const service = await this.mutation(request, true);
+    const rawPurpose = String(input.purpose || "REGISTER_VERIFY").trim().toUpperCase();
+    if (!["REGISTER_VERIFY", "LOGIN_OTP", "RESET_PASSWORD"].includes(rawPurpose)) {
+      throw new BadRequestException("Mục đích OTP không hợp lệ.");
+    }
+    const purpose = rawPurpose as OtpPurpose;
+    const token = bearerToken(request) || cookies(request).access_token || "";
+    let targetEmail = "";
+    if (purpose === "REGISTER_VERIFY" && token && !input.email) {
+      targetEmail = email((await service.current(token)).email);
+    } else {
+      targetEmail = email(input.email);
+    }
+
+    const verified = await verifyAndConsumeEmailOtp(this.db, {
+      email: targetEmail,
+      purpose,
+      code: input.code ?? input.otp,
+    });
+
+    if (purpose === "REGISTER_VERIFY") {
+      return service.markEmailVerified(verified.email);
+    }
+    if (purpose === "LOGIN_OTP") {
+      return this.session(
+        response,
+        await service.loginByVerifiedEmail(verified.email),
+        isMobile,
+      );
+    }
+    await service.resetPasswordByVerifiedEmail(verified.email, input.password);
+    for (const name of ["access_token", "refresh_token"]) {
+      this.cookie(response, name, "", 0);
+    }
+    return { ok: true, message: "Đã đặt lại mật khẩu thành công. Bạn có thể đăng nhập ngay." };
+  }
+  @Get("google/start") async googleStart(
+    @Query("next") nextPath = "/feed",
+    @Res() response: Response,
+  ) {
+    const cfg = await resolveGoogleOAuthConfig(this.db);
+    if (!cfg.configured) {
+      response.redirect(302, "/auth/sign-in?oauthError=google_not_configured");
+      return;
+    }
+    const state = randomBytes(24).toString("base64url");
+    const nonce = randomBytes(24).toString("base64url");
+    const { verifier, challenge } = createPkcePair();
+    const safeNext = sanitizePostLoginRedirect(nextPath);
+    const txCookie = encodeOAuthTxCookie({
+      state,
+      nonce,
+      verifier,
+      next: safeNext,
+      exp: Date.now() + 10 * 60_000,
+    });
+    this.cookie(response, "oauth_tx", txCookie, 10 * 60_000, true);
+    const authorizeUrl = buildGoogleAuthorizeUrl({
+      clientId: cfg.clientId,
+      callbackUrl: cfg.callbackUrl,
+      state,
+      nonce,
+      codeChallenge: challenge,
+    });
+    response.redirect(302, authorizeUrl);
+  }
+  @Get("google/callback") async googleCallback(
+    @Req() request: Request,
+    @Query("code") code = "",
+    @Query("state") state = "",
+    @Query("error") oauthError = "",
+    @Res() response: Response,
+  ) {
+    // Always clear one-time OAuth transaction cookie immediately
+    const rawTx = cookies(request).oauth_tx;
+    this.cookie(response, "oauth_tx", "", 0, true);
+
+    if (oauthError) {
+      response.redirect(302, "/auth/sign-in?oauthError=google_cancelled");
+      return;
+    }
+    const tx = decodeOAuthTxCookie(rawTx);
+    if (!tx || !code || !state || tx.state !== state) {
+      response.redirect(302, "/auth/sign-in?oauthError=google_state_invalid");
+      return;
+    }
+    const cfg = await resolveGoogleOAuthConfig(this.db);
+    if (!cfg.configured) {
+      response.redirect(302, "/auth/sign-in?oauthError=google_not_configured");
+      return;
+    }
+    try {
+      const profile = await exchangeGoogleCodeForProfile({
+        code,
+        codeVerifier: tx.verifier,
+        expectedNonce: tx.nonce,
+        config: cfg,
+      });
+      const session = await this.service().loginWithGoogle(profile);
+      this.session(response, session, false);
+      response.redirect(302, tx.next || "/feed");
+    } catch (err) {
+      console.error(
+        `[OAUTH_GOOGLE_ERROR] ${err instanceof Error ? err.message.slice(0, 140) : "unknown"}`,
+      );
+      response.redirect(302, "/auth/sign-in?oauthError=google_failed");
+    }
   }
   @Get("handle-check") async handleCheck(
     @Query("handle") handle = "",

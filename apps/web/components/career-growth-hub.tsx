@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BookmarkSimple,
@@ -21,6 +21,7 @@ import {
   Trophy,
 } from "@phosphor-icons/react";
 import { accountRequest } from "../lib/account";
+import { formatDotNumber } from "../lib/format";
 import { EduStudioPlayer } from "./edu-studio-player";
 import { MockInterviewStudio } from "./mock-interview-studio";
 import { OnboardingCoachWidget } from "./onboarding-coach-widget";
@@ -231,6 +232,16 @@ export function CareerGrowthHub() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [savedOnly, setSavedOnly] = useState<boolean>(false);
   const [loadingQs, setLoadingQs] = useState<boolean>(false);
+  const questionQueryCacheRef = useRef<
+    Map<
+      string,
+      {
+        items: InterviewQuestion[];
+        pagination: { page: number; total: number; totalPages: number };
+        ts: number;
+      }
+    >
+  >(new Map());
 
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -306,28 +317,51 @@ export function CareerGrowthHub() {
   }, [loadBase]);
 
   const loadQuestions = useCallback(async () => {
+    const params = new URLSearchParams();
+    if (industry) params.set("industry", industry);
+    if (level) params.set("level", level);
+    if (questionType) params.set("questionType", questionType);
+    if (searchQ.trim()) params.set("q", searchQ.trim());
+    params.set("page", String(savedOnly ? 1 : page));
+    params.set("limit", String(savedOnly ? 50 : 12));
+
+    const cacheKey = params.toString();
+    const cached = questionQueryCacheRef.current.get(cacheKey);
+    if (cached && Date.now() - cached.ts < 90_000) {
+      setQuestions(cached.items);
+      setPagination(cached.pagination);
+      if (cached.items.length > 0) {
+        setExpandedIds((prev) =>
+          Object.keys(prev).length ? prev : { [cached.items[0].id]: true },
+        );
+      }
+      setLoadingQs(false);
+      return;
+    }
+
     setLoadingQs(true);
     try {
-      const params = new URLSearchParams();
-      if (industry) params.set("industry", industry);
-      if (level) params.set("level", level);
-      if (questionType) params.set("questionType", questionType);
-      if (searchQ.trim()) params.set("q", searchQ.trim());
-      params.set("page", String(savedOnly ? 1 : page));
-      params.set("limit", String(savedOnly ? 50 : 12));
-
-      const res = await fetch(`/api/v1/interview/questions?${params.toString()}`, {
+      const res = await fetch(`/api/v1/interview/questions?${cacheKey}`, {
         cache: "no-store",
       });
       if (!res.ok) throw new Error("Không tải được bộ câu hỏi phỏng vấn.");
       const data = await res.json();
       const items: InterviewQuestion[] = Array.isArray(data?.items) ? data.items : [];
-      setQuestions(items);
-      setPagination({
+      const nextPagination = {
         page: Number(data?.pagination?.page || 1),
         total: Number(data?.pagination?.total || items.length),
         totalPages: Number(data?.pagination?.totalPages || 1),
+      };
+      if (questionQueryCacheRef.current.size > 60) {
+        questionQueryCacheRef.current.clear();
+      }
+      questionQueryCacheRef.current.set(cacheKey, {
+        items,
+        pagination: nextPagination,
+        ts: Date.now(),
       });
+      setQuestions(items);
+      setPagination(nextPagination);
       if (items.length > 0) {
         setExpandedIds((prev) =>
           Object.keys(prev).length ? prev : { [items[0].id]: true },
@@ -341,11 +375,12 @@ export function CareerGrowthHub() {
   }, [industry, level, questionType, searchQ, page, savedOnly]);
 
   useEffect(() => {
+    const delay = searchQ.trim() ? 140 : 0;
     const timer = window.setTimeout(() => {
       void loadQuestions();
-    }, 180);
+    }, delay);
     return () => window.clearTimeout(timer);
-  }, [loadQuestions]);
+  }, [loadQuestions, searchQ]);
 
   function toggleSaved(id: string) {
     setSavedIds((prev) => {
@@ -464,12 +499,8 @@ export function CareerGrowthHub() {
       <header className="portal-header">
         <div className="portal-title-row">
           <div>
-            <p className="eyebrow">PHÁT TRIỂN SỰ NGHIỆP</p>
-            <h1 className="portal-title">Luyện phỏng vấn & Bồi dưỡng kỹ năng</h1>
-            <p className="portal-desc">
-              Ôn tập ngân hàng câu hỏi phỏng vấn chuẩn hóa theo 8 ngành nghề và 5 cấp bậc,
-              học bù kỹ năng thực chiến và theo dõi lộ trình hội nhập sau nhận việc.
-            </p>
+            <p className="eyebrow">PHỎNG VẤN &amp; KỸ NĂNG</p>
+            <h1 className="portal-title">Luyện phỏng vấn &amp; Bồi dưỡng kỹ năng</h1>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Link className="btn btn-primary" href="/ai-coach">
@@ -499,66 +530,145 @@ export function CareerGrowthHub() {
       )}
 
       {insights && (
-        <div className="portal-kpi-grid" style={{ marginBottom: 20 }}>
-          <div className="portal-kpi-card">
-            <div className="kpi-header">Chỉ số sẵn sàng ứng tuyển</div>
-            <div className="kpi-val">{insights.readiness}%</div>
+        <section aria-label="Tổng quan tiến độ" className="st-kpi-grid-4" style={{ marginBottom: 20 }}>
+          <div className="st-kpi-card">
+            <div className="st-kpi-head">
+              <span>Chỉ số sẵn sàng ứng tuyển</span>
+              <span className="st-kpi-icon emerald">
+                <Lightning size={17} weight="fill" />
+              </span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="st-kpi-val-row">
+                <span className="st-kpi-val">{insights.readiness}%</span>
+                <span className="st-kpi-sub" style={{ color: "var(--st-emerald)" }}>Mục tiêu 75%</span>
+              </div>
+              <div style={{ width: "100%", height: 7, borderRadius: 9999, background: "var(--st-muted)", overflow: "hidden" }}>
+                <div
+                  style={{
+                    height: "100%",
+                    width: `${Math.min(100, Math.max(0, insights.readiness))}%`,
+                    borderRadius: 9999,
+                    background: "var(--st-emerald)",
+                  }}
+                />
+              </div>
+            </div>
           </div>
-          <div className="portal-kpi-card">
-            <div className="kpi-header">Ngân hàng câu hỏi chuẩn hóa</div>
-            <div className="kpi-val">{catalog?.totalQuestions || 120}</div>
+
+          <div className="st-kpi-card">
+            <div className="st-kpi-head">
+              <span>Ngân hàng câu hỏi chuẩn hóa</span>
+              <span className="st-kpi-icon sky">
+                <ChatsCircle size={17} weight="fill" />
+              </span>
+            </div>
+            <div className="st-kpi-val-row">
+              <span className="st-kpi-val">{formatDotNumber(catalog?.totalQuestions || 120)}</span>
+              <span className="st-kpi-sub">8 ngành · 5 cấp bậc</span>
+            </div>
           </div>
-          <div className="portal-kpi-card">
-            <div className="kpi-header">Khóa kỹ năng đa ngành</div>
-            <div className="kpi-val">{allCourses.length}</div>
+
+          <div className="st-kpi-card">
+            <div className="st-kpi-head">
+              <span>Khóa kỹ năng đa ngành</span>
+              <span className="st-kpi-icon amber">
+                <GraduationCap size={17} weight="fill" />
+              </span>
+            </div>
+            <div className="st-kpi-val-row">
+              <span className="st-kpi-val">{formatDotNumber(allCourses.length)}</span>
+              <span className="st-kpi-sub">Bài học 5 phút thực chiến</span>
+            </div>
           </div>
-          <div className="portal-kpi-card">
-            <div className="kpi-header">Lộ trình hội nhập</div>
-            <div className="kpi-val">{onboardings.length}</div>
+
+          <div className="st-kpi-card">
+            <div className="st-kpi-head">
+              <span>Lộ trình hội nhập</span>
+              <span className="st-kpi-icon muted">
+                <RocketLaunch size={17} weight="fill" />
+              </span>
+            </div>
+            <div className="st-kpi-val-row">
+              <span className="st-kpi-val">{formatDotNumber(onboardings.length)}</span>
+              <span className="st-kpi-sub">Kế hoạch 30–60–90 ngày</span>
+            </div>
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="ciq-tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "interview"}
-          className={tab === "interview" ? "is-active" : ""}
-          onClick={() => setTab("interview")}
-        >
-          <ChatsCircle size={17} /> Luyện phỏng vấn ({catalog?.totalQuestions || 120})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "edu"}
-          className={tab === "edu" ? "is-active" : ""}
-          onClick={() => setTab("edu")}
-        >
-          <GraduationCap size={17} /> Học & Kỹ năng ({allCourses.length})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "onboarding"}
-          className={tab === "onboarding" ? "is-active" : ""}
-          onClick={() => setTab("onboarding")}
-        >
-          <RocketLaunch size={17} /> Hội nhập 30-60-90 ngày ({onboardings.length})
-        </button>
-      </div>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          marginBottom: 18,
+        }}
+      >
+        <div role="tablist" aria-label="Khu vực phát triển" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "interview"}
+            className={tab === "interview" ? "st-btn st-btn-primary st-tabular" : "st-btn st-btn-secondary st-tabular"}
+            onClick={() => setTab("interview")}
+          >
+            <ChatsCircle size={17} /> Luyện phỏng vấn ({formatDotNumber(catalog?.totalQuestions || 120)})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "edu"}
+            className={tab === "edu" ? "st-btn st-btn-primary st-tabular" : "st-btn st-btn-secondary st-tabular"}
+            onClick={() => setTab("edu")}
+          >
+            <GraduationCap size={17} /> Học &amp; Kỹ năng ({formatDotNumber(allCourses.length)})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "onboarding"}
+            className={tab === "onboarding" ? "st-btn st-btn-primary st-tabular" : "st-btn st-btn-secondary st-tabular"}
+            onClick={() => setTab("onboarding")}
+          >
+            <RocketLaunch size={17} /> Hội nhập 30–60–90 ngày ({formatDotNumber(onboardings.length)})
+          </button>
+        </div>
 
-      {/* TAB 1: LUYỆN PHỎNG VẤN ĐA NGÀNH × 5 CẤP BẬC */}
-      {tab === "interview" && (
-        <div>
-          <div className="ciq-mode-switch" role="tablist" aria-label="Chế độ luyện phỏng vấn">
+        {tab === "interview" && (
+          <div
+            role="tablist"
+            aria-label="Chế độ luyện phỏng vấn"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              padding: 4,
+              borderRadius: 9999,
+              background: "var(--st-card)",
+              border: "1px solid var(--st-line)",
+              boxShadow: "var(--st-shadow-sm)",
+            }}
+          >
             <button
               type="button"
               role="tab"
               aria-selected={interviewMode === "mock"}
-              className={interviewMode === "mock" ? "is-active" : ""}
               onClick={() => setInterviewMode("mock")}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "6px 14px",
+                borderRadius: 9999,
+                border: 0,
+                cursor: "pointer",
+                fontSize: 12,
+                fontWeight: 700,
+                background: interviewMode === "mock" ? "var(--st-emerald-soft)" : "transparent",
+                color: interviewMode === "mock" ? "var(--st-emerald)" : "var(--st-ink-2)",
+              }}
             >
               <PlayCircle size={15} weight="fill" /> Phỏng vấn thử cá nhân hóa
             </button>
@@ -566,12 +676,30 @@ export function CareerGrowthHub() {
               type="button"
               role="tab"
               aria-selected={interviewMode === "bank"}
-              className={interviewMode === "bank" ? "is-active" : ""}
               onClick={() => setInterviewMode("bank")}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "6px 14px",
+                borderRadius: 9999,
+                border: 0,
+                cursor: "pointer",
+                fontSize: 12,
+                fontWeight: 700,
+                background: interviewMode === "bank" ? "var(--st-emerald-soft)" : "transparent",
+                color: interviewMode === "bank" ? "var(--st-emerald)" : "var(--st-ink-2)",
+              }}
             >
-              <BookOpen size={15} /> Ngân hàng {catalog?.totalQuestions || 120} câu hỏi mẫu
+              <BookOpen size={15} /> Ngân hàng {formatDotNumber(catalog?.totalQuestions || 120)} câu hỏi mẫu
             </button>
           </div>
+        )}
+      </div>
+
+      {/* TAB 1: LUYỆN PHỎNG VẤN ĐA NGÀNH × 5 CẤP BẬC */}
+      {tab === "interview" && (
+        <div>
 
           {interviewMode === "mock" && (
             <MockInterviewStudio
@@ -832,7 +960,7 @@ export function CareerGrowthHub() {
                 <div className="ciq-pagination">
                   <span>
                     Hiển thị trang <strong>{pagination.page}</strong> / {pagination.totalPages} (
-                    {pagination.total} câu hỏi phù hợp)
+                    {formatDotNumber(pagination.total)} câu hỏi phù hợp)
                   </span>
                   <div className="ciq-pagination-actions">
                     <button
@@ -983,7 +1111,7 @@ export function CareerGrowthHub() {
                     className={`ciq-pill ${eduCategory === "ALL" ? "is-active" : ""}`}
                     onClick={() => setEduCategory("ALL")}
                   >
-                    Tất cả khóa học ({allCourses.length})
+                    Tất cả khóa học ({formatDotNumber(allCourses.length)})
                   </button>
                   {(catalog?.industries || []).map((ind) => (
                     <button

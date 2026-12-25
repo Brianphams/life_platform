@@ -16,6 +16,11 @@ import {
 } from "@nestjs/common";
 import { Database, type Row } from "./database.js";
 import { actor, type Request } from "./access.js";
+import {
+  assertUploadNotThrottled,
+  inspectUploadedImage,
+  logUploadSecurityBlock,
+} from "./upload-security.js";
 
 const maximum = 2 * 1024 * 1024;
 const mediaPath = (key: string) => `/api/v1/files/media/${key}`;
@@ -26,6 +31,11 @@ export class MediaController {
 
   @Post() async upload(@Req() request: Request, @Body() input: Row) {
     const user = await actor(this.db, request, true);
+    try {
+      assertUploadNotThrottled(user.id);
+    } catch (e) {
+      throw new BadRequestException(e instanceof Error ? e.message : "Tạm khóa tải ảnh.");
+    }
     if (
       typeof input.contentBase64 !== "string" ||
       input.contentBase64.length > 2_800_000
@@ -44,20 +54,19 @@ export class MediaController {
       bytes.toString("base64") !== match[2]
     )
       throw new BadRequestException("Ảnh không hợp lệ hoặc vượt quá 2 MB.");
-    const mime = match[1];
-    const valid =
-      mime === "image/jpeg"
-        ? bytes.length > 4 &&
-          bytes[0] === 0xff &&
-          bytes[1] === 0xd8 &&
-          bytes[2] === 0xff
-        : mime === "image/png"
-          ? bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))
-          : bytes.length > 12 &&
-            bytes.toString("ascii", 0, 4) === "RIFF" &&
-            bytes.toString("ascii", 8, 12) === "WEBP";
-    if (!valid)
-      throw new BadRequestException("Nội dung ảnh không đúng định dạng.");
+    const mime = match[1] as "image/jpeg" | "image/png" | "image/webp";
+    const inspection = inspectUploadedImage(bytes, mime);
+    if (!inspection.safe) {
+      await logUploadSecurityBlock(this.db, {
+        userId: user.id,
+        endpoint: "POST /api/v1/files/media",
+        fileName: typeof input.fileName === "string" ? input.fileName : undefined,
+        result: inspection,
+      });
+      throw new BadRequestException(
+        inspection.reason || "Nội dung ảnh không đúng định dạng hoặc không an toàn.",
+      );
+    }
     const extension = mime === "image/jpeg" ? "jpg" : mime.split("/")[1];
     const key = `${randomUUID()}.${extension}`;
     await this.db.transaction(async (db) => {
@@ -100,7 +109,7 @@ export class MediaController {
     if (!file || !String(file.mimeType).startsWith("image/"))
       throw new NotFoundException();
     const url = mediaPath(key);
-    const [profile, post] = await Promise.all([
+    const [profile, post, jobRef] = await Promise.all([
       this.db.one(
         "SELECT user_id FROM user_profiles WHERE avatar_url=? OR cover_url=? LIMIT 1",
         [url, url],
@@ -109,10 +118,16 @@ export class MediaController {
         "SELECT id FROM posts WHERE deleted_at IS NULL AND JSON_CONTAINS(media_urls, JSON_QUOTE(?)) LIMIT 1",
         [url],
       ),
+      this.db
+        .one(
+          "SELECT id FROM jobs WHERE status='ACTIVE' AND JSON_CONTAINS(media_urls, JSON_QUOTE(?)) LIMIT 1",
+          [url],
+        )
+        .catch(() => null),
     ]);
-    if (profile || post)
+    if (profile || post || jobRef)
       throw new BadRequestException(
-        "Ảnh đang được dùng trong hồ sơ hoặc bài viết.",
+        "Ảnh đang được dùng trong hồ sơ, bài viết hoặc tin tuyển dụng.",
       );
     await this.db.delete("stored_files", { storageKey: key, ownerId: user.id });
     return { ok: true };
@@ -124,10 +139,14 @@ export class MediaController {
     @Res({ passthrough: true })
     response: { setHeader(name: string, value: string): void },
   ) {
-    if (!/^[a-f0-9-]{36}\.(?:jpg|png|webp)$/i.test(key))
+    if (!/^[a-f0-9-]{36}\.(?:jpg|png|webp|webm|mp4)$/i.test(key))
       throw new NotFoundException();
     const file = await this.db.record("stored_files", { storageKey: key });
-    if (!file || !String(file.mimeType).startsWith("image/"))
+    const mimeStr = String(file?.mimeType || "");
+    const isAllowedImage = mimeStr.startsWith("image/");
+    const isAllowedPublicVideo =
+      file?.visibility === "PUBLIC" && (mimeStr === "video/webm" || mimeStr === "video/mp4");
+    if (!file || (!isAllowedImage && !isAllowedPublicVideo))
       throw new NotFoundException();
     let viewer: Row | null = null;
     try {
@@ -136,7 +155,7 @@ export class MediaController {
       if (!(cause instanceof UnauthorizedException)) throw cause;
     }
     const url = mediaPath(key);
-    let allowed = viewer?.id === file.ownerId;
+    let allowed = viewer?.id === file.ownerId || file.visibility === "PUBLIC";
     if (!allowed) {
       const profile = await this.db.one(
         "SELECT p.user_id, s.profile_visibility FROM user_profiles p LEFT JOIN privacy_settings s ON s.user_id=p.user_id WHERE (p.avatar_url=? OR p.cover_url=?) LIMIT 1",
@@ -187,16 +206,32 @@ export class MediaController {
         }
       }
     }
+    if (!allowed) {
+      const publicJob = await this.db
+        .one(
+          "SELECT id FROM jobs WHERE status='ACTIVE' AND COALESCE(scam_confirmed,0)=0 AND JSON_CONTAINS(media_urls, JSON_QUOTE(?)) LIMIT 1",
+          [url],
+        )
+        .catch(() => null);
+      if (publicJob) allowed = true;
+    }
     if (!allowed) throw new NotFoundException();
     const stored = await this.db.one(
       "SELECT content FROM stored_file_contents WHERE storage_key=?",
       [key],
     );
-    if (!stored) throw new NotFoundException();
-    response.setHeader("Content-Type", file.mimeType);
+    if (!stored?.content) throw new NotFoundException();
+    const contentBuf = Buffer.isBuffer(stored.content)
+      ? stored.content
+      : Buffer.from(stored.content as Uint8Array);
+    const safeMime =
+      String(file.mimeType || "application/octet-stream")
+        .replace(/[^\x20-\x7e]/g, "")
+        .trim() || "application/octet-stream";
+    response.setHeader("Content-Type", safeMime);
     response.setHeader("Content-Disposition", "inline");
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Cache-Control", "private, max-age=60");
-    return new StreamableFile(stored.content as Buffer);
+    return new StreamableFile(contentBuf);
   }
 }

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   BadRequestException,
   Body,
@@ -17,6 +17,105 @@ import { Database, type Row } from "./database.js";
 import { actor, type Request } from "./access.js";
 import { hasAnyAdminPermission, requireAdminPermission } from "./rbac.js";
 import { getPublicAiConfig } from "./ai-gateway.js";
+import { extractClientIp } from "./security.js";
+
+const BOT_UA_RE =
+  /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|discordbot|headless|lighthouse|pingdom|uptimerobot|curl|wget|python-requests/i;
+const visitRateGate = new Map<string, number>();
+const seenUniquesByDay = new Set<string>();
+let seenUniquesDayKey = "";
+
+function cleanVisitPath(raw: unknown): string {
+  const s = String(raw || "/").trim();
+  if (!s.startsWith("/")) return "/";
+  return s.slice(0, 120);
+}
+
+/**
+ * Shared privacy-safe visit recorder invoked both server-side (on 200 text/html
+ * document navigations in server.mjs — 100% immune to Incognito / Brave Shields /
+ * AdBlock) and client-side (on Next.js SPA route changes via POST /api/v1/site/ping).
+ * Deduplicates same visitor+path within 20s so initial load + SPA ping never double-count.
+ */
+export async function recordWebVisit(
+  db: Database,
+  request: {
+    headers?: Record<string, string | string[] | undefined>;
+    socket?: { remoteAddress?: string };
+  },
+  rawPath?: unknown,
+): Promise<{ ok: true; counted: boolean }> {
+  const rawUa = request.headers?.["user-agent"];
+  const ua = Array.isArray(rawUa) ? String(rawUa[0] || "") : String(rawUa || "");
+  if (!ua || BOT_UA_RE.test(ua)) {
+    return { ok: true, counted: false };
+  }
+  const pagePath = cleanVisitPath(rawPath);
+  if (
+    pagePath.startsWith("/api/") ||
+    pagePath.startsWith("/_next/") ||
+    pagePath === "/admin" ||
+    pagePath.startsWith("/admin/")
+  ) {
+    return { ok: true, counted: false };
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const ip = extractClientIp(request) || "unknown";
+  const salt = process.env.AUTH_SECRET || "hmb-life-visit-salt";
+  const visitorHash = createHash("sha256")
+    .update(`${today}|${ip}|${ua.slice(0, 160)}|${salt}`)
+    .digest("hex");
+
+  // Throttle duplicate hits from the same visitor+path within 20s to avoid refresh or SSR+SPA double-counting
+  const gateKey = `${visitorHash}:${pagePath}`;
+  const now = Date.now();
+  const lastHit = visitRateGate.get(gateKey) || 0;
+  if (now - lastHit < 20_000) {
+    return { ok: true, counted: false };
+  }
+  if (visitRateGate.size > 4000) visitRateGate.clear();
+  visitRateGate.set(gateKey, now);
+
+  if (seenUniquesDayKey !== today) {
+    seenUniquesByDay.clear();
+    seenUniquesDayKey = today;
+  }
+
+  try {
+    let isNewUnique = 0;
+    if (!seenUniquesByDay.has(visitorHash)) {
+      seenUniquesByDay.add(visitorHash);
+      if (seenUniquesByDay.size > 20_000) seenUniquesByDay.clear();
+      const existing = await db
+        .one(
+          "SELECT 1 AS hit FROM site_visit_uniques WHERE visit_date=? AND visitor_hash=? LIMIT 1",
+          [today, visitorHash],
+        )
+        .catch(() => null);
+      if (!existing) {
+        await db
+          .run(
+            "INSERT IGNORE INTO site_visit_uniques (visit_date, visitor_hash, created_at) VALUES (?, ?, UTC_TIMESTAMP(3))",
+            [today, visitorHash],
+          )
+          .catch(() => {});
+        isNewUnique = 1;
+      }
+    }
+    await db.run(
+      `INSERT INTO site_visit_daily (visit_date, page_views, unique_visitors, updated_at)
+       VALUES (?, 1, ?, UTC_TIMESTAMP(3))
+       ON DUPLICATE KEY UPDATE
+         page_views = page_views + 1,
+         unique_visitors = unique_visitors + VALUES(unique_visitors),
+         updated_at = UTC_TIMESTAMP(3)`,
+      [today, isNewUnique],
+    );
+    return { ok: true, counted: true };
+  } catch {
+    return { ok: true, counted: false };
+  }
+}
 
 const VALID_KINDS = [
   "BRAND_LOGO",
@@ -68,6 +167,22 @@ function parseJsonSafe<T>(raw: unknown, fallback: T): T {
 @Controller("api/v1")
 export class PlatformAssetsController {
   constructor(@Inject(Database) private readonly db: Database) {}
+
+  /**
+   * Neutral AdBlock-safe SPA page-navigation ping endpoint.
+   */
+  @Post("site/ping")
+  async trackWebVisitNeutral(@Req() request: Request, @Body() body: Row = {}) {
+    return recordWebVisit(this.db, request, body?.path);
+  }
+
+  /**
+   * Backwards-compatible visit counter alias.
+   */
+  @Post("metrics/visit")
+  async trackWebVisit(@Req() request: Request, @Body() body: Row = {}) {
+    return recordWebVisit(this.db, request, body?.path);
+  }
 
   /**
    * Public/Authenticated catalog of curated logos, covers, avatars & brand identity

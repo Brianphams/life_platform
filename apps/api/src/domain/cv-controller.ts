@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import { basename, extname, isAbsolute, join, resolve, sep } from "node:path";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { basename, extname, isAbsolute, resolve, sep } from "node:path";
 import {
   BadRequestException,
   Body,
@@ -13,6 +12,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   Res,
   StreamableFile,
@@ -21,6 +21,16 @@ import { Database, type Row } from "./database.js";
 import { actor, found, type Request } from "./access.js";
 import { requireOrgPermission } from "./org-rbac.js";
 import { cookies } from "./identity-controller.js";
+import { extractText as extractPdfText } from "unpdf";
+import { extractZipTextEntries } from "./study-source-extractor.js";
+import {
+  assertUploadNotThrottled,
+  inspectUploadedOoxml,
+  inspectUploadedPdf,
+  logUploadSecurityBlock,
+  scanMaliciousLinks,
+  validateUploadFilename,
+} from "./upload-security.js";
 
 // Base64 in JSON stays compact; default to MySQL blob storage when STORAGE_ROOT is not explicitly configured.
 const maximum = 3 * 1024 * 1024;
@@ -178,6 +188,115 @@ function diskPath(key: string) {
   if (!path.startsWith(base + sep)) throw new NotFoundException();
   return path;
 }
+
+function toSafeBuffer(value: unknown): Buffer | null {
+  if (!value) return null;
+  if (Buffer.isBuffer(value)) return value;
+  if (value instanceof Uint8Array) return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+  if (typeof value === "string" && value.length > 0) return Buffer.from(value, "binary");
+  return null;
+}
+
+/**
+ * Builds an RFC 5987 Content-Disposition header whose `filename` fallback is
+ * strictly printable ASCII (so Node.js `res.setHeader` can never throw
+ * `ERR_INVALID_CHAR` on Vietnamese/Unicode filenames) while `filename*`
+ * preserves the exact UTF-8 Vietnamese filename for modern browsers.
+ */
+export function buildSafeContentDisposition(
+  disposition: "inline" | "attachment",
+  rawName?: string | null,
+  fallbackName = "CV_Ung_Vien.pdf",
+): string {
+  const safeFallback =
+    basename(String(fallbackName || "CV_Ung_Vien.pdf")).replace(/[^A-Za-z0-9._-]/g, "_") ||
+    "CV_Ung_Vien.pdf";
+  const cleaned =
+    basename(String(rawName || safeFallback))
+      .replace(/[\x00-\x1f\x7f"\\;]/g, "")
+      .trim() || safeFallback;
+  const rawExt = extname(cleaned).replace(/[^a-zA-Z0-9.]/g, "").slice(0, 12);
+  const stemRaw = rawExt ? cleaned.slice(0, -rawExt.length) : cleaned;
+  const asciiStem =
+    asciiFoldPdf(stemRaw)
+      .replace(/[^A-Za-z0-9._ -]/g, "_")
+      .replace(/\s+/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^[_.-]+|[_.-]+$/g, "")
+      .slice(0, 100) || "CV_Ung_Vien";
+  const ext = rawExt || extname(safeFallback);
+  const asciiName = `${asciiStem}${ext}`;
+  const utf8Encoded = encodeURIComponent(cleaned).replace(
+    /[!'()*]/g,
+    (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `${disposition}; filename="${asciiName}"; filename*=UTF-8''${utf8Encoded}`;
+}
+
+async function readStoredCvBytes(db: Database, key: string): Promise<Buffer | null> {
+  if (!key || !/^[a-f0-9-]{36}\.(pdf|docx)$/i.test(key)) return null;
+  const readFromDb = async () => {
+    const row = await db
+      .one("SELECT content FROM stored_file_contents WHERE storage_key=?", [key])
+      .catch(() => null);
+    return toSafeBuffer(row?.content);
+  };
+  const readFromDisk = async () => {
+    try {
+      const fullPath = diskPath(key);
+      return await readFile(fullPath);
+    } catch {
+      return null;
+    }
+  };
+  if (databaseFiles()) {
+    return (await readFromDb()) ?? (await readFromDisk());
+  }
+  return (await readFromDisk()) ?? (await readFromDb());
+}
+export async function extractCvTextNative(
+  bytes: Buffer,
+  isPdf: boolean,
+): Promise<string> {
+  if (isPdf) {
+    try {
+      const res = await extractPdfText(new Uint8Array(bytes), { mergePages: true });
+      const raw = String(res?.text || "");
+      return raw.replace(/\s+\n/g, "\n").trim().slice(0, 200_000);
+    } catch {
+      return "";
+    }
+  }
+  try {
+    const entries = extractZipTextEntries(
+      bytes,
+      (name) =>
+        name === "word/document.xml" ||
+        /^word\/header\d*\.xml$/i.test(name) ||
+        /^word\/footer\d*\.xml$/i.test(name),
+    );
+    const parts: string[] = [];
+    for (const xml of entries.values()) {
+      const text = xml
+        .replace(/<w:p\b[^>]*>/gi, "\n")
+        .replace(/<w:tab\b[^>]*\/>/gi, "\t")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+      if (text) parts.push(text);
+    }
+    return parts.join("\n\n").slice(0, 200_000);
+  } catch {
+    return "";
+  }
+}
+
 @Controller("api/v1")
 export class CvController {
   constructor(@Inject(Database) private readonly db: Database) {}
@@ -199,42 +318,42 @@ export class CvController {
     let text = typeof cv.extractedText === "string" ? cv.extractedText : "";
     if (!text.trim()) {
       const key = String(cv.fileUrl).split("/").at(-1) || "";
-      const bytes = databaseFiles()
-        ? await this.db
-            .one(
-              "SELECT content FROM stored_file_contents WHERE storage_key=?",
-              [key],
-            )
-            .then((row) => {
-              if (!row) throw new NotFoundException();
-              return row.content as Buffer;
-            })
-        : await import("node:fs/promises").then(({ readFile }) =>
-            readFile(diskPath(key)),
+      const bytes = await readStoredCvBytes(this.db, key);
+      if (!bytes) throw new NotFoundException();
+      const isPdf = String(cv.fileName).toLowerCase().endsWith(".pdf");
+      // Pure-Node native PDF/DOCX extractor (works 100% on Hostinger without external Python)
+      text = await extractCvTextNative(bytes, isPdf);
+      if (!text.trim() && process.env.AI_SERVICE_URL) {
+        try {
+          const form = new FormData();
+          const mime = isPdf
+            ? "application/pdf"
+            : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+          form.append(
+            "file",
+            new Blob([Uint8Array.from(bytes)], { type: mime }),
+            String(cv.fileName),
           );
-      const form = new FormData();
-      const mime = String(cv.fileName).toLowerCase().endsWith(".pdf")
-        ? "application/pdf"
-        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-      form.append(
-        "file",
-        new Blob([Uint8Array.from(bytes)], { type: mime }),
-        String(cv.fileName),
-      );
-      const response = await fetch(
-        `${process.env.AI_SERVICE_URL || "http://127.0.0.1:8000"}/extract`,
-        {
-          method: "POST",
-          body: form,
-          signal: AbortSignal.timeout(extractionTimeout),
-        },
-      );
-      if (!response.ok)
-        throw new BadRequestException("Không thể trích xuất nội dung CV.");
-      const result = (await response.json()) as { text?: unknown };
-      if (typeof result.text !== "string" || !result.text.trim())
-        throw new BadRequestException("CV không có văn bản để phân tích.");
-      text = result.text.slice(0, 200000);
+          const response = await fetch(
+            `${process.env.AI_SERVICE_URL}/extract`,
+            {
+              method: "POST",
+              body: form,
+              signal: AbortSignal.timeout(extractionTimeout),
+            },
+          );
+          if (response.ok) {
+            const result = (await response.json()) as { text?: unknown };
+            if (typeof result.text === "string" && result.text.trim()) {
+              text = result.text.slice(0, 200000);
+            }
+          }
+        } catch {
+          // Non-fatal fallback
+        }
+      }
+      if (!text.trim())
+        throw new BadRequestException("CV không có văn bản đọc được (hãy tải PDF văn bản hoặc DOCX).");
       await this.db.write("cv_files", { extractedText: text }, { id, userId });
     }
     return extractFields(text.slice(0, 200000));
@@ -306,8 +425,11 @@ export class CvController {
     @Body() input: Row,
   ) {
     const user = await this.user(request, true);
-    if (user.role !== "CANDIDATE")
-      throw new BadRequestException("Chỉ ứng viên có thể tải CV.");
+    try {
+      assertUploadNotThrottled(user.id);
+    } catch (e) {
+      throw new BadRequestException(e instanceof Error ? e.message : "Tạm khóa tải tệp.");
+    }
     if (
       typeof input.fileName !== "string" ||
       input.fileName.length > 255 ||
@@ -315,6 +437,17 @@ export class CvController {
       input.contentBase64.length > Math.ceil((maximum * 4) / 3) + 8
     )
       throw new BadRequestException("Tệp không hợp lệ hoặc vượt quá 3 MB.");
+    const cleanFileName = basename(input.fileName).replace(/[\r\n]/g, "").slice(0, 255);
+    const nameCheck = validateUploadFilename(cleanFileName, ["pdf", "docx"]);
+    if (!nameCheck.ok) {
+      await logUploadSecurityBlock(this.db, {
+        userId: user.id,
+        endpoint: "POST /api/v1/users/me/cv",
+        fileName: cleanFileName,
+        result: { safe: false, code: nameCheck.code, reason: nameCheck.reason, sha256: "" },
+      });
+      throw new BadRequestException(nameCheck.reason || "Tên tệp CV không hợp lệ.");
+    }
     const match =
       /^data:(application\/pdf|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,([A-Za-z0-9+/]+={0,2})$/.exec(
         input.contentBase64,
@@ -328,12 +461,36 @@ export class CvController {
       bytes.toString("base64") !== match[2]
     )
       throw new BadRequestException("Tệp không hợp lệ hoặc vượt quá 3 MB.");
-    if (
-      isPdf
-        ? bytes.subarray(0, 5).toString() !== "%PDF-"
-        : bytes.subarray(0, 4).toString("hex") !== "504b0304"
-    )
-      throw new BadRequestException("Nội dung tệp không khớp định dạng.");
+    const inspection = isPdf
+      ? await inspectUploadedPdf(bytes, { db: this.db })
+      : await inspectUploadedOoxml(bytes, { db: this.db });
+    if (!inspection.safe) {
+      await logUploadSecurityBlock(this.db, {
+        userId: user.id,
+        endpoint: "POST /api/v1/users/me/cv",
+        fileName: cleanFileName,
+        result: inspection,
+      });
+      throw new BadRequestException(
+        inspection.reason || "Tệp CV không hợp lệ hoặc chứa nội dung không an toàn.",
+      );
+    }
+    // Extract plain text natively right on upload & scan embedded links inside text
+    const extractedText = await extractCvTextNative(bytes, isPdf);
+    if (extractedText) {
+      const linkScan = await scanMaliciousLinks(extractedText, { db: this.db });
+      if (!linkScan.safe) {
+        await logUploadSecurityBlock(this.db, {
+          userId: user.id,
+          endpoint: "POST /api/v1/users/me/cv",
+          fileName: cleanFileName,
+          result: linkScan,
+        });
+        throw new BadRequestException(
+          `CV chứa liên kết không an toàn: ${linkScan.reason}`,
+        );
+      }
+    }
     const extension = isPdf ? "pdf" : "docx",
       key = `${randomUUID()}.${extension}`,
       path = databaseFiles() ? "" : diskPath(key);
@@ -376,12 +533,10 @@ export class CvController {
         return db.write("cv_files", {
           userId: user.id,
           fileUrl: `/api/v1/files/${key}`,
-          fileName: basename(input.fileName)
-            .replace(/[\r\n]/g, "")
-            .slice(0, 255),
+          fileName: cleanFileName,
           fileSize: bytes.length,
+          extractedText: extractedText || null,
           isPrimary: !existing,
-          extractedText: null,
         });
       });
     } catch (error) {
@@ -432,6 +587,7 @@ export class CvController {
   @Get("files/:key") async file(
     @Req() request: Request,
     @Param("key") key: string,
+    @Query("inline") inline = "",
     @Res({ passthrough: true })
     response: { setHeader(name: string, value: string): void },
   ) {
@@ -440,17 +596,15 @@ export class CvController {
     let permitted = file.ownerId === user.id || user.role === "ADMIN";
     if (!permitted) {
       const applications = await this.db.all(
-        "SELECT DISTINCT j.company_id AS companyId FROM applications a JOIN jobs j ON j.id=a.job_id JOIN cv_files c ON c.id=a.cv_file_id WHERE c.file_url=?",
+        "SELECT DISTINCT j.company_id AS companyId FROM applications a JOIN jobs j ON j.id=a.job_id JOIN cv_files c ON c.id=a.cv_file_id WHERE c.file_url=? AND a.cv_access_revoked=0",
         [`/api/v1/files/${key}`],
       );
       for (const appRow of applications) {
         try {
-          await requireOrgPermission(
-            this.db,
-            user,
-            String(appRow.companyId),
+          await requireOrgPermission(this.db, user, String(appRow.companyId), [
             "ORG_APPLICANTS_MANAGE",
-          );
+            "ORG_INTERVIEW_SCORE",
+          ]);
           permitted = true;
           break;
         } catch {
@@ -459,25 +613,236 @@ export class CvController {
       }
     }
     if (!permitted) throw new NotFoundException();
-    response.setHeader("Content-Type", file.mimeType);
+    const bytes = await readStoredCvBytes(this.db, key);
+    if (!bytes) throw new NotFoundException();
+    const safeMime =
+      String(file.mimeType || "application/octet-stream")
+        .replace(/[^\x20-\x7e]/g, "")
+        .trim() || "application/octet-stream";
+    const isPdf = safeMime.toLowerCase() === "application/pdf";
+    const wantInline = isPdf && (inline === "1" || inline === "true");
+    response.setHeader("Content-Type", safeMime);
     response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("X-Frame-Options", wantInline ? "SAMEORIGIN" : "DENY");
     response.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; frame-ancestors 'none'; sandbox",
+      wantInline
+        ? "default-src 'none'; frame-ancestors 'self'"
+        : "default-src 'none'; frame-ancestors 'none'; sandbox",
     );
     response.setHeader(
       "Content-Disposition",
-      `attachment; filename="${basename(file.originalName).replace(/["\r\n]/g, "")}"`,
+      buildSafeContentDisposition(
+        wantInline ? "inline" : "attachment",
+        typeof file.originalName === "string" ? file.originalName : null,
+        isPdf ? "CV_Ung_Vien.pdf" : "CV_Ung_Vien.docx",
+      ),
     );
     response.setHeader("Cache-Control", "private, no-store");
-    if (databaseFiles()) {
-      const stored = await this.db.one(
-        "SELECT content FROM stored_file_contents WHERE storage_key=?",
-        [key],
-      );
-      if (!stored) throw new NotFoundException();
-      return new StreamableFile(stored.content as Buffer);
-    }
-    return new StreamableFile(createReadStream(diskPath(key)));
+    return new StreamableFile(bytes);
   }
+
+  /**
+   * Safe fallback PDF preview/download endpoint for any cv_files record (including seeded /demo/cv-*.pdf
+   * or legacy CVs whose binary is missing), enforcing the exact same owner/Admin/HR RBAC.
+   */
+  @Get("cv/:id/preview-pdf") async previewCvPdf(
+    @Req() request: Request,
+    @Param("id") id: string,
+    @Query("inline") inline = "1",
+    @Res({ passthrough: true })
+    response: { setHeader(name: string, value: string): void },
+  ) {
+    const user = await this.user(request);
+    const cv = await found(this.db, "cv_files", { id });
+    let permitted = cv.userId === user.id || String(user.role || "").toUpperCase() === "ADMIN";
+    if (!permitted) {
+      const applications = await this.db.all(
+        "SELECT DISTINCT j.company_id AS companyId FROM applications a JOIN jobs j ON j.id=a.job_id WHERE a.cv_file_id=? AND a.cv_access_revoked=0",
+        [id],
+      );
+      for (const appRow of applications) {
+        try {
+          await requireOrgPermission(this.db, user, String(appRow.companyId), [
+            "ORG_APPLICANTS_MANAGE",
+            "ORG_INTERVIEW_SCORE",
+          ]);
+          permitted = true;
+          break;
+        } catch {
+          // Try next company
+        }
+      }
+    }
+    if (!permitted) throw new NotFoundException();
+
+    const wantInline = inline === "1" || inline === "true";
+    const rawFileName = String(cv.fileName || "CV_Ung_Vien.pdf");
+    const pdfDownloadName = rawFileName.toLowerCase().endsWith(".pdf")
+      ? rawFileName
+      : `${rawFileName.replace(/\.[^.]+$/, "") || "CV_Ung_Vien"}.pdf`;
+    response.setHeader("Content-Type", "application/pdf");
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("X-Frame-Options", wantInline ? "SAMEORIGIN" : "DENY");
+    response.setHeader(
+      "Content-Security-Policy",
+      wantInline
+        ? "default-src 'none'; frame-ancestors 'self'"
+        : "default-src 'none'; frame-ancestors 'none'; sandbox",
+    );
+    response.setHeader(
+      "Content-Disposition",
+      buildSafeContentDisposition(
+        wantInline ? "inline" : "attachment",
+        pdfDownloadName,
+        "CV_Ung_Vien.pdf",
+      ),
+    );
+    response.setHeader("Cache-Control", "private, no-store");
+
+    // 1. If a real uploaded PDF exists in DB or disk storage, serve it
+    const fileUrl = String(cv.fileUrl || "");
+    const key = fileUrl.startsWith("/api/v1/files/") ? fileUrl.split("/").at(-1) || "" : "";
+    if (key.toLowerCase().endsWith(".pdf")) {
+      const storedBytes = await readStoredCvBytes(this.db, key);
+      if (storedBytes && storedBytes.length > 0) {
+        return new StreamableFile(storedBytes);
+      }
+    }
+
+    // 2. If it's a seeded demo PDF (/demo/cv-*.pdf) present in apps/web/public/demo/, serve that crisp real PDF!
+    const demoMatch = /^\/demo\/(cv-[a-z0-9_-]+\.pdf)$/i.exec(fileUrl);
+    if (demoMatch) {
+      const candidates = [
+        resolve(process.cwd(), "apps", "web", "public", "demo", demoMatch[1]),
+        resolve(process.cwd(), "public", "demo", demoMatch[1]),
+      ];
+      for (const p of candidates) {
+        try {
+          const buf = await readFile(p);
+          if (buf.length > 100) return new StreamableFile(buf);
+        } catch {
+          // Try next candidate path
+        }
+      }
+    }
+
+    // 3. Final safety net: synthesize a clean minimal readable PDF from candidate profile & extracted text
+    const [profile, works, edus] = await Promise.all([
+      this.db.record("user_profiles", { userId: cv.userId }).catch(() => null),
+      this.db
+        .all(
+          "SELECT company, position, start_date, end_date, description FROM work_experiences WHERE user_id=? ORDER BY start_date DESC LIMIT 5",
+          [cv.userId],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          "SELECT school, degree, major, gpa, start_year, end_year FROM educations WHERE user_id=? ORDER BY end_year DESC LIMIT 3",
+          [cv.userId],
+        )
+        .catch(() => []),
+    ]);
+    const pdfBuf = buildFallbackSummaryPdf({
+      fullName: String(profile?.fullName || pdfDownloadName.replace(/\.pdf$/i, "")),
+      headline: String(profile?.headline || ""),
+      location: String(profile?.location || ""),
+      about: String(profile?.about || cv.extractedText || ""),
+      works: works.map((w) => `${w.position || ""} @ ${w.company || ""}: ${w.description || ""}`),
+      edus: edus.map((e) => `${e.school || ""} - ${e.degree || ""} ${e.major || ""} (${e.start_year || ""}-${e.end_year || ""})`),
+    });
+    return new StreamableFile(pdfBuf);
+  }
+}
+
+function asciiFoldPdf(text: string): string {
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[^\x20-\x7e]/g, " ")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function wrapPdfLines(text: string, maxChars = 78): string[] {
+  const clean = asciiFoldPdf(text);
+  if (!clean) return [];
+  const words = clean.split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    if ((line + " " + w).trim().length > maxChars) {
+      if (line) lines.push(line);
+      line = w;
+    } else {
+      line = line ? `${line} ${w}` : w;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function buildFallbackSummaryPdf(data: {
+  fullName: string;
+  headline: string;
+  location: string;
+  about: string;
+  works: string[];
+  edus: string[];
+}): Buffer {
+  const cmds: string[] = [];
+  let y = 780;
+  const addLine = (txt: string, size: number, bold = false, gap = 5) => {
+    if (y < 60) return;
+    cmds.push(`BT /${bold ? "F2" : "F1"} ${size} Tf 50 ${y} Td (${txt}) Tj ET`);
+    y -= size + gap;
+  };
+  addLine(asciiFoldPdf(data.fullName || "HO SO UNG VIEN"), 20, true, 8);
+  if (data.headline) addLine(asciiFoldPdf(data.headline), 11, false, 6);
+  if (data.location) addLine(`Dia diem: ${asciiFoldPdf(data.location)}`, 10, false, 14);
+  if (data.about) {
+    addLine("TOM TAT CHUYEN MON", 11, true, 6);
+    for (const l of wrapPdfLines(data.about, 82).slice(0, 8)) addLine(l, 10, false, 4);
+    y -= 8;
+  }
+  if (data.works.length) {
+    addLine("KINH NGHIEM LAM VIEC", 11, true, 6);
+    for (const w of data.works) {
+      for (const l of wrapPdfLines(`- ${w}`, 82).slice(0, 4)) addLine(l, 10, false, 4);
+    }
+    y -= 8;
+  }
+  if (data.edus.length) {
+    addLine("HOC VAN", 11, true, 6);
+    for (const e of data.edus) {
+      for (const l of wrapPdfLines(`- ${e}`, 82).slice(0, 3)) addLine(l, 10, false, 4);
+    }
+  }
+  const stream = cmds.join("\n");
+  const objects = [
+    "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
+    "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
+    "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj",
+    "4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj",
+    "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj",
+    `6 0 obj << /Length ${Buffer.byteLength(stream, "utf8")} >> stream\n${stream}\nendstream endobj`,
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets: number[] = [0];
+  for (const obj of objects) {
+    offsets.push(Buffer.byteLength(pdf, "utf8"));
+    pdf += `${obj}\n`;
+  }
+  const xrefOffset = Buffer.byteLength(pdf, "utf8");
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  return Buffer.from(pdf, "utf8");
 }

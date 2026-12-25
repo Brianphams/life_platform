@@ -79,12 +79,26 @@ export class Worker {
     if (!job || !cv) throw new Error("Application job or CV is unavailable");
     let text = typeof cv.extractedText === "string" ? cv.extractedText : "";
     if (!text.trim()) {
-      const bytes = await readFile(storageFile(cv.fileUrl));
+      const storageKey = String(cv.fileUrl || "").split("/").at(-1) || "";
+      let bytes: Buffer | null = null;
+      if (storageKey) {
+        const stored = await this.db
+          .one("SELECT content FROM stored_file_contents WHERE storage_key=? LIMIT 1", [storageKey])
+          .catch(() => null);
+        if (stored?.content) {
+          bytes = Buffer.isBuffer(stored.content)
+            ? stored.content
+            : Buffer.from(stored.content as Uint8Array);
+        }
+      }
+      if (!bytes) {
+        bytes = await readFile(storageFile(cv.fileUrl));
+      }
       const form = new FormData();
       const type = cv.fileName.toLowerCase().endsWith(".pdf")
         ? "application/pdf"
         : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-      form.append("file", new Blob([bytes], { type }), cv.fileName);
+      form.append("file", new Blob([Uint8Array.from(bytes)], { type }), cv.fileName);
       const response = await fetch(
         `${process.env.AI_SERVICE_URL || "http://127.0.0.1:8000"}/extract`,
         { method: "POST", body: form, signal: AbortSignal.timeout(timeout) },

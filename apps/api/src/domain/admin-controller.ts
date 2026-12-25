@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   Body,
@@ -14,28 +13,20 @@ import {
   Req,
 } from "@nestjs/common";
 import { Database, type Row } from "./database.js";
-import { actor, type Request } from "./access.js";
+import type { Request } from "./access.js";
 import {
   ADMIN_PERMISSIONS,
   ADMIN_ROLE_PRESETS,
   ALL_ADMIN_PERMISSION_CODES,
+  assertCanModifyAdminTarget,
+  hasAdminPermission,
   hasAnyAdminPermission,
+  isRootAdmin,
   isSuperAdmin,
   normalizeAdminPermissions,
-  requireAdminPermission,
   resolveUserPermissions,
-  type AdminPermissionCode,
 } from "./rbac.js";
-import {
-  evaluateContentSafety,
-  getSafetyFilterConfig,
-  saveSafetyFilterConfig,
-  type SafetyScope,
-} from "./content-safety.js";
-import {
-  getOrgRegistrationPolicy,
-  saveOrgRegistrationPolicy,
-} from "./org-rbac.js";
+import { globalLlmBudget } from "./ai-guardrails.js";
 import {
   getAdminCvAndStarAnalytics,
   getUserActivityCountsMap,
@@ -45,48 +36,29 @@ import {
   syncAllAutoStarTiers,
   syncUserStarTier,
 } from "./user-tiers.js";
-import { getAiCacheStats, purgeAiCache } from "./ai-cache.js";
-
-const validId = (id: string) => {
-  if (!/^[a-f0-9-]{36}$/i.test(id))
-    throw new BadRequestException("Mã không hợp lệ.");
-  return id;
-};
+import {
+  recordAdminAudit,
+  requireAdminActor,
+  validAdminId,
+} from "./admin-shared.js";
+import {
+  AI_BONUS_SCOPE_LABELS,
+  adjustUserAiBonusCredits,
+  ensureAiBonusTables,
+  getUserUsageSummary,
+  getUsersAiBonusTotalsMap,
+} from "./monetization.js";
 
 @Controller("api/v1/admin")
 export class AdminController {
   constructor(@Inject(Database) private readonly db: Database) {}
-  private async admin(
-    request: Request,
-    mutation = false,
-    required?: AdminPermissionCode | AdminPermissionCode[],
-  ) {
-    const user = await actor(this.db, request, mutation);
-    if (required) {
-      requireAdminPermission(user, required);
-    } else if (!hasAnyAdminPermission(user)) {
-      requireAdminPermission(user, "OVERVIEW_VIEW");
-    }
-    return user;
-  }
-  private async audit(
-    db: Database,
-    actorId: string,
-    action: string,
-    targetType: string,
-    targetId: string,
-  ) {
-    await db.run(
-      "INSERT INTO admin_audit_log(id,actor_id,action,target_type,target_id) VALUES(?,?,?,?,?)",
-      [randomUUID(), actorId, action, targetType, targetId],
-    );
-  }
 
   @Get("overview") async overview(@Req() request: Request) {
-    await this.admin(request);
+    const admin = await requireAdminActor(this.db, request);
+    const canViewRevenue = hasAdminPermission(admin, "MONETIZATION");
     const count = async (table: string, where = "1") =>
       Number(
-        (await this.db.one(`SELECT COUNT(*) AS total FROM ${table} WHERE ${where}`))
+        (await this.db.one(`SELECT COUNT(*) AS total FROM ${table} WHERE ${where}`).catch(() => null))
           ?.total || 0,
       );
     const [
@@ -100,21 +72,40 @@ export class AdminController {
       recoveries,
       activeCampaigns,
       knowledgeChunks,
+      pendingClaims,
+      aiPracticeTests,
       walletStats,
+      visitStats,
+      openErrors,
     ] = await Promise.all([
       count("users", "deleted_at IS NULL"),
       count("users", "suspended_at IS NOT NULL"),
       count("posts", "deleted_at IS NULL"),
-      count("jobs", "status='ACTIVE'"),
+      count("jobs", "status='ACTIVE' AND COALESCE(scam_confirmed,0)=0"),
       count("companies"),
       count("applications"),
       count("moderation_reports", "status='PENDING'"),
       count("password_recovery_requests", "status='PENDING'"),
       count("ad_campaigns", "status='ACTIVE'"),
       count("company_knowledge_chunks"),
-      this.db.one(
-        "SELECT COALESCE(SUM(total_deposited_vnd),0) AS totalDepositedVnd, COALESCE(SUM(total_spent_vnd),0) AS totalAdRevenueVnd FROM company_wallets",
-      ),
+      count("job_incident_claims", "status IN ('OPEN','UNDER_REVIEW')"),
+      count("ai_practice_tests", "is_active=1"),
+      canViewRevenue
+        ? this.db.one(
+            "SELECT COALESCE(SUM(total_deposited_vnd),0) AS totalDepositedVnd, COALESCE(SUM(total_spent_vnd),0) AS totalAdRevenueVnd FROM company_wallets",
+          )
+        : Promise.resolve(null),
+      this.db
+        .one(
+          `SELECT
+             COALESCE(SUM(page_views), 0) AS totalVisits,
+             COALESCE(SUM(CASE WHEN visit_date = UTC_DATE() THEN page_views ELSE 0 END), 0) AS todayVisits,
+             COALESCE(SUM(CASE WHEN visit_date = UTC_DATE() THEN unique_visitors ELSE 0 END), 0) AS todayUniqueVisitors,
+             COALESCE(SUM(CASE WHEN visit_date >= DATE_SUB(UTC_DATE(), INTERVAL 29 DAY) THEN page_views ELSE 0 END), 0) AS visits30d
+           FROM site_visit_daily`,
+        )
+        .catch(() => null),
+      count("platform_error_logs", "status IN ('OPEN','INVESTIGATING')"),
     ]);
     return {
       users,
@@ -125,21 +116,371 @@ export class AdminController {
       applications,
       reports,
       recoveries,
-      activeCampaigns,
+      activeCampaigns: canViewRevenue ? activeCampaigns : null,
       knowledgeChunks,
-      totalDepositedVnd: Number(walletStats?.totalDepositedVnd || 0),
-      totalAdRevenueVnd: Number(walletStats?.totalAdRevenueVnd || 0),
+      pendingClaims,
+      aiPracticeTests,
+      canViewRevenue,
+      totalDepositedVnd: canViewRevenue ? Number(walletStats?.totalDepositedVnd || 0) : null,
+      totalAdRevenueVnd: canViewRevenue ? Number(walletStats?.totalAdRevenueVnd || 0) : null,
+      totalVisits: Number(visitStats?.totalVisits || 0),
+      todayVisits: Number(visitStats?.todayVisits || 0),
+      todayUniqueVisitors: Number(visitStats?.todayUniqueVisitors || 0),
+      visits30d: Number(visitStats?.visits30d || 0),
+      openErrors,
     };
   }
 
   @Get("rbac/catalog") async rbacCatalog(@Req() request: Request) {
-    const user = await this.admin(request);
+    const user = await requireAdminActor(this.db, request);
     return {
       permissions: ADMIN_PERMISSIONS,
       presets: ADMIN_ROLE_PRESETS,
       myPermissions: resolveUserPermissions(user),
       isSuperAdmin: isSuperAdmin(user),
+      isRootAdmin: isRootAdmin(user),
       myUserId: user.id,
+    };
+  }
+
+  @Get("analytics") async analytics(
+    @Req() request: Request,
+    @Query("range") rawRange = "30d",
+  ) {
+    const admin = await requireAdminActor(this.db, request, false, "OVERVIEW_VIEW");
+    const canViewRevenue = hasAdminPermission(admin, "MONETIZATION");
+    const days = rawRange === "90d" ? 90 : rawRange === "7d" ? 7 : 30;
+    const range = days === 90 ? "90d" : days === 7 ? "7d" : "30d";
+
+    const [
+      usersByDay,
+      dauByDay,
+      jobsByDay,
+      appsByDay,
+      aiSessionsByDay,
+      safetyByDay,
+      funnelRows,
+      slaRow,
+      domainRows,
+      tierRows,
+      scamSummary,
+      aiEvalSummary,
+      revenueByDay,
+      govRow,
+      visitsByDay,
+    ] = await Promise.all([
+      this.db
+        .all(
+          `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS d, COUNT(*) AS total
+           FROM users
+           WHERE deleted_at IS NULL AND created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+           GROUP BY d`,
+          [days - 1],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT d, COUNT(DISTINCT uid) AS total FROM (
+             SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS d, user_id AS uid FROM auth_sessions WHERE created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+             UNION ALL
+             SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS d, author_id AS uid FROM posts WHERE created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+             UNION ALL
+             SELECT DATE_FORMAT(applied_at, '%Y-%m-%d') AS d, candidate_id AS uid FROM applications WHERE applied_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+             UNION ALL
+             SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS d, user_id AS uid FROM interview_sessions WHERE created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+           ) t GROUP BY d`,
+          [days - 1, days - 1, days - 1, days - 1],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT DATE_FORMAT(published_at, '%Y-%m-%d') AS d, COUNT(*) AS total
+           FROM jobs
+           WHERE published_at IS NOT NULL AND published_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+           GROUP BY d`,
+          [days - 1],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT DATE_FORMAT(applied_at, '%Y-%m-%d') AS d,
+                  COUNT(*) AS total,
+                  SUM(CASE WHEN cv_file_id IS NOT NULL THEN 1 ELSE 0 END) AS withCv,
+                  SUM(CASE WHEN cv_file_id IS NULL THEN 1 ELSE 0 END) AS infoOnly
+           FROM applications
+           WHERE applied_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+           GROUP BY d`,
+          [days - 1],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS d,
+                  COUNT(*) AS total,
+                  SUM(CASE WHEN session_mode='TEST_MODE' THEN 1 ELSE 0 END) AS testMode
+           FROM interview_sessions
+           WHERE created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+           GROUP BY d`,
+          [days - 1],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS d,
+                  SUM(CASE WHEN action='BLOCK' THEN 1 ELSE 0 END) AS blocked,
+                  SUM(CASE WHEN action IN ('FLAG','HOLD') THEN 1 ELSE 0 END) AS flagged
+           FROM content_safety_events
+           WHERE created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+           GROUP BY d`,
+          [days - 1],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT status, COUNT(*) AS total FROM applications GROUP BY status`,
+        )
+        .catch(() => []),
+      this.db
+        .one(
+          `SELECT
+             COUNT(*) AS totalApps,
+             SUM(CASE WHEN first_contacted_at IS NOT NULL OR status <> 'APPLIED' THEN 1 ELSE 0 END) AS respondedApps,
+             AVG(CASE WHEN first_contacted_at IS NOT NULL THEN TIMESTAMPDIFF(HOUR, applied_at, first_contacted_at) ELSE NULL END) AS avgResponseHours,
+             SUM(CASE WHEN status='APPLIED' AND applied_at < UTC_TIMESTAMP(3) - INTERVAL 48 HOUR THEN 1 ELSE 0 END) AS overdueSla48h
+           FROM applications`,
+        )
+        .catch(() => null),
+      this.db
+        .all(
+          `SELECT cd.id, cd.code, cd.name, cd.short_label AS shortLabel,
+                  COUNT(DISTINCT j.id) AS jobCount,
+                  COUNT(DISTINCT a.id) AS appCount,
+                  COUNT(DISTINCT q.id) AS questionCount
+           FROM career_domains cd
+           LEFT JOIN jobs j ON j.domain_id = cd.id AND j.status='ACTIVE' AND COALESCE(j.scam_confirmed,0)=0
+           LEFT JOIN applications a ON a.job_id = j.id
+           LEFT JOIN interview_questions q ON q.domain_id = cd.id AND q.is_active=1
+           WHERE cd.is_active = 1
+           GROUP BY cd.id, cd.code, cd.name, cd.short_label
+           ORDER BY jobCount DESC, questionCount DESC, cd.sort_order ASC
+           LIMIT 10`,
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT COALESCE(verification_tier, 'INSTANT') AS tier, COUNT(*) AS total
+           FROM companies
+           GROUP BY COALESCE(verification_tier, 'INSTANT')`,
+        )
+        .catch(() => []),
+      this.db
+        .one(
+          `SELECT
+             (SELECT COUNT(*) FROM jobs WHERE scam_confirmed=1) AS scamConfirmedJobs,
+             (SELECT COUNT(*) FROM job_incident_claims WHERE status IN ('OPEN','UNDER_REVIEW')) AS openClaims,
+             (SELECT COUNT(*) FROM moderation_reports WHERE status='PENDING') AS pendingReports,
+             (SELECT COUNT(*) FROM users WHERE false_report_strikes >= 3) AS mutedBadReporters`,
+        )
+        .catch(() => null),
+      this.db
+        .one(
+          `SELECT COUNT(*) AS totalCalls,
+                  SUM(CASE WHEN guardrail_flags IS NOT NULL AND guardrail_flags <> '[]' THEN 1 ELSE 0 END) AS guardrailTriggered,
+                  SUM(CASE WHEN cache_hit=1 THEN 1 ELSE 0 END) AS cacheHits
+           FROM ai_eval_logs
+           WHERE created_at >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)`,
+          [days - 1],
+        )
+        .catch(() => null),
+      canViewRevenue
+        ? this.db
+            .all(
+              `SELECT DATE_FORMAT(stat_date, '%Y-%m-%d') AS d,
+                      SUM(spend_vnd) AS spendVnd,
+                      SUM(impressions) AS impressions,
+                      SUM(clicks) AS clicks
+               FROM ad_campaign_daily_stats
+               WHERE stat_date >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)
+               GROUP BY d`,
+              [days - 1],
+            )
+            .catch(() => [])
+        : Promise.resolve([]),
+      this.db
+        .one("SELECT setting_value AS val FROM platform_settings WHERE setting_key='ai_governance_policy' LIMIT 1")
+        .catch(() => null),
+      this.db
+        .all(
+          `SELECT DATE_FORMAT(visit_date, '%Y-%m-%d') AS d,
+                  COALESCE(page_views, 0) AS pageViews,
+                  COALESCE(unique_visitors, 0) AS uniqueVisitors
+           FROM site_visit_daily
+           WHERE visit_date >= DATE_SUB(UTC_DATE(), INTERVAL ? DAY)`,
+          [days - 1],
+        )
+        .catch(() => []),
+    ]);
+
+    const toMap = (rows: Row[]) => new Map(rows.map((r) => [String(r.d), r]));
+    const uMap = toMap(usersByDay);
+    const dauMap = toMap(dauByDay);
+    const jMap = toMap(jobsByDay);
+    const aMap = toMap(appsByDay);
+    const aiMap = toMap(aiSessionsByDay);
+    const sMap = toMap(safetyByDay);
+    const rMap = toMap(revenueByDay);
+    const vMap = toMap(visitsByDay);
+
+    const series = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const iso = new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10);
+      series.push({
+        date: iso,
+        label: `${iso.slice(8, 10)}/${iso.slice(5, 7)}`,
+        newUsers: Number(uMap.get(iso)?.total || 0),
+        activeUsers: Number(dauMap.get(iso)?.total || 0),
+        pageViews: Number(vMap.get(iso)?.pageViews || 0),
+        uniqueVisitors: Number(vMap.get(iso)?.uniqueVisitors || 0),
+        newJobs: Number(jMap.get(iso)?.total || 0),
+        applications: Number(aMap.get(iso)?.total || 0),
+        appsWithCv: Number(aMap.get(iso)?.withCv || 0),
+        appsInfoOnly: Number(aMap.get(iso)?.infoOnly || 0),
+        aiSessions: Number(aiMap.get(iso)?.total || 0),
+        aiTestSessions: Number(aiMap.get(iso)?.testMode || 0),
+        safetyBlocked: Number(sMap.get(iso)?.blocked || 0),
+        safetyFlagged: Number(sMap.get(iso)?.flagged || 0),
+        ...(canViewRevenue
+          ? {
+              adSpendVnd: Number(rMap.get(iso)?.spendVnd || 0),
+              adClicks: Number(rMap.get(iso)?.clicks || 0),
+            }
+          : {}),
+      });
+    }
+
+    const funnelMap = new Map(funnelRows.map((r) => [String(r.status), Number(r.total || 0)]));
+    const totalApps = Number(slaRow?.totalApps || 0);
+    const respondedApps = Number(slaRow?.respondedApps || 0);
+
+    let govPolicy: Row = {};
+    try {
+      govPolicy =
+        typeof govRow?.val === "string" ? JSON.parse(govRow.val) : govRow?.val || {};
+    } catch {
+      govPolicy = {};
+    }
+
+    return {
+      range,
+      days,
+      canViewRevenue,
+      series,
+      totals: {
+        newUsers: series.reduce((s, x) => s + x.newUsers, 0),
+        peakDau: series.reduce((m, x) => Math.max(m, x.activeUsers), 0),
+        pageViews: series.reduce((s, x) => s + x.pageViews, 0),
+        uniqueVisitors: series.reduce((s, x) => s + x.uniqueVisitors, 0),
+        newJobs: series.reduce((s, x) => s + x.newJobs, 0),
+        applications: series.reduce((s, x) => s + x.applications, 0),
+        appsWithCv: series.reduce((s, x) => s + x.appsWithCv, 0),
+        appsInfoOnly: series.reduce((s, x) => s + x.appsInfoOnly, 0),
+        aiSessions: series.reduce((s, x) => s + x.aiSessions, 0),
+        safetyBlocked: series.reduce((s, x) => s + x.safetyBlocked, 0),
+        ...(canViewRevenue
+          ? {
+              adSpendVnd: series.reduce((s, x) => s + Number((x as Row).adSpendVnd || 0), 0),
+            }
+          : {}),
+      },
+      funnel: {
+        APPLIED: funnelMap.get("APPLIED") || 0,
+        HR_REVIEW: funnelMap.get("HR_REVIEW") || 0,
+        INTERVIEW: funnelMap.get("INTERVIEW") || 0,
+        OFFER: funnelMap.get("OFFER") || 0,
+        HIRED: funnelMap.get("HIRED") || 0,
+        REJECTED: funnelMap.get("REJECTED") || 0,
+        responseRatePct:
+          totalApps > 0 ? Math.round((respondedApps / totalApps) * 100) : 0,
+        avgResponseHours:
+          slaRow?.avgResponseHours != null
+            ? Math.round(Number(slaRow.avgResponseHours) * 10) / 10
+            : null,
+        overdueSla48h: Number(slaRow?.overdueSla48h || 0),
+      },
+      topDomains: domainRows.map((d) => ({
+        id: d.id,
+        code: d.code,
+        name: d.name,
+        shortLabel: d.shortLabel || d.name,
+        jobCount: Number(d.jobCount || 0),
+        appCount: Number(d.appCount || 0),
+        questionCount: Number(d.questionCount || 0),
+      })),
+      companyTiers: tierRows.map((t) => ({
+        tier: String(t.tier),
+        total: Number(t.total || 0),
+      })),
+      safety: {
+        scamConfirmedJobs: Number(scamSummary?.scamConfirmedJobs || 0),
+        openClaims: Number(scamSummary?.openClaims || 0),
+        pendingReports: Number(scamSummary?.pendingReports || 0),
+        mutedBadReporters: Number(scamSummary?.mutedBadReporters || 0),
+        aiCallsInRange: Number(aiEvalSummary?.totalCalls || 0),
+        aiGuardrailTriggered: Number(aiEvalSummary?.guardrailTriggered || 0),
+        aiCacheHits: Number(aiEvalSummary?.cacheHits || 0),
+        llmBudget: {
+          ...globalLlmBudget.snapshot(),
+          maxHourly: Number(govPolicy.maxHourlyLlmCalls || 180),
+          maxDaily: Number(govPolicy.maxDailyLlmCalls || 1500),
+          emergencyFallback: Boolean(govPolicy.aiEmergencyFallback),
+        },
+      },
+    };
+  }
+
+  @Get("analytics/export-csv") async exportAnalyticsCsv(
+    @Req() request: Request,
+    @Query("range") rawRange = "30d",
+  ) {
+    const data = await this.analytics(request, rawRange);
+    const headers = [
+      "Ngay",
+      "LuotTruyCap",
+      "KhachTruyCap",
+      "NguoiDungMoi",
+      "DAU",
+      "TinTuyenDungMoi",
+      "TongHoSo",
+      "HoSoCoCV",
+      "HoSoThongTin",
+      "PhienLuyenAI",
+      "BaiTestAI",
+      "AnToanDaChan",
+      ...(data.canViewRevenue ? ["ChiTieuQuangCaoVND", "ClickQuangCao"] : []),
+    ];
+    const lines = [headers.join(",")];
+    for (const row of data.series) {
+      const r = row as Row;
+      const cols = [
+        r.date,
+        r.pageViews || 0,
+        r.uniqueVisitors || 0,
+        r.newUsers,
+        r.activeUsers,
+        r.newJobs,
+        r.applications,
+        r.appsWithCv,
+        r.appsInfoOnly,
+        r.aiSessions,
+        r.aiTestSessions,
+        r.safetyBlocked,
+        ...(data.canViewRevenue ? [r.adSpendVnd || 0, r.adClicks || 0] : []),
+      ];
+      lines.push(cols.join(","));
+    }
+    return {
+      filename: `hmb-life-analytics-${data.range}.csv`,
+      csv: `\uFEFF${lines.join("\n")}`,
     };
   }
 
@@ -147,10 +488,13 @@ export class AdminController {
     @Req() request: Request,
     @Query("q") q = "",
   ) {
-    await this.admin(request, false, ["USER_MANAGE", "ROLE_GRANT"]);
+    await requireAdminActor(this.db, request, false, ["USER_MANAGE", "ROLE_GRANT"]);
     const term = q.trim();
     const baseSelect = `
       SELECT u.id, u.email, u.username, u.role,
+             u.is_root_admin AS isRootAdmin,
+             u.false_report_strikes AS falseReportStrikes,
+             u.report_muted_until AS reportMutedUntil,
              u.admin_permissions AS adminPermissions, u.role_label AS roleLabel,
              u.is_verified AS isVerified, u.verification_status AS verificationStatus,
              u.star_tier AS starTier, u.star_tier_mode AS starTierMode,
@@ -176,7 +520,10 @@ export class AdminController {
         );
 
     const ids = rows.map((r) => String(r.id));
-    const countsMap = await getUserActivityCountsMap(this.db, ids);
+    const [countsMap, bonusMap] = await Promise.all([
+      getUserActivityCountsMap(this.db, ids),
+      getUsersAiBonusTotalsMap(this.db, ids),
+    ]);
 
     return rows.map((row) => {
       const c = countsMap.get(String(row.id)) || {
@@ -184,6 +531,10 @@ export class AdminController {
         distinctJobCvCount: 0,
         interviewCount: 0,
         offerOrHiredCount: 0,
+      };
+      const aiBonus = bonusMap.get(String(row.id)) || {
+        bonusAll: 0,
+        totalBonusCredits: 0,
       };
       const verificationStatus = resolveEffectiveVerificationStatus(row);
       return {
@@ -194,13 +545,108 @@ export class AdminController {
         starTierMode: String(row.starTierMode || "AUTO").toUpperCase(),
         canCreateCompany: Boolean(row.canCreateCompany) || row.role === "ADMIN",
         planCode: row.planCode || "FREE",
+        aiBonusAll: aiBonus.bonusAll,
+        aiBonusTotal: aiBonus.totalBonusCredits,
         cvCount: c.distinctJobCvCount,
         totalCvCount: c.totalCvCount,
         interviewCount: c.interviewCount,
         adminPermissions: resolveUserPermissions(row),
         isSuperAdmin: isSuperAdmin(row),
+        isRootAdmin: isRootAdmin(row),
+        falseReportStrikes: Number(row.falseReportStrikes || 0),
+        reportMutedUntil: row.reportMutedUntil || null,
       };
     });
+  }
+
+  @Get("users/:id/ai-credits")
+  async getUserAiCredits(
+    @Req() request: Request,
+    @Param("id") id: string,
+  ) {
+    await requireAdminActor(this.db, request, false, ["USER_MANAGE", "AI_CONFIG", "MONETIZATION"]);
+    validAdminId(id);
+    const target = await this.db.one(
+      `SELECT u.id, u.email, u.username, u.role, p.full_name AS fullName
+       FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id
+       WHERE u.id=? AND u.deleted_at IS NULL LIMIT 1`,
+      [id],
+    );
+    if (!target) throw new BadRequestException("Không tìm thấy tài khoản.");
+    await ensureAiBonusTables(this.db);
+    const [summary, ledger] = await Promise.all([
+      getUserUsageSummary(this.db, id),
+      this.db
+        .all(
+          `SELECT l.id, l.feature, l.delta, l.balance_after AS balanceAfter,
+                  l.reason, l.created_at AS createdAt,
+                  au.username AS actorHandle, au.email AS actorEmail
+           FROM user_ai_bonus_ledger l
+           LEFT JOIN users au ON au.id = l.actor_id
+           WHERE l.user_id=?
+           ORDER BY l.created_at DESC
+           LIMIT 20`,
+          [id],
+        )
+        .catch(() => []),
+    ]);
+    return {
+      user: target,
+      scopeLabels: AI_BONUS_SCOPE_LABELS,
+      summary,
+      ledger: ledger.map((row) => ({
+        ...row,
+        featureLabel:
+          AI_BONUS_SCOPE_LABELS[String(row.feature) as keyof typeof AI_BONUS_SCOPE_LABELS] ||
+          String(row.feature),
+      })),
+    };
+  }
+
+  @Post("users/:id/ai-credits")
+  async adjustUserAiCredits(
+    @Req() request: Request,
+    @Param("id") id: string,
+    @Body() input: Row,
+  ) {
+    const admin = await requireAdminActor(this.db, request, true, [
+      "USER_MANAGE",
+      "AI_CONFIG",
+      "MONETIZATION",
+    ]);
+    validAdminId(id);
+    const target = await this.db.one(
+      "SELECT id, email, username FROM users WHERE id=? AND deleted_at IS NULL LIMIT 1",
+      [id],
+    );
+    if (!target) throw new BadRequestException("Không tìm thấy tài khoản.");
+
+    const mode = String(input.mode || "ADD").toUpperCase() === "SET" ? "SET" : "ADD";
+    const result = await adjustUserAiBonusCredits({
+      db: this.db,
+      userId: id,
+      actorId: admin.id,
+      feature: input.feature ?? "ALL",
+      mode,
+      amount: Number(input.amount ?? 0),
+      reason: typeof input.reason === "string" ? input.reason : undefined,
+      resetTodayUsage: Boolean(input.resetTodayUsage),
+    });
+
+    await recordAdminAudit(
+      this.db,
+      admin.id,
+      mode === "SET" ? "USER_AI_CREDITS_SET" : "USER_AI_CREDITS_ADJUST",
+      "USER",
+      id,
+    );
+
+    const summary = await getUserUsageSummary(this.db, id);
+    return {
+      ok: true,
+      adjustment: result,
+      summary,
+    };
   }
 
   @Patch("users/:id/profile-meta")
@@ -209,14 +655,15 @@ export class AdminController {
     @Param("id") id: string,
     @Body() input: Row,
   ) {
-    const admin = await this.admin(request, true, ["USER_MANAGE", "ROLE_GRANT"]);
-    validId(id);
+    const admin = await requireAdminActor(this.db, request, true, ["USER_MANAGE", "ROLE_GRANT"]);
+    validAdminId(id);
 
     const existing = await this.db.one(
-      "SELECT id, role, is_verified AS isVerified, verification_status AS verificationStatus, star_tier AS starTier, star_tier_mode AS starTierMode, role_label AS roleLabel, can_create_company AS canCreateCompany FROM users WHERE id=? AND deleted_at IS NULL LIMIT 1",
+      "SELECT id, username, role, is_root_admin AS isRootAdmin, admin_permissions AS adminPermissions, is_verified AS isVerified, verification_status AS verificationStatus, star_tier AS starTier, star_tier_mode AS starTierMode, role_label AS roleLabel, can_create_company AS canCreateCompany FROM users WHERE id=? AND deleted_at IS NULL LIMIT 1",
       [id],
     );
     if (!existing) throw new BadRequestException("Không tìm thấy tài khoản.");
+    assertCanModifyAdminTarget(admin, existing);
 
     let nextVerStatus = resolveEffectiveVerificationStatus(existing);
     if (input.verificationStatus !== undefined) {
@@ -286,7 +733,7 @@ export class AdminController {
         }
       }
 
-      await this.audit(db, admin.id, "USER_META_VERIFICATION_UPDATE", "USER", id);
+      await recordAdminAudit(db, admin.id, "USER_META_VERIFICATION_UPDATE", "USER", id);
     });
 
     // If set to AUTO + FULL_VERIFIED, immediately compute exact activity tier
@@ -313,27 +760,27 @@ export class AdminController {
     @Req() request: Request,
     @Query("days") days = "14",
   ) {
-    await this.admin(request, false, ["USER_MANAGE", "OVERVIEW_VIEW"]);
+    await requireAdminActor(this.db, request, false, ["USER_MANAGE", "OVERVIEW_VIEW"]);
     return getAdminCvAndStarAnalytics(this.db, Number(days) || 14);
   }
 
   @Put("star-tiers/config")
   async updateStarTierConfig(@Req() request: Request, @Body() input: Row) {
-    const admin = await this.admin(request, true, "USER_MANAGE");
+    const admin = await requireAdminActor(this.db, request, true, "USER_MANAGE");
     const nextConfig = await saveStarTierConfig(this.db, input, admin.id);
     const syncRes =
       input.syncNow !== false
         ? await syncAllAutoStarTiers(this.db)
         : { updatedCount: 0, totalChecked: 0 };
-    await this.audit(this.db, admin.id, "STAR_TIER_CONFIG_UPDATE", "SYSTEM", "star-tiers");
+    await recordAdminAudit(this.db, admin.id, "STAR_TIER_CONFIG_UPDATE", "SYSTEM", "star-tiers");
     return { ok: true, config: nextConfig, ...syncRes };
   }
 
   @Post("star-tiers/sync")
   async syncStarTiers(@Req() request: Request) {
-    const admin = await this.admin(request, true, "USER_MANAGE");
+    const admin = await requireAdminActor(this.db, request, true, "USER_MANAGE");
     const res = await syncAllAutoStarTiers(this.db);
-    await this.audit(this.db, admin.id, "STAR_TIER_SYNC_ALL", "SYSTEM", "star-tiers");
+    await recordAdminAudit(this.db, admin.id, "STAR_TIER_SYNC_ALL", "SYSTEM", "star-tiers");
     return { ok: true, ...res };
   }
 
@@ -342,8 +789,8 @@ export class AdminController {
     @Param("id") id: string,
     @Body() input: Row,
   ) {
-    const admin = await this.admin(request, true, "ROLE_GRANT");
-    validId(id);
+    const admin = await requireAdminActor(this.db, request, true, "ROLE_GRANT");
+    validAdminId(id);
 
     const rawRole = String(input.role || "").trim().toUpperCase();
     const allowedRoles = ["USER", "CANDIDATE", "RECRUITER", "ADMIN"];
@@ -382,10 +829,15 @@ export class AdminController {
 
     return this.db.transaction(async (db) => {
       const target = await db.one(
-        "SELECT id, role, admin_permissions AS adminPermissions FROM users WHERE id=? AND deleted_at IS NULL FOR UPDATE",
+        "SELECT id, username, role, is_root_admin AS isRootAdmin, admin_permissions AS adminPermissions FROM users WHERE id=? AND deleted_at IS NULL FOR UPDATE",
         [id],
       );
       if (!target) throw new BadRequestException("Không tìm thấy tài khoản.");
+      assertCanModifyAdminTarget(admin, target, {
+        changingRoleOrPerms: true,
+        requestedPerms: finalPerms,
+        requestedRole: rawRole,
+      });
 
       const targetWasSuper = isSuperAdmin(target);
       const targetPerms = resolveUserPermissions(target);
@@ -430,7 +882,7 @@ export class AdminController {
         [rawRole, storedPermsJson, rawLabel || null, id],
       );
 
-      await this.audit(db, admin.id, "ROLE_PERMISSIONS_UPDATE", "USER", id);
+      await recordAdminAudit(db, admin.id, "ROLE_PERMISSIONS_UPDATE", "USER", id);
       return {
         ok: true,
         id,
@@ -447,23 +899,25 @@ export class AdminController {
     @Param("id") id: string,
     @Body() input: Row,
   ) {
-    const admin = await this.admin(request, true, "USER_MANAGE");
-    validId(id);
+    const admin = await requireAdminActor(this.db, request, true, "USER_MANAGE");
+    validAdminId(id);
     if (!["SUSPEND", "RESTORE", "VERIFY", "UNVERIFY"].includes(input.action))
       throw new BadRequestException("Hành động không hợp lệ.");
     if (id === admin.id && input.action === "SUSPEND")
       throw new BadRequestException("Không thể khóa tài khoản của chính bạn.");
     return this.db.transaction(async (db) => {
       const target = await db.one(
-        "SELECT id, role, admin_permissions AS adminPermissions FROM users WHERE id=? AND deleted_at IS NULL FOR UPDATE",
+        "SELECT id, username, role, is_root_admin AS isRootAdmin, admin_permissions AS adminPermissions FROM users WHERE id=? AND deleted_at IS NULL FOR UPDATE",
         [id],
       );
       if (!target) throw new BadRequestException("Không tìm thấy tài khoản.");
+      assertCanModifyAdminTarget(admin, target);
       if (input.action === "SUSPEND") {
         if (
+          isRootAdmin(target) ||
           target.role === "ADMIN" ||
           isSuperAdmin(target) ||
-          (!isSuperAdmin(admin) && hasAnyAdminPermission(target))
+          (!isRootAdmin(admin) && hasAnyAdminPermission(target))
         ) {
           throw new ForbiddenException("Không thể khóa tài khoản quản trị khác.");
         }
@@ -491,535 +945,13 @@ export class AdminController {
           ],
         );
       }
-      await this.audit(db, admin.id, input.action, "USER", id);
+      await recordAdminAudit(db, admin.id, input.action, "USER", id);
       return { ok: true };
     });
-  }
-
-  @Get("posts") async posts(@Req() request: Request) {
-    await this.admin(request, false, ["CONTENT_MANAGE", "MODERATION_REPORTS"]);
-    return this.db.all(
-      `SELECT p.id, p.content, p.visibility, p.is_sponsored AS isSponsored, p.like_count AS likeCount, p.comment_count AS commentCount, p.created_at AS createdAt, p.deleted_at AS deletedAt,
-              u.email AS authorEmail, u.username AS authorHandle, up.full_name AS authorName,
-              (SELECT COUNT(*) FROM moderation_reports mr WHERE mr.target_type='POST' AND mr.target_id=p.id AND mr.status='PENDING') AS pendingReportCount,
-              (SELECT COUNT(*) FROM moderation_reports mr2 WHERE mr2.target_type='POST' AND mr2.target_id=p.id) AS totalReportCount
-       FROM posts p
-       JOIN users u ON u.id=p.author_id
-       LEFT JOIN user_profiles up ON up.user_id=u.id
-       ORDER BY p.created_at DESC LIMIT 120`,
-    );
-  }
-
-  @Patch("posts/:id") async setPost(
-    @Req() request: Request,
-    @Param("id") id: string,
-    @Body() input: Row,
-  ) {
-    const admin = await this.admin(request, true, ["CONTENT_MANAGE", "MODERATION_REPORTS"]);
-    validId(id);
-    if (!["HIDE", "RESTORE"].includes(input.action))
-      throw new BadRequestException("Hành động không hợp lệ.");
-    return this.db.transaction(async (db) => {
-      const target = await db.one("SELECT id FROM posts WHERE id=? FOR UPDATE", [
-        id,
-      ]);
-      if (!target) throw new BadRequestException("Không tìm thấy bài đăng.");
-      await db.run("UPDATE posts SET deleted_at=? WHERE id=?", [
-        input.action === "HIDE" ? new Date() : null,
-        id,
-      ]);
-      await this.audit(db, admin.id, input.action, "POST", id);
-      return { ok: true };
-    });
-  }
-
-  @Get("jobs") async jobs(@Req() request: Request) {
-    await this.admin(request, false, "CONTENT_MANAGE");
-    return this.db.all(
-      "SELECT j.id,j.title,j.status,j.location,j.published_at AS publishedAt,c.name AS companyName FROM jobs j JOIN companies c ON c.id=j.company_id ORDER BY j.published_at DESC LIMIT 120",
-    );
-  }
-
-  @Patch("jobs/:id") async setJob(
-    @Req() request: Request,
-    @Param("id") id: string,
-    @Body() input: Row,
-  ) {
-    const admin = await this.admin(request, true, "CONTENT_MANAGE");
-    validId(id);
-    if (!["CLOSE", "REOPEN"].includes(input.action))
-      throw new BadRequestException("Hành động không hợp lệ.");
-    return this.db.transaction(async (db) => {
-      const target = await db.one("SELECT id FROM jobs WHERE id=? FOR UPDATE", [
-        id,
-      ]);
-      if (!target) throw new BadRequestException("Không tìm thấy việc làm.");
-      await db.run("UPDATE jobs SET status=? WHERE id=?", [
-        input.action === "CLOSE" ? "CLOSED" : "ACTIVE",
-        id,
-      ]);
-      await this.audit(db, admin.id, input.action, "JOB", id);
-      return { ok: true };
-    });
-  }
-
-  @Get("companies") async companies(@Req() request: Request) {
-    await this.admin(request, false, ["CONTENT_MANAGE", "EDU_MANAGE"]);
-    return this.db.all(
-      `SELECT c.id, c.name, c.industry, c.org_type AS orgType, c.website,
-              c.is_verified AS isVerified, c.approval_status AS approvalStatus,
-              c.tax_code AS taxCode, c.business_email AS businessEmail,
-              c.rejection_reason AS rejectionReason,
-              cw.plan_tier AS planTier,
-              (SELECT u.email FROM company_members om JOIN users u ON u.id=om.user_id WHERE om.company_id=c.id AND om.role='OWNER' LIMIT 1) AS ownerEmail,
-              COUNT(DISTINCT j.id) AS jobCount,
-              COUNT(DISTINCT cm.user_id) AS memberCount,
-              COUNT(DISTINCT kc.id) AS knowledgeCount
-       FROM companies c
-       LEFT JOIN company_wallets cw ON cw.company_id=c.id
-       LEFT JOIN jobs j ON j.company_id=c.id
-       LEFT JOIN company_members cm ON cm.company_id=c.id
-       LEFT JOIN company_knowledge_chunks kc ON kc.company_id=c.id
-       GROUP BY c.id, c.name, c.industry, c.org_type, c.website, c.is_verified, c.approval_status, c.tax_code, c.business_email, c.rejection_reason, cw.plan_tier
-       ORDER BY FIELD(c.approval_status,'PENDING_APPROVAL','APPROVED','REJECTED'), c.is_verified DESC, c.name ASC LIMIT 120`,
-    );
-  }
-
-  @Get("companies/policy")
-  async getOrgPolicy(@Req() request: Request) {
-    await this.admin(request, false, ["CONTENT_MANAGE", "ROLE_GRANT"]);
-    return getOrgRegistrationPolicy(this.db);
-  }
-
-  @Put("companies/policy")
-  async setOrgPolicy(@Req() request: Request, @Body() input: Row) {
-    const admin = await this.admin(request, true, ["CONTENT_MANAGE", "ROLE_GRANT"]);
-    const next = await saveOrgRegistrationPolicy(this.db, input, admin.id);
-    await this.audit(this.db, admin.id, "ORG_POLICY_UPDATE", "SYSTEM", "org-policy");
-    return next;
-  }
-
-  @Patch("companies/:id") async setCompany(
-    @Req() request: Request,
-    @Param("id") id: string,
-    @Body() input: Row,
-  ) {
-    const admin = await this.admin(request, true, "CONTENT_MANAGE");
-    validId(id);
-    const action = String(input.action || "").toUpperCase();
-    if (!["VERIFY", "UNVERIFY", "APPROVE_ORG", "REJECT_ORG"].includes(action)) {
-      throw new BadRequestException("Hành động không hợp lệ.");
-    }
-    return this.db.transaction(async (db) => {
-      const comp = await db.one("SELECT id, name FROM companies WHERE id=? LIMIT 1", [id]);
-      if (!comp) throw new BadRequestException("Không tìm thấy tổ chức.");
-
-      if (action === "VERIFY" || action === "UNVERIFY") {
-        await db.run("UPDATE companies SET is_verified=? WHERE id=?", [
-          action === "VERIFY" ? 1 : 0,
-          id,
-        ]);
-      } else if (action === "APPROVE_ORG") {
-        await db.run(
-          "UPDATE companies SET approval_status='APPROVED', rejection_reason=NULL, approved_by=?, approved_at=UTC_TIMESTAMP(3) WHERE id=?",
-          [admin.id, id],
-        );
-        const owner = await db.one(
-          "SELECT user_id AS userId FROM company_members WHERE company_id=? AND role='OWNER' LIMIT 1",
-          [id],
-        );
-        if (owner?.userId) {
-          await db
-            .write("notifications", {
-              userId: owner.userId,
-              type: "ORG_APPROVED",
-              title: `Tổ chức "${comp.name}" đã được phê duyệt`,
-              body: "Hồ sơ đăng ký tổ chức của bạn đã được duyệt. Bạn đã có thể đăng tin tuyển dụng, mời đội ngũ và chạy quảng cáo.",
-              data: { companyId: id, url: "/workspace" },
-            })
-            .catch(() => {});
-        }
-      } else if (action === "REJECT_ORG") {
-        const reason =
-          typeof input.reason === "string" && input.reason.trim()
-            ? input.reason.trim().slice(0, 380)
-            : "Thông tin đăng ký tổ chức chưa đầy đủ hoặc cần bổ sung xác thực.";
-        await db.run(
-          "UPDATE companies SET approval_status='REJECTED', rejection_reason=?, approved_by=?, approved_at=UTC_TIMESTAMP(3) WHERE id=?",
-          [reason, admin.id, id],
-        );
-        const owner = await db.one(
-          "SELECT user_id AS userId FROM company_members WHERE company_id=? AND role='OWNER' LIMIT 1",
-          [id],
-        );
-        if (owner?.userId) {
-          await db
-            .write("notifications", {
-              userId: owner.userId,
-              type: "ORG_REJECTED",
-              title: `Yêu cầu đăng ký tổ chức "${comp.name}" chưa được duyệt`,
-              body: `Lý do: ${reason}`,
-              data: { companyId: id, url: "/workspace" },
-            })
-            .catch(() => {});
-        }
-      }
-      await this.audit(db, admin.id, action, "COMPANY", id);
-      return { ok: true };
-    });
-  }
-
-  @Get("monetization") async monetization(@Req() request: Request) {
-    await this.admin(request, false, "MONETIZATION");
-    const [rawCampaigns, transactions, wallets, dailyRows] = await Promise.all([
-      this.db.all(
-        `SELECT ac.id, ac.name, ac.kind, ac.status, ac.delivery_mode AS deliveryMode,
-                ac.manual_hot_score AS manualHotScore, ac.pinned_priority AS pinnedPriority,
-                ac.target_reach_users AS targetReachUsers, ac.start_at AS startAt, ac.end_at AS endAt,
-                ac.bid_cpc_vnd AS bidCpcVnd, ac.daily_budget_vnd AS dailyBudgetVnd,
-                ac.total_budget_vnd AS totalBudgetVnd, ac.spent_total_vnd AS spentTotalVnd,
-                ac.impressions, ac.clicks, ac.conversions_count AS conversionsCount,
-                ac.conversion_value_vnd AS conversionValueVnd, ac.created_at AS createdAt,
-                c.name AS companyName
-         FROM ad_campaigns ac JOIN companies c ON c.id=ac.company_id
-         ORDER BY ac.pinned_priority DESC, ac.manual_hot_score DESC, ac.created_at DESC LIMIT 100`,
-      ),
-      this.db.all(
-        `SELECT wt.id, wt.kind, wt.amount_vnd AS amountVnd, wt.balance_after_vnd AS balanceAfterVnd,
-                wt.reference_code AS referenceCode, wt.note, wt.created_at AS createdAt,
-                c.name AS companyName, u.email AS actorEmail
-         FROM wallet_transactions wt
-         JOIN companies c ON c.id=wt.company_id
-         LEFT JOIN users u ON u.id=wt.actor_id
-         ORDER BY wt.created_at DESC LIMIT 100`,
-      ),
-      this.db.all(
-        `SELECT cw.company_id AS companyId, c.name AS companyName, cw.balance_vnd AS balanceVnd,
-                cw.total_deposited_vnd AS totalDepositedVnd, cw.total_spent_vnd AS totalSpentVnd,
-                cw.plan_tier AS planTier, cw.cv_credits AS cvCredits
-         FROM company_wallets cw JOIN companies c ON c.id=cw.company_id
-         ORDER BY cw.total_spent_vnd DESC, cw.balance_vnd DESC LIMIT 100`,
-      ),
-      this.db
-        .all(
-          `SELECT DATE_FORMAT(stat_date, '%Y-%m-%d') AS statDate,
-                  SUM(impressions) AS impressions,
-                  SUM(clicks) AS clicks,
-                  SUM(spend_vnd) AS spendVnd,
-                  SUM(conversions) AS conversions
-           FROM ad_campaign_daily_stats
-           WHERE stat_date >= DATE_SUB(UTC_DATE(), INTERVAL 13 DAY)
-           GROUP BY DATE_FORMAT(stat_date, '%Y-%m-%d')
-           ORDER BY statDate ASC`,
-        )
-        .catch(() => []),
-    ]);
-
-    const campaigns = rawCampaigns.map((c) => {
-      const impressions = Number(c.impressions || 0);
-      const clicks = Number(c.clicks || 0);
-      const spentTotalVnd = Number(c.spentTotalVnd || 0);
-      const conversionsCount = Number(c.conversionsCount || 0);
-      const conversionValueVnd = Number(c.conversionValueVnd || 1_500_000);
-      const targetReachUsers =
-        c.targetReachUsers != null ? Number(c.targetReachUsers) : null;
-      const estimatedRevenueVnd = conversionsCount * conversionValueVnd;
-      const ctrPct =
-        impressions > 0 ? Math.round((clicks / impressions) * 10000) / 100 : 0;
-      const avgCpcVnd = clicks > 0 ? Math.round(spentTotalVnd / clicks) : 0;
-      const cpaVnd =
-        conversionsCount > 0 ? Math.round(spentTotalVnd / conversionsCount) : 0;
-      const roiPct =
-        spentTotalVnd > 0
-          ? Math.round(((estimatedRevenueVnd - spentTotalVnd) / spentTotalVnd) * 1000) / 10
-          : 0;
-      const reachPct =
-        targetReachUsers && targetReachUsers > 0
-          ? Math.min(100, Math.round((impressions / targetReachUsers) * 100))
-          : null;
-      return {
-        ...c,
-        pinnedPriority: Boolean(c.pinnedPriority),
-        manualHotScore: Number(c.manualHotScore || 0),
-        deliveryMode: c.deliveryMode === "MANUAL_HOT" ? "MANUAL_HOT" : "ALGO",
-        impressions,
-        clicks,
-        spentTotalVnd,
-        conversionsCount,
-        conversionValueVnd,
-        targetReachUsers,
-        estimatedRevenueVnd,
-        ctrPct,
-        avgCpcVnd,
-        cpaVnd,
-        roiPct,
-        reachPct,
-      };
-    });
-
-    const totalImpressions = campaigns.reduce((s, c) => s + c.impressions, 0);
-    const totalClicks = campaigns.reduce((s, c) => s + c.clicks, 0);
-    const totalSpentVnd = campaigns.reduce((s, c) => s + c.spentTotalVnd, 0);
-    const totalConversions = campaigns.reduce((s, c) => s + c.conversionsCount, 0);
-    const totalEstRev = campaigns.reduce((s, c) => s + c.estimatedRevenueVnd, 0);
-
-    // Fill 14-day timeline cleanly
-    const byDate = new Map<string, Row>();
-    for (const d of dailyRows) byDate.set(String(d.statDate), d);
-    const dailyStats = [];
-    for (let i = 13; i >= 0; i--) {
-      const iso = new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10);
-      const hit = byDate.get(iso);
-      dailyStats.push({
-        date: iso,
-        label: `${iso.slice(8, 10)}/${iso.slice(5, 7)}`,
-        impressions: Number(hit?.impressions || 0),
-        clicks: Number(hit?.clicks || 0),
-        spendVnd: Number(hit?.spendVnd || 0),
-        conversions: Number(hit?.conversions || 0),
-      });
-    }
-
-    return {
-      campaigns,
-      transactions,
-      wallets,
-      dailyStats,
-      roiSummary: {
-        totalImpressions,
-        totalClicks,
-        totalSpentVnd,
-        totalConversions,
-        totalEstimatedRevenueVnd: totalEstRev,
-        avgCtrPct:
-          totalImpressions > 0
-            ? Math.round((totalClicks / totalImpressions) * 10000) / 100
-            : 0,
-        avgCpcVnd: totalClicks > 0 ? Math.round(totalSpentVnd / totalClicks) : 0,
-        avgCpaVnd:
-          totalConversions > 0 ? Math.round(totalSpentVnd / totalConversions) : 0,
-        overallRoiPct:
-          totalSpentVnd > 0
-            ? Math.round(((totalEstRev - totalSpentVnd) / totalSpentVnd) * 1000) / 10
-            : 0,
-      },
-    };
-  }
-
-  @Patch("campaigns/:id") async moderateCampaign(
-    @Req() request: Request,
-    @Param("id") id: string,
-    @Body() input: Row,
-  ) {
-    const admin = await this.admin(request, true, "MONETIZATION");
-    validId(id);
-    const action = String(input.action || "").toUpperCase();
-    if (!["APPROVE", "PAUSE", "REJECT", "UPDATE_DELIVERY"].includes(action)) {
-      throw new BadRequestException("Hành động duyệt quảng cáo không hợp lệ.");
-    }
-
-    if (action === "UPDATE_DELIVERY") {
-      const deliveryMode =
-        String(input.deliveryMode || "ALGO").toUpperCase() === "MANUAL_HOT"
-          ? "MANUAL_HOT"
-          : "ALGO";
-      const manualHotScore = Math.max(
-        0,
-        Math.min(100, Math.round(Number(input.manualHotScore || 0))),
-      );
-      const pinnedPriority = Boolean(input.pinnedPriority);
-      const targetReachUsers =
-        input.targetReachUsers != null && Number(input.targetReachUsers) > 0
-          ? Math.max(100, Math.min(5_000_000, Math.round(Number(input.targetReachUsers))))
-          : null;
-      const startAt =
-        typeof input.startAt === "string" && input.startAt.trim() && !Number.isNaN(Date.parse(input.startAt))
-          ? new Date(input.startAt).toISOString()
-          : null;
-      const endAt =
-        typeof input.endAt === "string" && input.endAt.trim() && !Number.isNaN(Date.parse(input.endAt))
-          ? new Date(input.endAt).toISOString()
-          : null;
-      const conversionValueVnd = Math.max(
-        100_000,
-        Math.min(100_000_000, Math.round(Number(input.conversionValueVnd || 1_500_000))),
-      );
-
-      return this.db.transaction(async (db) => {
-        await db.run(
-          `UPDATE ad_campaigns
-           SET delivery_mode=?, manual_hot_score=?, pinned_priority=?, target_reach_users=?, start_at=?, end_at=?, conversion_value_vnd=?
-           WHERE id=?`,
-          [
-            deliveryMode,
-            manualHotScore,
-            pinnedPriority ? 1 : 0,
-            targetReachUsers,
-            startAt,
-            endAt,
-            conversionValueVnd,
-            id,
-          ],
-        );
-        await this.audit(db, admin.id, "AD_MANUAL_HOT_UPDATE", "CAMPAIGN", id);
-        return {
-          ok: true,
-          deliveryMode,
-          manualHotScore,
-          pinnedPriority,
-          targetReachUsers,
-          startAt,
-          endAt,
-          conversionValueVnd,
-        };
-      });
-    }
-
-    const statusMap: Record<string, string> = {
-      APPROVE: "ACTIVE",
-      PAUSE: "PAUSED",
-      REJECT: "REJECTED",
-    };
-    return this.db.transaction(async (db) => {
-      await db.run("UPDATE ad_campaigns SET status=? WHERE id=?", [
-        statusMap[action],
-        id,
-      ]);
-      await this.audit(db, admin.id, `AD_${action}`, "CAMPAIGN", id);
-      return { ok: true };
-    });
-  }
-
-  @Get("pipeline") async pipeline(@Req() request: Request) {
-    await this.admin(request, false, "EDU_MANAGE");
-    const [runs, chunks] = await Promise.all([
-      this.db.all(
-        `SELECT r.id, r.source_url AS sourceUrl, r.status, r.chunks_indexed AS chunksIndexed,
-                r.matched_confidence AS matchedConfidence, r.created_at AS createdAt,
-                c.name AS companyName
-         FROM company_crawl_runs r LEFT JOIN companies c ON c.id=r.company_id
-         ORDER BY r.created_at DESC LIMIT 60`,
-      ),
-      this.db.all(
-        `SELECT kc.id, kc.topic, kc.title, kc.content, kc.source_url AS sourceUrl, kc.crawled_at AS crawledAt,
-                c.name AS companyName
-         FROM company_knowledge_chunks kc JOIN companies c ON c.id=kc.company_id
-         ORDER BY kc.crawled_at DESC LIMIT 80`,
-      ),
-    ]);
-    return { runs, chunks };
-  }
-
-  @Get("safety-config") async getSafetyConfig(@Req() request: Request) {
-    await this.admin(request, false, "SAFETY_FILTER");
-    return getSafetyFilterConfig(this.db);
-  }
-
-  @Put("safety-config") async updateSafetyConfig(
-    @Req() request: Request,
-    @Body() input: Row,
-  ) {
-    const admin = await this.admin(request, true, "SAFETY_FILTER");
-    const saved = await saveSafetyFilterConfig(this.db, input || {}, admin.id);
-    await this.audit(this.db, admin.id, "SAFETY_CONFIG_UPDATE", "SYSTEM", admin.id);
-    return saved;
-  }
-
-  @Post("safety-test") async testSafetyConfig(
-    @Req() request: Request,
-    @Body() input: Row,
-  ) {
-    await this.admin(request, true, "SAFETY_FILTER");
-    const rawScope = String(input?.scope || "POST").toUpperCase();
-    const allowedScopes: SafetyScope[] = [
-      "FULL_NAME",
-      "HANDLE",
-      "POST",
-      "COMMENT",
-      "JOB",
-      "COMPANY",
-      "PROFILE",
-      "MESSAGE",
-    ];
-    const scope: SafetyScope = allowedScopes.includes(rawScope as SafetyScope)
-      ? (rawScope as SafetyScope)
-      : "POST";
-    const text = typeof input?.text === "string" ? input.text : "";
-    if (!text.trim()) {
-      throw new BadRequestException("Vui lòng nhập nội dung cần kiểm thử bộ lọc.");
-    }
-    const result = await evaluateContentSafety({
-      scope,
-      text,
-      db: this.db,
-      skipDuplicateCheck: true,
-      forceSkipAi: input?.skipAi === true,
-    });
-    return { scope, ...result };
-  }
-
-  @Get("safety-events") async safetyEvents(
-    @Req() request: Request,
-    @Query("limit") rawLimit = "80",
-  ) {
-    await this.admin(request, false, "SAFETY_FILTER");
-    const limit = Math.max(10, Math.min(200, Number(rawLimit) || 80));
-    const [events, stats] = await Promise.all([
-      this.db.all(
-        `SELECT e.id, e.user_id AS userId, e.scope, e.action, e.tier, e.risk_score AS riskScore,
-                e.categories, e.matched_rules AS matchedRules, e.reason, e.excerpt, e.target_id AS targetId,
-                e.created_at AS createdAt, u.username AS userHandle, p.full_name AS userName
-         FROM content_safety_events e
-         LEFT JOIN users u ON u.id=e.user_id
-         LEFT JOIN user_profiles p ON p.user_id=u.id
-         ORDER BY e.created_at DESC LIMIT ${limit}`,
-      ),
-      this.db.one(
-        `SELECT
-           COUNT(*) AS totalEvents,
-           SUM(CASE WHEN action='BLOCK' THEN 1 ELSE 0 END) AS blockedCount,
-           SUM(CASE WHEN action IN ('FLAG','HOLD') THEN 1 ELSE 0 END) AS flaggedCount,
-           SUM(CASE WHEN tier='TIER2' THEN 1 ELSE 0 END) AS aiTier2Count,
-           SUM(CASE WHEN scope IN ('FULL_NAME','HANDLE') AND action='BLOCK' THEN 1 ELSE 0 END) AS invalidNameCount
-         FROM content_safety_events
-         WHERE created_at > UTC_TIMESTAMP(3) - INTERVAL 30 DAY`,
-      ),
-    ]);
-    return {
-      events: events.map((e) => ({
-        ...e,
-        categories: typeof e.categories === "string" ? JSON.parse(e.categories) : e.categories || [],
-        matchedRules: typeof e.matchedRules === "string" ? JSON.parse(e.matchedRules) : e.matchedRules || [],
-      })),
-      summary: {
-        totalEvents: Number(stats?.totalEvents || 0),
-        blockedCount: Number(stats?.blockedCount || 0),
-        flaggedCount: Number(stats?.flaggedCount || 0),
-        aiTier2Count: Number(stats?.aiTier2Count || 0),
-        invalidNameCount: Number(stats?.invalidNameCount || 0),
-      },
-    };
-  }
-
-  @Get("ai-cache") async aiCacheStats(@Req() request: Request) {
-    await this.admin(request, false, "AI_CONFIG");
-    return getAiCacheStats(this.db);
-  }
-
-  @Post("ai-cache/purge") async purgeAiCacheEndpoint(
-    @Req() request: Request,
-    @Body() input: Row,
-  ) {
-    const adminUser = await this.admin(request, true, "AI_CONFIG");
-    const mode = String(input.mode || "EXPIRED").toUpperCase() === "ALL" ? "ALL" : "EXPIRED";
-    const result = await purgeAiCache(this.db, mode);
-    await this.audit(this.db, adminUser.id, `AI_CACHE_PURGE_${mode}`, "AI_CACHE", mode);
-    const stats = await getAiCacheStats(this.db);
-    return { ...result, stats };
   }
 
   @Get("audit") async auditLog(@Req() request: Request) {
-    await this.admin(request, false, "AUDIT_VIEW");
+    await requireAdminActor(this.db, request, false, "AUDIT_VIEW");
     return this.db.all(
       "SELECT a.id,a.action,a.target_type AS targetType,a.target_id AS targetId,a.created_at AS createdAt,u.email AS actorEmail,u.username AS actorHandle FROM admin_audit_log a JOIN users u ON u.id=a.actor_id ORDER BY a.created_at DESC LIMIT 150",
     );

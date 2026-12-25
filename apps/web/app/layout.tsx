@@ -16,9 +16,10 @@ import "./portal-system.css";
 import "./life-themes.css";
 import "./interface-polish.css";
 import "./review-12-11.css";
-import "./mobile-experience.css";
 import "./ecosystem-v2.css";
 import "./taste-polish.css";
+import "./stitch-design-system.css";
+import "./mobile-experience.css";
 import "./adaptive-performance.css";
 
 export const viewport: Viewport = {

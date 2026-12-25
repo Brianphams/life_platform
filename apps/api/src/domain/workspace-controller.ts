@@ -11,6 +11,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
 } from "@nestjs/common";
 import { normalizeHandle } from "@talentflow/contracts";
@@ -35,6 +36,9 @@ import { resolveEffectiveVerificationStatus } from "./user-tiers.js";
 import { evaluateContentSafety, logSafetyEvent } from "./content-safety.js";
 import { equal } from "./identity.js";
 import { TtlCache } from "./ai-guardrails.js";
+import { Recruitment } from "./recruitment.js";
+import { extractCvTextNative } from "./cv-controller.js";
+import { formatDotInt } from "./monetization.js";
 
 const adClickDedupe = new TtlCache<number>(24 * 60 * 60 * 1000, 10_000);
 const adUserHourlyClicks = new TtlCache<number>(60 * 60 * 1000, 5_000);
@@ -217,69 +221,91 @@ export class WorkspaceController {
       invitations,
       hrRows,
       overdueRow,
+      appStatsRow,
       wallet,
       campaigns,
       adDailyRows,
       onboardings,
       companyCourses,
     ] = await Promise.all([
-      this.db.all(
-        `SELECT cm.user_id AS userId, cm.role, cm.department, cm.permissions, cm.joined_at AS joinedAt,
-                u.email, u.username, u.is_verified AS isVerified, u.star_tier AS starTier,
-                p.full_name AS fullName, p.headline, p.avatar_url AS avatarUrl
-         FROM company_members cm
-         JOIN users u ON u.id = cm.user_id
-         LEFT JOIN user_profiles p ON p.user_id = u.id
-         WHERE cm.company_id = ?
-         ORDER BY FIELD(cm.role, 'OWNER', 'ADMIN', 'HR_MANAGER', 'RECRUITER', 'INTERVIEWER', 'TRAINER'), p.full_name`,
-        [companyId],
-      ),
-      this.db.all(
-        `SELECT i.id, i.invitee_email AS inviteeEmail, i.invitee_user_id AS inviteeUserId,
-                i.role, i.department, i.status, i.expires_at AS expiresAt, i.created_at AS createdAt,
-                iu.username AS inviteeUsername, ip.full_name AS inviteeFullName,
-                invp.full_name AS inviterName
-         FROM company_invitations i
-         LEFT JOIN users iu ON iu.id = i.invitee_user_id
-         LEFT JOIN user_profiles ip ON ip.user_id = i.invitee_user_id
-         LEFT JOIN user_profiles invp ON invp.user_id = i.inviter_id
-         WHERE i.company_id = ?
-         ORDER BY FIELD(i.status, 'PENDING', 'ACCEPTED', 'DECLINED', 'REVOKED'), i.created_at DESC
-         LIMIT 60`,
-        [companyId],
-      ),
-      this.db.all(
-        `SELECT cm.user_id AS hrId, cm.role, cm.department, u.username, p.full_name AS fullName,
-                COUNT(a.id) AS totalAssigned,
-                SUM(CASE WHEN a.first_contacted_at IS NOT NULL OR a.status IN ('HR_REVIEW','INTERVIEW','OFFER','HIRED','REJECTED') THEN 1 ELSE 0 END) AS contactedCount,
-                SUM(CASE WHEN a.status = 'INTERVIEW' OR a.interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviewCount,
-                SUM(CASE WHEN a.status = 'OFFER' THEN 1 ELSE 0 END) AS offerCount,
-                SUM(CASE WHEN a.status = 'HIRED' THEN 1 ELSE 0 END) AS hiredCount,
-                SUM(CASE WHEN a.status IN ('APPLIED','AI_SCREENING') AND a.sla_due_at IS NOT NULL AND a.sla_due_at < UTC_TIMESTAMP(3) THEN 1 ELSE 0 END) AS overdueSlaCount,
-                AVG(CASE WHEN a.first_contacted_at IS NOT NULL THEN TIMESTAMPDIFF(HOUR, a.applied_at, a.first_contacted_at) ELSE NULL END) AS avgResponseHours
-         FROM company_members cm
-         JOIN users u ON u.id = cm.user_id
-         LEFT JOIN user_profiles p ON p.user_id = u.id
-         LEFT JOIN jobs j ON j.company_id = cm.company_id
-         LEFT JOIN applications a ON a.job_id = j.id AND a.assigned_hr_id = cm.user_id
-         WHERE cm.company_id = ? AND cm.role IN ('OWNER', 'ADMIN', 'HR_MANAGER', 'RECRUITER')
-         GROUP BY cm.user_id, cm.role, cm.department, u.username, p.full_name`,
-        [companyId],
-      ),
-      this.db.one(
-        `SELECT COUNT(*) AS overdueTotal
-         FROM applications a JOIN jobs j ON j.id = a.job_id
-         WHERE j.company_id = ? AND a.status IN ('APPLIED','AI_SCREENING')
-           AND a.sla_due_at IS NOT NULL AND a.sla_due_at < UTC_TIMESTAMP(3)`,
-        [companyId],
-      ),
-      this.db.record("company_wallets", { companyId }),
-      this.db.records(
-        "ad_campaigns",
-        "company_id=?",
-        [companyId],
-        "ORDER BY created_at DESC LIMIT 30",
-      ),
+      this.db
+        .all(
+          `SELECT cm.user_id AS userId, cm.role, cm.department, cm.permissions, cm.joined_at AS joinedAt,
+                  u.email, u.username, u.is_verified AS isVerified, u.star_tier AS starTier,
+                  p.full_name AS fullName, p.headline, p.avatar_url AS avatarUrl
+           FROM company_members cm
+           JOIN users u ON u.id = cm.user_id
+           LEFT JOIN user_profiles p ON p.user_id = u.id
+           WHERE cm.company_id = ?
+           ORDER BY FIELD(cm.role, 'OWNER', 'ADMIN', 'HR_MANAGER', 'RECRUITER', 'INTERVIEWER', 'TRAINER'), p.full_name`,
+          [companyId],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT i.id, i.invitee_email AS inviteeEmail, i.invitee_user_id AS inviteeUserId,
+                  i.role, i.department, i.status, i.expires_at AS expiresAt, i.created_at AS createdAt,
+                  iu.username AS inviteeUsername, ip.full_name AS inviteeFullName,
+                  invp.full_name AS inviterName
+           FROM company_invitations i
+           LEFT JOIN users iu ON iu.id = i.invitee_user_id
+           LEFT JOIN user_profiles ip ON ip.user_id = i.invitee_user_id
+           LEFT JOIN user_profiles invp ON invp.user_id = i.inviter_id
+           WHERE i.company_id = ?
+           ORDER BY FIELD(i.status, 'PENDING', 'ACCEPTED', 'DECLINED', 'REVOKED'), i.created_at DESC
+           LIMIT 60`,
+          [companyId],
+        )
+        .catch(() => []),
+      this.db
+        .all(
+          `SELECT cm.user_id AS hrId, cm.role, cm.department, u.username, p.full_name AS fullName,
+                  COUNT(a.id) AS totalAssigned,
+                  SUM(CASE WHEN a.first_contacted_at IS NOT NULL OR a.status IN ('HR_REVIEW','INTERVIEW','OFFER','HIRED','REJECTED') THEN 1 ELSE 0 END) AS contactedCount,
+                  SUM(CASE WHEN a.status = 'INTERVIEW' OR a.interview_scheduled_at IS NOT NULL THEN 1 ELSE 0 END) AS interviewCount,
+                  SUM(CASE WHEN a.status = 'OFFER' THEN 1 ELSE 0 END) AS offerCount,
+                  SUM(CASE WHEN a.status = 'HIRED' THEN 1 ELSE 0 END) AS hiredCount,
+                  SUM(CASE WHEN a.status IN ('APPLIED','AI_SCREENING') AND a.sla_due_at IS NOT NULL AND a.sla_due_at < UTC_TIMESTAMP(3) THEN 1 ELSE 0 END) AS overdueSlaCount,
+                  AVG(CASE WHEN a.first_contacted_at IS NOT NULL THEN TIMESTAMPDIFF(HOUR, a.applied_at, a.first_contacted_at) ELSE NULL END) AS avgResponseHours
+           FROM company_members cm
+           JOIN users u ON u.id = cm.user_id
+           LEFT JOIN user_profiles p ON p.user_id = u.id
+           LEFT JOIN jobs j ON j.company_id = cm.company_id
+           LEFT JOIN applications a ON a.job_id = j.id AND a.assigned_hr_id = cm.user_id
+           WHERE cm.company_id = ? AND cm.role IN ('OWNER', 'ADMIN', 'HR_MANAGER', 'RECRUITER')
+           GROUP BY cm.user_id, cm.role, cm.department, u.username, p.full_name`,
+          [companyId],
+        )
+        .catch(() => []),
+      this.db
+        .one(
+          `SELECT COUNT(*) AS overdueTotal
+           FROM applications a JOIN jobs j ON j.id = a.job_id
+           WHERE j.company_id = ? AND a.status IN ('APPLIED','AI_SCREENING')
+             AND a.sla_due_at IS NOT NULL AND a.sla_due_at < UTC_TIMESTAMP(3)`,
+          [companyId],
+        )
+        .catch(() => ({ overdueTotal: 0 })),
+      this.db
+        .one(
+          `SELECT COUNT(*) AS totalApps,
+                  SUM(CASE WHEN a.cv_file_id IS NOT NULL THEN 1 ELSE 0 END) AS withCvCount,
+                  SUM(CASE WHEN a.status IN ('APPLIED','AI_SCREENING') THEN 1 ELSE 0 END) AS pendingReviewCount,
+                  SUM(CASE WHEN a.status = 'INTERVIEW' THEN 1 ELSE 0 END) AS interviewCount
+           FROM applications a JOIN jobs j ON j.id = a.job_id
+           WHERE j.company_id = ? AND a.status <> 'WITHDRAWN'`,
+          [companyId],
+        )
+        .catch(() => ({ totalApps: 0, withCvCount: 0, pendingReviewCount: 0, interviewCount: 0 })),
+      this.db.record("company_wallets", { companyId }).catch(() => null),
+      this.db
+        .records(
+          "ad_campaigns",
+          "company_id=?",
+          [companyId],
+          "ORDER BY created_at DESC LIMIT 30",
+        )
+        .catch(() => []),
       this.db
         .all(
           `SELECT DATE_FORMAT(s.stat_date, '%Y-%m-%d') AS statDate,
@@ -295,23 +321,27 @@ export class WorkspaceController {
           [companyId],
         )
         .catch(() => []),
-      this.db.all(
-        `SELECT o.id, o.user_id AS userId, o.job_title AS jobTitle, o.status, o.progress, o.start_date AS startDate,
-                o.checklist, o.milestones_30_60_90 AS milestones306090,
-                u.username, p.full_name AS fullName
-         FROM employee_onboardings o
-         JOIN users u ON u.id = o.user_id
-         LEFT JOIN user_profiles p ON p.user_id = u.id
-         WHERE o.company_id = ?
-         ORDER BY o.created_at DESC LIMIT 50`,
-        [companyId],
-      ),
-      this.db.records(
-        "learning_courses",
-        "company_id=?",
-        [companyId],
-        "ORDER BY created_at DESC LIMIT 30",
-      ),
+      this.db
+        .all(
+          `SELECT o.id, o.user_id AS userId, o.job_title AS jobTitle, o.status, o.progress, o.start_date AS startDate,
+                  o.checklist, o.milestones_30_60_90 AS milestones306090,
+                  u.username, p.full_name AS fullName
+           FROM employee_onboardings o
+           JOIN users u ON u.id = o.user_id
+           LEFT JOIN user_profiles p ON p.user_id = u.id
+           WHERE o.company_id = ?
+           ORDER BY o.created_at DESC LIMIT 50`,
+          [companyId],
+        )
+        .catch(() => []),
+      this.db
+        .records(
+          "learning_courses",
+          "company_id=?",
+          [companyId],
+          "ORDER BY created_at DESC LIMIT 30",
+        )
+        .catch(() => []),
     ]);
 
     const parseJson = (v: unknown) => {
@@ -370,6 +400,12 @@ export class WorkspaceController {
             : null,
       })),
       overdueSlaTotal: Number(overdueRow?.overdueTotal || 0),
+      applicationStats: {
+        total: Number(appStatsRow?.totalApps || 0),
+        withCv: Number(appStatsRow?.withCvCount || 0),
+        pendingReview: Number(appStatsRow?.pendingReviewCount || 0),
+        interview: Number(appStatsRow?.interviewCount || 0),
+      },
       wallet: wallet || {
         companyId,
         balanceVnd: 0,
@@ -667,6 +703,152 @@ export class WorkspaceController {
     return { ok: true };
   }
 
+  @Get("companies/:companyId/applications")
+  async listCompanyApplications(
+    @Req() request: Request,
+    @Param("companyId") companyId: string,
+    @Query("jobId") jobId = "",
+    @Query("status") status = "",
+    @Query("onlyCv") onlyCv = "",
+  ) {
+    const user = await actor(this.db, request);
+    await requireOrgPermission(this.db, user, companyId, [
+      "ORG_APPLICANTS_MANAGE",
+      "ORG_INTERVIEW_SCORE",
+    ]);
+
+    const conds = ["j.company_id = ?"];
+    const args: unknown[] = [companyId];
+    const cleanJobId = jobId.trim();
+    if (cleanJobId && /^[a-z0-9-]{36}$/i.test(cleanJobId)) {
+      conds.push("a.job_id = ?");
+      args.push(cleanJobId);
+    }
+    const cleanStatus = status.trim().toUpperCase();
+    if (
+      cleanStatus &&
+      cleanStatus !== "ALL" &&
+      [
+        "APPLIED",
+        "AI_SCREENING",
+        "HR_REVIEW",
+        "INTERVIEW",
+        "OFFER",
+        "HIRED",
+        "REJECTED",
+        "WITHDRAWN",
+      ].includes(cleanStatus)
+    ) {
+      conds.push("a.status = ?");
+      args.push(cleanStatus);
+    }
+    if (onlyCv === "1" || onlyCv === "true") {
+      conds.push("a.cv_file_id IS NOT NULL");
+    }
+
+    const appRows = await this.db.all(
+      `SELECT a.id
+       FROM applications a
+       JOIN jobs j ON j.id = a.job_id
+       WHERE ${conds.join(" AND ")}
+       ORDER BY a.applied_at DESC, a.id DESC
+       LIMIT 200`,
+      args,
+    );
+
+    const recruitment = new Recruitment(this.db);
+    const items = await recruitment.detailsMany(
+      user,
+      appRows.map((row) => String(row.id)),
+    );
+
+    return {
+      total: items.length,
+      withCvCount: items.filter((item) => Boolean(item.cvFile)).length,
+      items,
+    };
+  }
+
+  @Get("companies/:companyId/applications/:applicationId/cv-text")
+  async getApplicantCvText(
+    @Req() request: Request,
+    @Param("companyId") companyId: string,
+    @Param("applicationId") applicationId: string,
+  ) {
+    const user = await actor(this.db, request);
+    await requireOrgPermission(this.db, user, companyId, [
+      "ORG_APPLICANTS_MANAGE",
+      "ORG_INTERVIEW_SCORE",
+    ]);
+    const application = await found(this.db, "applications", { id: applicationId });
+    const job = await found(this.db, "jobs", { id: application.jobId });
+    if (String(job.companyId) !== companyId) {
+      throw new ForbiddenException("Hồ sơ này không thuộc doanh nghiệp đang chọn.");
+    }
+    if (application.cvAccessRevoked && user.role !== "ADMIN") {
+      throw new ForbiddenException("Quyền truy cập CV đã bị thu hồi vì lý do an toàn.");
+    }
+    if (!application.cvFileId) {
+      return { hasFile: false, text: "" };
+    }
+    const cv = await this.db.record("cv_files", { id: application.cvFileId });
+    if (!cv) return { hasFile: false, text: "" };
+
+    let text = typeof cv.extractedText === "string" ? cv.extractedText.trim() : "";
+    if (!text) {
+      const key = String(cv.fileUrl || "").split("/").at(-1) || "";
+      if (key && /^[a-f0-9-]{36}\.(pdf|docx)$/i.test(key)) {
+        try {
+          let bytes: Buffer | null = null;
+          const stored = await this.db.one(
+            "SELECT content FROM stored_file_contents WHERE storage_key=? LIMIT 1",
+            [key],
+          );
+          if (stored?.content) {
+            bytes = stored.content as Buffer;
+          } else if (process.env.STORAGE_ROOT) {
+            const { readFile } = await import("node:fs/promises");
+            const { resolve } = await import("node:path");
+            bytes = await readFile(resolve(process.env.STORAGE_ROOT, key));
+          }
+          if (bytes) {
+            const isPdf = String(cv.fileName || "").toLowerCase().endsWith(".pdf");
+            text = (await extractCvTextNative(bytes, isPdf)).trim();
+            if (text) {
+              await this.db
+                .write("cv_files", { extractedText: text.slice(0, 200_000) }, { id: cv.id })
+                .catch(() => {});
+            }
+          }
+        } catch {
+          // Graceful degrade if file cannot be extracted
+        }
+      }
+    }
+    return {
+      hasFile: true,
+      fileName: cv.fileName,
+      fileUrl: cv.fileUrl,
+      fileSize: cv.fileSize ?? null,
+      text: text.slice(0, 40_000),
+    };
+  }
+
+  @Patch("companies/:companyId/applications/:applicationId/assign")
+  async assignCompanyHr(
+    @Req() request: Request,
+    @Param("companyId") companyId: string,
+    @Param("applicationId") applicationId: string,
+    @Body() input: Row,
+  ) {
+    const application = await found(this.db, "applications", { id: applicationId });
+    const job = await found(this.db, "jobs", { id: application.jobId });
+    if (String(job.companyId) !== companyId) {
+      throw new ForbiddenException("Hồ sơ này không thuộc doanh nghiệp đang chọn.");
+    }
+    return this.assignHr(request, applicationId, input);
+  }
+
   @Patch("applications/:applicationId/assign") async assignHr(
     @Req() request: Request,
     @Param("applicationId") applicationId: string,
@@ -683,11 +865,16 @@ export class WorkspaceController {
       "HR_MANAGER",
       "RECRUITER",
     ]);
-    const assignedHrId = String(input.assignedHrId || user.id);
-    await found(this.db, "company_members", {
-      companyId: job.companyId,
-      userId: assignedHrId,
-    });
+    const assignedHrId =
+      input.assignedHrId === null || input.assignedHrId === ""
+        ? null
+        : String(input.assignedHrId || user.id);
+    if (assignedHrId) {
+      await found(this.db, "company_members", {
+        companyId: job.companyId,
+        userId: assignedHrId,
+      });
+    }
     return this.db.write(
       "applications",
       { assignedHrId },
@@ -800,7 +987,7 @@ export class WorkspaceController {
           ...wallet,
           pendingApproval: false,
           referenceCode,
-          message: `Đã cộng trực tiếp ${amountVnd.toLocaleString("vi-VN")} VNĐ vào Ví Doanh nghiệp.`,
+          message: `Đã cộng trực tiếp ${formatDotInt(amountVnd)} VNĐ vào Ví Doanh nghiệp.`,
         };
       });
     }
@@ -829,7 +1016,7 @@ export class WorkspaceController {
       note:
         typeof input.note === "string" && input.note.trim()
           ? input.note.trim().slice(0, 260)
-          : `Nạp ${amountVnd.toLocaleString("vi-VN")} VNĐ vào Ví Doanh nghiệp qua VietQR`,
+          : `Nạp ${formatDotInt(amountVnd)} VNĐ vào Ví Doanh nghiệp qua VietQR`,
     });
 
     return {
@@ -837,7 +1024,7 @@ export class WorkspaceController {
       order,
       referenceCode,
       amountVnd,
-      message: `Đã tạo yêu cầu nạp ${amountVnd.toLocaleString("vi-VN")} VNĐ (Mã đối soát: ${referenceCode}). Sau khi chuyển khoản VietQR, Quản trị viên sẽ đối soát và cộng ngay vào Ví Doanh nghiệp.`,
+      message: `Đã tạo yêu cầu nạp ${formatDotInt(amountVnd)} VNĐ (Mã đối soát: ${referenceCode}). Sau khi chuyển khoản VietQR, Quản trị viên sẽ đối soát và cộng ngay vào Ví Doanh nghiệp.`,
     };
   }
 
@@ -854,6 +1041,16 @@ export class WorkspaceController {
         "Hồ sơ tổ chức cần được Quản trị viên phê duyệt trước khi tạo chiến dịch quảng cáo.",
       );
     }
+    const verTier = String(company.verificationTier || "INSTANT");
+    if (
+      user.role !== "ADMIN" &&
+      !company.isVerified &&
+      !["DOMAIN_VERIFIED", "BUSINESS_VERIFIED"].includes(verTier)
+    ) {
+      throw new BadRequestException(
+        "Để bảo vệ ứng viên khỏi tin giả, doanh nghiệp cần xác thực Email công ty (10 giây) hoặc Mã số thuế trước khi chạy Quảng cáo tuyển dụng.",
+      );
+    }
     const name = typeof input.name === "string" ? input.name.trim() : "";
     if (!name || name.length > 180) {
       throw new BadRequestException("Tên chiến dịch quảng cáo không hợp lệ.");
@@ -867,9 +1064,13 @@ export class WorkspaceController {
     const totalBudgetVnd = Math.max(dailyBudgetVnd, Number(input.totalBudgetVnd || 1_000_000));
 
     const wallet = await this.db.record("company_wallets", { companyId });
-    if (!wallet || Number(wallet.balanceVnd) < bidCpcVnd) {
+    const availableBalance = Math.max(
+      0,
+      Number(wallet?.balanceVnd || 0) - Number(wallet?.frozenVnd || 0),
+    );
+    if (!wallet || availableBalance < bidCpcVnd) {
       throw new BadRequestException(
-        "Số dư ví doanh nghiệp không đủ. Vui lòng nạp ngân sách trước khi chạy chiến dịch.",
+        "Số dư khả dụng trong ví doanh nghiệp không đủ (không tính phần đang bị đóng băng). Vui lòng nạp ngân sách trước khi chạy chiến dịch.",
       );
     }
 

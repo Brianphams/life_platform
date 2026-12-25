@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle, Flag, ShieldWarning, X } from "@phosphor-icons/react";
 import { REPORT_CATEGORIES, type ReportCategoryCode } from "@talentflow/contracts";
 import { accountRequest } from "../lib/account";
@@ -11,7 +12,8 @@ export type ReportTargetType =
   | "PROFILE"
   | "JOB"
   | "COMPANY"
-  | "MESSAGE";
+  | "MESSAGE"
+  | "AI_QUESTION";
 
 const TARGET_LABELS: Record<ReportTargetType, string> = {
   POST: "bài viết",
@@ -20,6 +22,7 @@ const TARGET_LABELS: Record<ReportTargetType, string> = {
   JOB: "tin tuyển dụng",
   COMPANY: "trang doanh nghiệp",
   MESSAGE: "tin nhắn",
+  AI_QUESTION: "câu hỏi luyện AI",
 };
 
 export function ReportDialog({
@@ -46,7 +49,6 @@ export function ReportDialog({
   const [error, setError] = useState("");
   const [doneMsg, setDoneMsg] = useState("");
 
-  // Reset form & thank-you screen whenever the dialog opens/closes or switches to another post/target
   useEffect(() => {
     setCategory(targetType === "JOB" ? "SCAM_JOB" : "SPAM");
     setDetail("");
@@ -57,15 +59,20 @@ export function ReportDialog({
   }, [open, targetType, targetId]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || typeof document === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === "Escape" && !busy) onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open, busy, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const selectedMeta =
     REPORT_CATEGORIES.find((c) => c.code === category) || REPORT_CATEGORIES[0];
@@ -103,7 +110,7 @@ export function ReportDialog({
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="rpt-backdrop"
       role="dialog"
@@ -114,10 +121,14 @@ export function ReportDialog({
       }}
     >
       <div className="rpt-modal">
+        <div className="rpt-drag-handle" aria-hidden="true">
+          <span />
+        </div>
+
         <div className="rpt-modal-head">
           <div className="rpt-modal-title-wrap">
-            <span className="rpt-icon-badge">
-              <ShieldWarning size={18} weight="fill" />
+            <span className="rpt-icon-badge" aria-hidden="true">
+              <ShieldWarning size={19} weight="fill" />
             </span>
             <div>
               <h3 id="rpt-modal-title">
@@ -133,84 +144,94 @@ export function ReportDialog({
             onClick={onClose}
             disabled={busy}
           >
-            <X size={18} />
+            <X size={18} weight="bold" />
           </button>
         </div>
 
-        {targetPreview && (
-          <div className="rpt-preview-box">
-            <small>Nội dung đang báo cáo:</small>
-            <p>{targetPreview.slice(0, 180)}{targetPreview.length > 180 ? "…" : ""}</p>
-          </div>
-        )}
-
         {doneMsg ? (
           <div className="rpt-done-box">
-            <CheckCircle size={32} weight="fill" />
+            <CheckCircle size={40} weight="fill" />
             <h4>Đã tiếp nhận báo cáo</h4>
             <p>{doneMsg}</p>
-            <button type="button" className="btn btn-primary" onClick={onClose}>
-              Đóng
+            <button
+              type="button"
+              className="btn btn-primary rpt-done-close-btn"
+              onClick={onClose}
+            >
+              Hoàn tất
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="rpt-form">
-            <fieldset className="rpt-reasons">
-              <legend>Chọn lý do phù hợp nhất</legend>
-              {REPORT_CATEGORIES.map((item) => (
-                <label
-                  key={item.code}
-                  className={`rpt-reason-option ${category === item.code ? "is-selected" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="reportCategory"
-                    value={item.code}
-                    checked={category === item.code}
-                    onChange={() => setCategory(item.code)}
-                  />
-                  <div>
-                    <strong>{item.label}</strong>
-                    <span>{item.hint}</span>
-                  </div>
-                </label>
-              ))}
-            </fieldset>
+            <div className="rpt-body-scroll">
+              {targetPreview && (
+                <div className="rpt-preview-box">
+                  <small>Nội dung đang báo cáo:</small>
+                  <p>
+                    {targetPreview.slice(0, 180)}
+                    {targetPreview.length > 180 ? "…" : ""}
+                  </p>
+                </div>
+              )}
 
-            <label className="rpt-detail-field">
-              <span>Chi tiết bổ sung (không bắt buộc)</span>
-              <textarea
-                rows={3}
-                maxLength={1000}
-                value={detail}
-                onChange={(e) => setDetail(e.target.value)}
-                placeholder="Mô tả ngắn dấu hiệu vi phạm để quản trị viên xử lý chính xác hơn…"
-              />
-            </label>
+              <fieldset className="rpt-reasons">
+                <legend>Chọn lý do phù hợp nhất</legend>
+                {REPORT_CATEGORIES.map((item) => (
+                  <label
+                    key={item.code}
+                    className={`rpt-reason-option ${category === item.code ? "is-selected" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="reportCategory"
+                      value={item.code}
+                      checked={category === item.code}
+                      onChange={() => setCategory(item.code)}
+                    />
+                    <div>
+                      <strong>{item.label}</strong>
+                      <span>{item.hint}</span>
+                    </div>
+                  </label>
+                ))}
+              </fieldset>
 
-            {targetType === "POST" && (
-              <label className="rpt-check-row">
-                <input
-                  type="checkbox"
-                  checked={hideFromFeed}
-                  onChange={(e) => setHideFromFeed(e.target.checked)}
+              <label className="rpt-detail-field">
+                <span>Chi tiết bổ sung (không bắt buộc)</span>
+                <textarea
+                  rows={3}
+                  maxLength={1000}
+                  value={detail}
+                  onChange={(e) => setDetail(e.target.value)}
+                  placeholder="Mô tả ngắn dấu hiệu vi phạm để quản trị viên xử lý chính xác hơn…"
                 />
-                <span>
-                  Chỉ ẩn riêng khỏi bảng tin cá nhân của tôi (bài viết không bị xóa cho tới khi Quản trị viên xử lý)
-                </span>
               </label>
-            )}
 
-            {error && (
-              <p role="alert" className="form-error" style={{ margin: 0 }}>
-                {error}
-              </p>
-            )}
+              {targetType === "POST" && (
+                <label className="rpt-check-row">
+                  <input
+                    type="checkbox"
+                    checked={hideFromFeed}
+                    onChange={(e) => setHideFromFeed(e.target.checked)}
+                  />
+                  <span>
+                    Chỉ ẩn riêng khỏi bảng tin cá nhân của tôi (bài viết không bị
+                    xóa cho tới khi Quản trị viên xử lý)
+                  </span>
+                </label>
+              )}
+
+              {error && (
+                <p role="alert" className="form-error" style={{ margin: 0 }}>
+                  {error}
+                </p>
+              )}
+            </div>
 
             <div className="rpt-actions">
               <button
                 type="button"
-                className="btn btn-outline"
+                className="btn btn-outline rpt-cancel-btn"
                 onClick={onClose}
                 disabled={busy}
               >
@@ -221,14 +242,15 @@ export function ReportDialog({
                 className="rpt-submit-btn"
                 disabled={busy}
               >
-                <Flag size={15} weight="fill" />{" "}
-                {busy ? "Đang gửi báo cáo…" : "Gửi báo cáo"}
+                <Flag size={16} weight="fill" />
+                <span>{busy ? "Đang gửi báo cáo…" : "Gửi báo cáo"}</span>
               </button>
             </div>
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -261,10 +283,12 @@ export function ReportTriggerButton({
         disabled={reported}
         onClick={() => setOpen(true)}
       >
-        <Flag size={14} weight={reported ? "fill" : "regular"} />{" "}
-        {reported
-          ? "Đã báo cáo"
-          : label || `Báo cáo ${TARGET_LABELS[targetType] || "nội dung"}`}
+        <Flag size={15} weight={reported ? "fill" : "regular"} />
+        <span>
+          {reported
+            ? "Đã báo cáo"
+            : label || `Báo cáo ${TARGET_LABELS[targetType] || "nội dung"}`}
+        </span>
       </button>
       <ReportDialog
         open={open}

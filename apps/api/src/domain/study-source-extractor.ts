@@ -9,6 +9,15 @@ import {
   processPptxVisualAsset,
   type ExtractedVisualPage,
 } from "./study-visual-assets.js";
+import {
+  assertUploadNotThrottled,
+  inspectUploadedImage,
+  inspectUploadedOoxml,
+  inspectUploadedPdf,
+  logUploadSecurityBlock,
+  scanMaliciousLinks,
+  validateUploadFilename,
+} from "./upload-security.js";
 
 export type StudySourceType =
   | "PDF"
@@ -488,12 +497,40 @@ export async function extractStudyFileSource(input: {
       .slice(0, 140) || "tai-lieu";
   const mimeType = String(input.mimeType || "").toLowerCase().trim();
   const bytes = input.bytes;
+  assertUploadNotThrottled(input.ownerId);
 
   if (!bytes || bytes.length === 0) {
     throw new Error("Tệp tải lên đang trống.");
   }
   if (bytes.length > MAX_STUDY_FILE_BYTES) {
     throw new Error("Mỗi tệp tải lên tối đa 8 MB. Bạn có thể chia nhỏ hoặc tải nhiều tệp hơn.");
+  }
+
+  const nameCheck = validateUploadFilename(safeFileName, [
+    "pdf",
+    "pptx",
+    "docx",
+    "xlsx",
+    "csv",
+    "txt",
+    "md",
+    "markdown",
+    "html",
+    "htm",
+    "json",
+    "png",
+    "jpg",
+    "jpeg",
+    "webp",
+  ]);
+  if (!nameCheck.ok) {
+    await logUploadSecurityBlock(input.db, {
+      userId: input.ownerId,
+      endpoint: "EduStudio:extractStudyFileSource",
+      fileName: safeFileName,
+      result: { safe: false, code: nameCheck.code, reason: nameCheck.reason, sha256: "" },
+    });
+    throw new Error(nameCheck.reason || "Định dạng hoặc tên tệp không được phép.");
   }
 
   const sourceType = resolveExtensionType(safeFileName, mimeType);
@@ -512,8 +549,15 @@ export async function extractStudyFileSource(input: {
   let visualPages: ExtractedVisualPage[] | undefined;
 
   if (sourceType === "PDF") {
-    if (!hasPdfMagic(bytes)) {
-      throw new Error("Tệp không đúng định dạng PDF chuẩn (%PDF-).");
+    const pdfCheck = await inspectUploadedPdf(bytes, { db: input.db });
+    if (!pdfCheck.safe) {
+      await logUploadSecurityBlock(input.db, {
+        userId: input.ownerId,
+        endpoint: "EduStudio:PDF",
+        fileName: safeFileName,
+        result: pdfCheck,
+      });
+      throw new Error(pdfCheck.reason || "Tệp PDF không hợp lệ hoặc chứa nội dung không an toàn.");
     }
     let pages: string[] = [];
     let totalPages = 0;
@@ -541,6 +585,16 @@ export async function extractStudyFileSource(input: {
     visualPages = pdfVis.visualPages;
     warnings.push(...pdfVis.warnings);
   } else if (sourceType === "PPTX") {
+    const ooxmlCheck = await inspectUploadedOoxml(bytes, { db: input.db });
+    if (!ooxmlCheck.safe) {
+      await logUploadSecurityBlock(input.db, {
+        userId: input.ownerId,
+        endpoint: "EduStudio:PPTX",
+        fileName: safeFileName,
+        result: ooxmlCheck,
+      });
+      throw new Error(ooxmlCheck.reason || "Tệp PPTX không hợp lệ hoặc chứa thành phần nguy hiểm.");
+    }
     const pptxVis = await processPptxVisualAsset({
       db: input.db,
       bytes,
@@ -554,19 +608,46 @@ export async function extractStudyFileSource(input: {
     visualPages = pptxVis.visualPages;
     warnings.push(...pptxVis.warnings);
   } else if (sourceType === "DOCX") {
+    const ooxmlCheck = await inspectUploadedOoxml(bytes, { db: input.db });
+    if (!ooxmlCheck.safe) {
+      await logUploadSecurityBlock(input.db, {
+        userId: input.ownerId,
+        endpoint: "EduStudio:DOCX",
+        fileName: safeFileName,
+        result: ooxmlCheck,
+      });
+      throw new Error(ooxmlCheck.reason || "Tệp DOCX không hợp lệ hoặc chứa thành phần nguy hiểm.");
+    }
     const res = parseDocxBuffer(bytes);
     rawText = res.text;
     unitLabel = "đoạn";
     unitCount = Math.max(1, res.paragraphCount);
   } else if (sourceType === "XLSX") {
+    const ooxmlCheck = await inspectUploadedOoxml(bytes, { db: input.db });
+    if (!ooxmlCheck.safe) {
+      await logUploadSecurityBlock(input.db, {
+        userId: input.ownerId,
+        endpoint: "EduStudio:XLSX",
+        fileName: safeFileName,
+        result: ooxmlCheck,
+      });
+      throw new Error(ooxmlCheck.reason || "Tệp XLSX không hợp lệ hoặc chứa thành phần nguy hiểm.");
+    }
     const res = parseXlsxBuffer(bytes);
     rawText = res.text;
     unitLabel = "trang tính";
     unitCount = res.sheetCount;
   } else if (sourceType === "IMAGE") {
     const detectedMime = detectImageMimeFromMagic(bytes);
-    if (!detectedMime) {
-      throw new Error("Tệp ảnh không hợp lệ (chỉ nhận PNG, JPG hoặc WEBP thật).");
+    const imgCheck = inspectUploadedImage(bytes, detectedMime);
+    if (!imgCheck.safe || !detectedMime) {
+      await logUploadSecurityBlock(input.db, {
+        userId: input.ownerId,
+        endpoint: "EduStudio:IMAGE",
+        fileName: safeFileName,
+        result: imgCheck,
+      });
+      throw new Error(imgCheck.reason || "Tệp ảnh không hợp lệ (chỉ nhận PNG, JPG hoặc WEBP thật).");
     }
     const imgVis = await processImageVisualAsset({
       db: input.db,
@@ -588,6 +669,20 @@ export async function extractStudyFileSource(input: {
       throw new Error("Tệp chứa dữ liệu nhị phân không phải văn bản thuần.");
     }
     const utf8 = bytes.toString("utf8").replace(/^\uFEFF/, "");
+    if (utf8.includes("EICAR-STANDARD-ANTIVIRUS-TEST-FILE")) {
+      await logUploadSecurityBlock(input.db, {
+        userId: input.ownerId,
+        endpoint: "EduStudio:TEXT",
+        fileName: safeFileName,
+        result: {
+          safe: false,
+          code: "MALWARE_SIGNATURE",
+          reason: "Phát hiện chữ ký mã độc EICAR trong tệp văn bản.",
+          sha256: "",
+        },
+      });
+      throw new Error("Phát hiện chữ ký tệp mã độc (EICAR). Tệp đã bị chặn.");
+    }
     if (sourceType === "HTML") {
       const stripped = stripHtmlDocument(utf8);
       rawText = stripped.title ? `${stripped.title}\n\n${stripped.text}` : stripped.text;
@@ -605,6 +700,20 @@ export async function extractStudyFileSource(input: {
       rawText = normalizeWhitespace(utf8);
       unitLabel = sourceType === "CSV" ? "dòng dữ liệu" : "dòng";
       unitCount = Math.max(1, rawText.split("\n").length);
+    }
+  }
+
+  // Scan extracted text for malicious/phishing/SSRF links before allowing ingestion into RAG
+  if (rawText) {
+    const linkScan = await scanMaliciousLinks(rawText, { db: input.db });
+    if (!linkScan.safe) {
+      await logUploadSecurityBlock(input.db, {
+        userId: input.ownerId,
+        endpoint: `EduStudio:${sourceType}:Links`,
+        fileName: safeFileName,
+        result: linkScan,
+      });
+      throw new Error(`Tài liệu chứa liên kết không an toàn: ${linkScan.reason}`);
     }
   }
 
@@ -639,10 +748,23 @@ export async function extractStudyFileSource(input: {
  * Extracts clean article/documentation text from a public Website URL
  * using our existing SSRF-guarded safeFetchHtml.
  */
-export async function extractStudyUrlSource(rawUrl: string): Promise<ExtractedStudySource> {
+export async function extractStudyUrlSource(
+  rawUrl: string,
+  opts?: { db?: Database | null; userId?: string | null },
+): Promise<ExtractedStudySource> {
   const urlStr = String(rawUrl || "").trim();
   if (!/^https?:\/\/.+/i.test(urlStr)) {
     throw new Error("Liên kết nguồn phải bắt đầu bằng https:// hoặc http://.");
+  }
+  const urlScan = await scanMaliciousLinks([urlStr], { db: opts?.db });
+  if (!urlScan.safe) {
+    await logUploadSecurityBlock(opts?.db, {
+      userId: opts?.userId,
+      endpoint: "EduStudio:URL",
+      fileName: urlStr.slice(0, 100),
+      result: urlScan,
+    });
+    throw new Error(urlScan.reason || "Liên kết nguồn không an toàn và đã bị chặn.");
   }
 
   const fetched = await safeFetchHtml(urlStr, {

@@ -13,18 +13,18 @@ const ACTIVITY_TIER_META: Record<
   { label: string; tooltip: string; className: string }
 > = {
   GOLD: {
-    label: "Tích tích cực · Thành viên hoạt động",
-    tooltip: "Tích tích cực · Thành viên hoạt động chuẩn trên HMB Life",
+    label: "Tích xanh · Thành viên đã xác minh",
+    tooltip: "Tích xanh · Thành viên đã xác minh danh tính trên HMB Life",
     className: "is-verified-blue",
   },
   BLUE: {
-    label: "Tích tích cực · Hoạt động cao",
-    tooltip: "Tích tích cực · Nộp CV & tham gia phỏng vấn tích cực",
+    label: "Tích xanh dương · Vững chuyên môn",
+    tooltip: "Tích xanh dương · Đã vượt qua nhiều bài kiểm tra chuyên môn đạt chuẩn trên HMB Life",
     className: "is-verified-deep-blue",
   },
   GREEN: {
-    label: "Tích tích cực · Ứng viên nổi bật",
-    tooltip: "Tích tích cực · Ứng viên nổi bật đạt mốc CV & phỏng vấn cao",
+    label: "Tích xanh lá · Chuyên gia luyện thi",
+    tooltip: "Tích xanh lá · Năng lực chuyên môn xuất sắc qua hệ thống kiểm tra trên HMB Life",
     className: "is-verified-green",
   },
 };

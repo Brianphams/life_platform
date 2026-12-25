@@ -24,13 +24,28 @@ import { MediaController } from "./domain/media-controller.js";
 import { ToolsController } from "./domain/tools-controller.js";
 import { NotificationController } from "./domain/notification-controller.js";
 import { SocialController } from "./domain/social-controller.js";
+import { ModerationController } from "./domain/moderation-controller.js";
+import { NetworkController } from "./domain/network-controller.js";
 import { MessagingController } from "./domain/messaging-controller.js";
 import { AdminController } from "./domain/admin-controller.js";
+import { AdminRecruitmentController } from "./domain/admin-recruitment-controller.js";
+import { AdminAiOpsController } from "./domain/admin-ai-ops-controller.js";
+import { AdminBusinessSafetyController } from "./domain/admin-business-safety-controller.js";
 import { WorkspaceController } from "./domain/workspace-controller.js";
 import { IntelligenceController } from "./domain/intelligence-controller.js";
+import { InterviewCoachController } from "./domain/interview-coach-controller.js";
+import { InterviewQuickVoiceController } from "./domain/interview-quick-voice-controller.js";
+import { EduStudioController } from "./domain/edu-studio-controller.js";
+import { OnboardingController } from "./domain/onboarding-controller.js";
 import { BillingController } from "./domain/billing-controller.js";
 import { PlatformAssetsController } from "./domain/platform-assets-controller.js";
-import { SanitizedExceptionFilter } from "./domain/security.js";
+import { AiCompanionController } from "./domain/ai-companion-controller.js";
+import { DebugBoardController } from "./domain/debug-board-controller.js";
+import {
+  registerUnhandledErrorReporter,
+  SanitizedExceptionFilter,
+} from "./domain/security.js";
+import { bindPlatformErrorDb, recordPlatformError } from "./domain/platform-errors.js";
 const REPOSITORY = Symbol("PublicRepository");
 async function available<T>(operation: () => Promise<T>): Promise<T> {
   try {
@@ -124,12 +139,23 @@ export async function createApp(
         ToolsController,
         NotificationController,
         SocialController,
+        ModerationController,
+        NetworkController,
         MessagingController,
         AdminController,
+        AdminRecruitmentController,
+        AdminAiOpsController,
+        AdminBusinessSafetyController,
         WorkspaceController,
         IntelligenceController,
+        InterviewCoachController,
+        InterviewQuickVoiceController,
+        EduStudioController,
+        OnboardingController,
         BillingController,
         PlatformAssetsController,
+        AiCompanionController,
+        DebugBoardController,
         // Keep the generic users/me/:collection routes behind concrete paths.
         ProfileController,
       ],
@@ -138,6 +164,8 @@ export async function createApp(
     { logger: ["error", "warn"], bodyParser: false },
   );
   app.disable("x-powered-by");
+  bindPlatformErrorDb(app.get(Database));
+  registerUnhandledErrorReporter((payload) => recordPlatformError(payload));
   app.useGlobalFilters(new SanitizedExceptionFilter());
   app.useBodyParser("json", { limit: "12mb" });
   app.useBodyParser("urlencoded", { limit: "12mb", extended: true });

@@ -11,6 +11,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { accountRequest } from "../lib/account";
+import { formatDotNumber } from "../lib/format";
 
 export type VoiceMetricsData = {
   durationSec: number;
@@ -323,6 +324,7 @@ export function VoiceRecorder({
   disabled,
   stopSignal = 0,
   onBeforeRecord,
+  onRecordingStateChange,
   onLiveTranscript,
   onTranscribed,
   onSwitchToText,
@@ -333,6 +335,7 @@ export function VoiceRecorder({
   disabled?: boolean;
   stopSignal?: number;
   onBeforeRecord?: () => void;
+  onRecordingStateChange?: (recording: boolean, micEnergy: number) => void;
   onLiveTranscript?: (text: string) => void;
   onTranscribed: (payload: {
     transcript: string;
@@ -533,6 +536,19 @@ export function VoiceRecorder({
   }, [disabled, state, forceStopMicrophone]);
 
   useEffect(() => {
+    if (!onRecordingStateChange) return;
+    if (state === "recording") {
+      const avg =
+        bars.length > 0
+          ? bars.reduce((s, b) => s + Number(b || 0), 0) / (bars.length * 100)
+          : 0.3;
+      onRecordingStateChange(true, Math.max(0.1, Math.min(1, avg)));
+    } else {
+      onRecordingStateChange(false, 0);
+    }
+  }, [state, bars, onRecordingStateChange]);
+
+  useEffect(() => {
     return () => {
       if (playbackUrl) URL.revokeObjectURL(playbackUrl);
     };
@@ -591,7 +607,7 @@ export function VoiceRecorder({
       setBars(new Array(WAVE_BARS).fill(14));
       if (!fullTranscript) {
         setWarning(
-          "Chưa nghe thấy lời nói rõ ràng từ micro. Bạn hãy thử nói lại gần micro hơn hoặc chuyển sang chế độ Ghi âm AI Gemini.",
+          "Chưa nghe thấy lời nói rõ ràng từ micro. Bạn hãy thử nói lại gần micro hơn hoặc chuyển sang chế độ Ghi âm.",
         );
         setState("idle");
         return;
@@ -601,7 +617,7 @@ export function VoiceRecorder({
       setLivePreview(fullTranscript);
       setState("ready");
       setTranscribeNotice(
-        `Đã ghi nhận trực tiếp ${metrics.wordCount} từ trong ${durationSec} giây (~${metrics.wpm} từ/phút). Bạn có thể xem lại bên dưới rồi bấm chấm điểm ngay!`,
+        `Đã ghi nhận trực tiếp ${formatDotNumber(metrics.wordCount)} từ trong ${formatDotNumber(durationSec)} giây (~${formatDotNumber(metrics.wpm)} từ/phút). Bạn có thể xem lại bên dưới rồi bấm chấm điểm ngay!`,
       );
       onTranscribed({
         transcript: fullTranscript,
@@ -771,8 +787,8 @@ export function VoiceRecorder({
               setError("");
               setWarning(
                 code === "language-not-supported"
-                  ? "Trình duyệt chưa hỗ trợ nhận diện tiếng Việt trực tiếp — đã tự động chuyển sang chế độ Ghi âm AI Gemini để bạn nói ngay."
-                  : "Trình duyệt này đang không kết nối được nhận diện trực tiếp — đã tự động chuyển sang Ghi âm AI Gemini để bạn nói liền mạch.",
+                  ? "Trình duyệt chưa hỗ trợ nhận diện tiếng Việt trực tiếp — đã tự động chuyển sang chế độ Ghi âm để bạn nói ngay."
+                  : "Trình duyệt này đang không kết nối được nhận diện trực tiếp — đã tự động chuyển sang chế độ Ghi âm để bạn nói liền mạch.",
               );
               setState("idle");
               void startGeminiRecording(true);
@@ -798,7 +814,7 @@ export function VoiceRecorder({
             setError("");
             setCanContinueWithGemini(true);
             setWarning(
-              `Nhận diện trực tiếp vừa bị gián đoạn — đã giữ trọn ${metrics.wordCount} từ bạn vừa nói. Bạn có thể bấm "Nói tiếp bằng AI Gemini" để bổ sung hoặc chấm điểm ngay.`,
+              `Nhận diện trực tiếp vừa bị gián đoạn — đã giữ trọn ${metrics.wordCount} từ bạn vừa nói. Bạn có thể bấm "Nói tiếp" để bổ sung hoặc chấm điểm ngay.`,
             );
             setState("ready");
             return;
@@ -820,12 +836,12 @@ export function VoiceRecorder({
             onLiveTranscript?.(capturedSoFar);
             setCanContinueWithGemini(true);
             setWarning(
-              "Đã lưu tạm phần bạn vừa nói và chuyển sang Ghi âm AI Gemini để ổn định hơn.",
+              "Đã lưu tạm phần bạn vừa nói và chuyển sang chế độ Ghi âm để ổn định hơn.",
             );
             setState("ready");
           } else {
             setWarning(
-              "Đã tự động chuyển sang chế độ Ghi âm AI Gemini để bạn tiếp tục nói ổn định hơn.",
+              "Đã tự động chuyển sang chế độ Ghi âm để bạn tiếp tục nói ổn định hơn.",
             );
             setState("idle");
             void startGeminiRecording(true);
@@ -866,7 +882,7 @@ export function VoiceRecorder({
         stopTimers();
         setEngine("gemini");
         setWarning(
-          "Không thể mở nhận diện trực tiếp trên trình duyệt này — đã tự động chuyển sang Ghi âm AI Gemini.",
+          "Không thể mở nhận diện trực tiếp trên trình duyệt này — đã tự động chuyển sang chế độ Ghi âm.",
         );
         setState("idle");
         void startGeminiRecording(true);
@@ -941,8 +957,8 @@ export function VoiceRecorder({
         : res.voiceMetrics;
       setTranscribeNotice(
         prefix
-          ? `Đã nối tiếp lời nói bằng AI Gemini (tổng ${finalMetrics?.wordCount || 0} từ). Bạn có thể xem lại rồi bấm chấm điểm!`
-          : `Đã chuyển trọn lời nói bằng AI (${res.voiceMetrics?.wordCount || 0} từ · ${Math.round(voiceMeta.durationSec)} giây · ${res.voiceMetrics?.wpm || 0} từ/phút). Bạn có thể xem lại bên dưới rồi bấm chấm điểm!`,
+          ? `Đã nối tiếp lời nói (tổng ${formatDotNumber(finalMetrics?.wordCount || 0)} từ). Bạn có thể xem lại rồi bấm chấm điểm!`
+          : `Đã chuyển trọn lời nói bằng AI (${formatDotNumber(res.voiceMetrics?.wordCount || 0)} từ · ${formatDotNumber(Math.round(voiceMeta.durationSec))} giây · ${formatDotNumber(res.voiceMetrics?.wpm || 0)} từ/phút). Bạn có thể xem lại bên dưới rồi bấm chấm điểm!`,
       );
       onTranscribed({
         transcript: mergedTranscript,
@@ -1261,94 +1277,50 @@ export function VoiceRecorder({
   const inIdealZone = elapsedSec >= 45 && elapsedSec <= 150;
   const isActive = state === "recording" || state === "paused" || state === "transcribing";
 
+  const statusLabel =
+    state === "recording"
+      ? "Đang ghi âm trực tiếp…"
+      : state === "paused"
+        ? "Đang tạm dừng ghi âm"
+        : state === "transcribing"
+          ? "AI đang chuyển giọng nói thành văn bản…"
+          : state === "ready"
+            ? "Đã ghi nhận câu trả lời"
+            : "Sẵn sàng nói câu trả lời";
+
+  const statusTone =
+    state === "recording"
+      ? "is-live"
+      : state === "paused"
+        ? "is-paused"
+        : state === "transcribing"
+          ? "is-busy"
+          : state === "ready"
+            ? "is-ready"
+            : "is-idle";
+
   return (
     <div
-      className={`voice-rec-card ${isActive ? "is-active" : "is-compact"}`}
+      className={`voice-studio-card ${isActive ? "is-active" : "is-idle"}`}
       aria-label="Ghi âm trả lời phỏng vấn bằng giọng nói"
     >
-      <div className="voice-rec-top">
-        <div className="voice-rec-actions">
-          {state === "idle" || state === "ready" ? (
-            <>
-              <button
-                type="button"
-                className="mock-primary-btn voice-mic-btn"
-                disabled={disabled}
-                onClick={handleStart}
-              >
-                <Microphone size={16} weight="fill" />{" "}
-                {canContinueWithGemini && engine === "gemini"
-                  ? "Nói tiếp bằng AI Gemini"
-                  : state === "ready"
-                    ? "Ghi âm lại"
-                    : engine === "browser"
-                      ? "Nói trực tiếp"
-                      : "Ghi âm"}
-              </button>
-              {engine === "gemini" && canRetryTranscribe && lastRecordingRef.current && (
-                <button
-                  type="button"
-                  className="ciq-toggle-btn"
-                  disabled={disabled}
-                  onClick={() => {
-                    const saved = lastRecordingRef.current;
-                    if (saved) {
-                      void transcribeBlob(saved.blob, saved.mimeType, saved.voiceMeta);
-                    }
-                  }}
-                >
-                  <ArrowCounterClockwise size={14} /> Chuyển chữ lại
-                </button>
-              )}
-            </>
-          ) : state === "recording" || state === "paused" ? (
-            <>
-              <button
-                type="button"
-                className="voice-stop-btn"
-                onClick={() => handleStop(false)}
-              >
-                <StopCircle size={16} weight="fill" />{" "}
-                {engine === "browser" ? "Xong" : "Dừng & Chuyển chữ"}
-              </button>
-              {engine === "gemini" && (
-                <button
-                  type="button"
-                  className="ciq-toggle-btn"
-                  onClick={togglePause}
-                >
-                  {state === "paused" ? (
-                    <>
-                      <PlayCircle size={15} /> Tiếp tục
-                    </>
-                  ) : (
-                    <>
-                      <PauseCircle size={15} /> Tạm dừng
-                    </>
-                  )}
-                </button>
-              )}
-              <button
-                type="button"
-                className="ciq-toggle-btn"
-                onClick={() => handleStop(true)}
-              >
-                <ArrowCounterClockwise size={14} /> Hủy
-              </button>
-            </>
-          ) : (
-            <span className="voice-busy-note">
-              <span className="voice-dot is-busy" /> Đang chuyển giọng nói thành chữ…
-            </span>
-          )}
+      {/* Top Studio Status & Engine Selector Bar */}
+      <div className="voice-studio-bar">
+        <div className={`voice-studio-badge ${statusTone}`}>
+          <span className={`voice-studio-dot ${statusTone}`} aria-hidden="true" />
+          <span>{statusLabel}</span>
         </div>
 
-        <div className="voice-rec-right-meta">
+        <div className="voice-studio-meta">
           {browserSpeechSupported && (state === "idle" || state === "ready") && (
-            <div className="voice-engine-pills" role="group" aria-label="Chọn cách nhận diện giọng nói">
+            <div
+              className="voice-studio-seg"
+              role="group"
+              aria-label="Chọn chế độ nhận diện giọng nói"
+            >
               <button
                 type="button"
-                className={`voice-engine-pill ${engine === "browser" ? "is-active" : ""}`}
+                className={`voice-studio-seg-btn ${engine === "browser" ? "is-active" : ""}`}
                 onClick={() => {
                   setEngine("browser");
                   setError("");
@@ -1359,48 +1331,143 @@ export function VoiceRecorder({
               </button>
               <button
                 type="button"
-                className={`voice-engine-pill ${engine === "gemini" ? "is-active" : ""}`}
+                className={`voice-studio-seg-btn ${engine === "gemini" ? "is-active" : ""}`}
                 onClick={() => {
                   setEngine("gemini");
                   setError("");
                   setWarning("");
                 }}
               >
-                AI Gemini
+                Ghi âm
               </button>
             </div>
           )}
-          {(isActive || elapsedSec > 0) && (
-            <span className={`voice-timer ${inIdealZone ? "is-ideal" : ""}`}>
-              {formatClock(elapsedSec)} / 03:00
-            </span>
-          )}
+
+          <span className={`voice-studio-timer ${inIdealZone ? "is-ideal" : ""}`}>
+            {formatClock(elapsedSec)} / 03:00
+          </span>
         </div>
       </div>
 
-      {/* Live Waveform & Progress shown only while actively recording/paused */}
-      {(state === "recording" || state === "paused") && (
-        <>
-          <div className="voice-wave-box" aria-hidden="true">
-            {bars.map((h, i) => (
-              <span
-                key={i}
-                className={`voice-wave-bar ${state === "recording" ? "is-live" : ""}`}
-                style={{ height: `${state === "recording" ? h : 14}%` }}
-              />
-            ))}
+      {/* Centered Studio Action & Equalizer Stage */}
+      <div className="voice-studio-stage">
+        {state === "idle" || state === "ready" ? (
+          <>
+            <div className="voice-studio-controls">
+              <button
+                type="button"
+                className="voice-studio-mic-cta"
+                disabled={disabled}
+                onClick={handleStart}
+              >
+                <span className="voice-studio-mic-icon" aria-hidden="true">
+                  <Microphone size={18} weight="fill" />
+                </span>
+                <span>
+                  {canContinueWithGemini && engine === "gemini"
+                    ? "Nói tiếp"
+                    : state === "ready"
+                      ? "Ghi âm lại câu trả lời"
+                      : engine === "browser"
+                        ? "Bắt đầu nói câu trả lời"
+                        : "Ghi âm"}
+                </span>
+              </button>
+
+              {engine === "gemini" && canRetryTranscribe && lastRecordingRef.current && (
+                <button
+                  type="button"
+                  className="voice-studio-ghost-btn"
+                  disabled={disabled}
+                  onClick={() => {
+                    const saved = lastRecordingRef.current;
+                    if (saved) {
+                      void transcribeBlob(saved.blob, saved.mimeType, saved.voiceMeta);
+                    }
+                  }}
+                >
+                  <ArrowCounterClockwise size={15} /> Chuyển chữ lại
+                </button>
+              )}
+            </div>
+
+            {engine === "browser" && (
+              <p className="voice-studio-hint">
+                Nói tự nhiên 45–150 giây theo khung STAR — giọng nói của bạn sẽ tự động chuyển thành văn bản ngay bên dưới.
+              </p>
+            )}
+          </>
+        ) : state === "recording" || state === "paused" ? (
+          <>
+            <div className="voice-studio-eq" aria-hidden="true">
+              {bars.map((h, i) => (
+                <span
+                  key={i}
+                  className={`voice-studio-eq-bar ${state === "recording" ? "is-live" : ""}`}
+                  style={{ height: `${state === "recording" ? h : 16}%` }}
+                />
+              ))}
+            </div>
+
+            <div className="voice-studio-progress-wrap">
+              <div className="voice-progress-track">
+                <div className="voice-ideal-zone" />
+                <div className="voice-progress-fill" style={{ width: `${pct}%` }} />
+              </div>
+              <div className="voice-studio-progress-scale">
+                <span>0:00</span>
+                <span>Khung lý tưởng 0:45 – 2:30</span>
+                <span>3:00</span>
+              </div>
+            </div>
+
+            <div className="voice-studio-controls">
+              <button
+                type="button"
+                className="voice-studio-stop-btn"
+                onClick={() => handleStop(false)}
+              >
+                <StopCircle size={17} weight="fill" />
+                <span>{engine === "browser" ? "Hoàn tất & Lưu lời nói" : "Dừng & Chuyển chữ"}</span>
+              </button>
+              {engine === "gemini" && (
+                <button
+                  type="button"
+                  className="voice-studio-ghost-btn"
+                  onClick={togglePause}
+                >
+                  {state === "paused" ? (
+                    <>
+                      <PlayCircle size={16} /> Tiếp tục
+                    </>
+                  ) : (
+                    <>
+                      <PauseCircle size={16} /> Tạm dừng
+                    </>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                className="voice-studio-ghost-btn"
+                onClick={() => handleStop(true)}
+              >
+                <ArrowCounterClockwise size={15} /> Hủy
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="voice-studio-busy">
+            <span className="voice-studio-dot is-busy" aria-hidden="true" />
+            <span>Đang chuẩn hóa âm thanh sang văn bản tiếng Việt…</span>
           </div>
-          <div className="voice-progress-track">
-            <div className="voice-ideal-zone" />
-            <div className="voice-progress-fill" style={{ width: `${pct}%` }} />
-          </div>
-        </>
-      )}
+        )}
+      </div>
 
       {engine === "browser" && state === "recording" && (
-        <div className="voice-live-caption" role="status" aria-live="polite">
-          <span>Đang nhận diện trực tiếp</span>
-          <p>{livePreview || "Hãy bắt đầu nói câu trả lời của bạn…"}</p>
+        <div className="voice-studio-live-caption" role="status" aria-live="polite">
+          <span className="voice-studio-live-label">Bản ghi trực tiếp</span>
+          <p>{livePreview || "Hãy bắt đầu trình bày câu trả lời của bạn…"}</p>
         </div>
       )}
 
@@ -1412,7 +1479,7 @@ export function VoiceRecorder({
 
       {engine === "gemini" && playbackUrl && state !== "recording" && state !== "paused" && (
         <div className="voice-playback-row">
-          <span>Nghe lại</span>
+          <span>Nghe lại bản thu</span>
           <audio controls src={playbackUrl} preload="metadata" />
         </div>
       )}
@@ -1435,13 +1502,13 @@ export function VoiceRecorder({
           {engine === "browser" && (
             <button
               type="button"
-              className="ciq-toggle-btn"
+              className="voice-studio-ghost-btn"
               onClick={() => {
                 setEngine("gemini");
                 setError("");
               }}
             >
-              Dùng Ghi âm AI Gemini
+              Chuyển sang chế độ Ghi âm
             </button>
           )}
         </div>

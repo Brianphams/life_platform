@@ -481,6 +481,16 @@ export function EduStudioPlayer({
                     Giữ nguyên hình gốc · Bôi đen trực tiếp
                   </span>
                 )}
+                {slides[0]?.visualAsset?.assetUrl?.startsWith("/edu-decks/") && (
+                  <a
+                    href={slides[0].visualAsset.assetUrl}
+                    download
+                    className="edu-embed-pill"
+                    style={{ textDecoration: "none", fontWeight: 700 }}
+                  >
+                    ⬇ Tải PDF tham khảo
+                  </a>
+                )}
               </div>
             )}
           </div>

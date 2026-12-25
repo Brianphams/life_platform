@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   callConfiguredLlm,
   extractJsonObject,
@@ -12,6 +15,7 @@ import {
   withSingleflight,
 } from "./ai-cache.js";
 import { wrapUntrusted } from "./ai-guardrails.js";
+import { recordLangfuseGeneration } from "./langfuse.js";
 import { stripDiacritics } from "./knowledge-pipeline.js";
 import type { Database, Row } from "./database.js";
 import type { ExtractedVisualPage, SlideVisualAsset } from "./study-visual-assets.js";
@@ -281,6 +285,46 @@ function normalizeVisualData(raw: unknown): EduSlide["visualData"] | undefined {
   };
 }
 
+type PrebuiltDeckManifestEntry = {
+  slug: string;
+  assetUrl: string;
+  sha256: string;
+  pageCount: number;
+  pages: Array<{
+    pageNumber: number;
+    title: string;
+    summary: string;
+    bullets: string[];
+    fullPageText: string;
+  }>;
+};
+
+let prebuiltDecksCache: Record<string, PrebuiltDeckManifestEntry> | null = null;
+function loadPrebuiltDecksManifest(): Record<string, PrebuiltDeckManifestEntry> {
+  if (prebuiltDecksCache) return prebuiltDecksCache;
+  const here = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    resolve(here, "edu-prebuilt-decks.json"),
+    resolve(here, "../../src/domain/edu-prebuilt-decks.json"),
+    resolve(process.cwd(), "apps/api/src/domain/edu-prebuilt-decks.json"),
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) {
+      try {
+        const parsed = JSON.parse(readFileSync(p, "utf8"));
+        if (parsed && typeof parsed === "object") {
+          prebuiltDecksCache = parsed as Record<string, PrebuiltDeckManifestEntry>;
+          return prebuiltDecksCache;
+        }
+      } catch {
+        // try next candidate
+      }
+    }
+  }
+  prebuiltDecksCache = {};
+  return prebuiltDecksCache;
+}
+
 function normalizeVisualAsset(raw: unknown): SlideVisualAsset | undefined {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const r = raw as Record<string, unknown>;
@@ -292,7 +336,8 @@ function normalizeVisualAsset(raw: unknown): SlideVisualAsset | undefined {
   if (!sha256) return undefined;
   const assetUrl =
     typeof r.assetUrl === "string" &&
-    r.assetUrl.startsWith("/api/v1/career-edu/assets/") &&
+    (r.assetUrl.startsWith("/api/v1/career-edu/assets/") ||
+      r.assetUrl.startsWith("/edu-decks/")) &&
     !r.assetUrl.includes("..")
       ? r.assetUrl.slice(0, 300)
       : "";
@@ -513,6 +558,56 @@ export function synthesizeCourseStudio(
 
   // 1. Build or normalize slides
   let slides = normalizeExistingSlides(course.slides);
+  const courseSlug = cleanStr(course.slug, 120);
+  const prebuiltDeck =
+    !opts?.isCustomDeck && courseSlug
+      ? loadPrebuiltDecksManifest()[courseSlug]
+      : undefined;
+
+  // Upgrade built-in courses to rich illustrated 16:9 PDF Presentation Decks with native selectable text
+  if (
+    prebuiltDeck &&
+    Array.isArray(prebuiltDeck.pages) &&
+    prebuiltDeck.pages.length > 0 &&
+    !slides.some((s) => Boolean(s.visualAsset))
+  ) {
+    slides = prebuiltDeck.pages.map((pg, idx) => {
+      const id = `s${idx + 1}`;
+      const nodeId = `n-deck-${idx + 1}`;
+      const pageTitle = cleanStr(pg.title, 180) || `${title} · Trang ${pg.pageNumber}`;
+      const pageSummary = cleanStr(pg.summary, 420) || summary || pageTitle;
+      const pageBullets = Array.isArray(pg.bullets)
+        ? pg.bullets.map((b) => cleanStr(b, 260)).filter(Boolean).slice(0, 4)
+        : [pageSummary];
+      return {
+        id,
+        order: idx + 1,
+        nodeId,
+        layout: inferSlideLayout(pageTitle, pageSummary, idx),
+        title: pageTitle,
+        summary: pageSummary,
+        bullets: pageBullets,
+        speakerNotes: buildFallbackSpeakerNotes(pageTitle, pageSummary, pageBullets),
+        sourceRef: `${prebuiltDeck.slug}.pdf · Trang ${pg.pageNumber}`,
+        visualAsset: {
+          kind: "PDF_PAGE" as const,
+          sha256: prebuiltDeck.sha256,
+          assetUrl: prebuiltDeck.assetUrl,
+          pageNumber: pg.pageNumber,
+          aspectRatio: 16 / 9,
+          hasNativePdfText: true,
+          fullPageText: pg.fullPageText,
+          sourceFileName: `${prebuiltDeck.slug}.pdf`,
+        },
+        milestonePrompt: `Áp dụng nội dung trên trang "${pageTitle}" vào tình huống thực tế của bạn như thế nào?`,
+        flashcard: {
+          front: `Điểm trọng tâm trên slide "${pageTitle}" là gì?`,
+          back: pageSummary,
+        },
+      };
+    });
+  }
+
   if (slides.length === 0) {
     const built: EduSlide[] = [];
 
@@ -1379,6 +1474,20 @@ export async function streamHighlightedSnippet(
       : await peekHighlightStreamCache(input.db, studio, input);
 
   if (cacheHit?.responseJson?.fullText) {
+    recordLangfuseGeneration({
+      traceName: "edu-highlight-stream",
+      provider: cacheHit.provider || "cache",
+      model: cacheHit.model || "cached",
+      inputPreview: `${selectedText} ${userQuestion}`.trim(),
+      outputPreview: String(cacheHit.responseJson.fullText).slice(0, 600),
+      tokensIn: 0,
+      tokensOut: 0,
+      startedAtMs: Date.now(),
+      cached: true,
+      cacheLayer: cacheHit.layer,
+      tags: ["edu-studio", action.toLowerCase()],
+      metadata: { courseId: studio.courseId, slideId: slide.id },
+    });
     opts.onCacheMeta?.({ cached: true, cacheLayer: cacheHit.layer });
     const cachedText = String(cacheHit.responseJson.fullText);
     const words = cachedText.split(/(\s+)/);
@@ -1469,6 +1578,11 @@ export async function streamHighlightedSnippet(
     system: systemPrompt,
     user: userPrompt,
     onDelta: (chunk) => splitter.push(chunk),
+    trace: {
+      name: "edu-highlight-stream",
+      tags: ["edu-studio", action.toLowerCase()],
+      metadata: { courseId: studio.courseId, slideId: slide.id },
+    },
   });
 
   if (llm?.text) {

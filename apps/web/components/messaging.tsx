@@ -16,6 +16,9 @@ import {
   Bell,
   BellSlash,
   CheckCircle,
+  Checks,
+  FileText,
+  Info,
   MagnifyingGlass,
   PaperPlaneRight,
   Plus,
@@ -119,6 +122,7 @@ export function Messaging() {
   const [groupTitle, setGroupTitle] = useState("");
   const [groupMembersInput, setGroupMembersInput] = useState("");
   const [showGroupDrawer, setShowGroupDrawer] = useState(false);
+  const [showInfoPane, setShowInfoPane] = useState(true);
   const [renameGroupDraft, setRenameGroupDraft] = useState("");
   const [addMemberInput, setAddMemberInput] = useState("");
   const [groupModalError, setGroupModalError] = useState("");
@@ -480,8 +484,34 @@ export function Messaging() {
     setHighlightedMsgId(inChatMatches[nextIdx].id);
   }
 
+  const activePeer = activeConv ? getOtherParticipant(activeConv) : null;
+  const activePeerSlug =
+    activePeer?.user?.profile?.publicSlug || activePeer?.user?.username || "";
+  const sharedLinks = useMemo(() => {
+    const out: { id: string; label: string; href: string }[] = [];
+    for (const m of messages) {
+      const matches = m.content.match(/(?:https?:\/\/[^\s]+|\/jobs\/[a-z0-9-]+|\/api\/v1\/files\/[^\s]+)/gi);
+      if (matches) {
+        for (const u of matches) {
+          out.push({
+            id: `${m.id}-${out.length}`,
+            label: u.split("/").filter(Boolean).slice(-1)[0] || u,
+            href: u,
+          });
+        }
+      }
+    }
+    return out.slice(-5).reverse();
+  }, [messages]);
+
+  const QUICK_REPLIES = [
+    "Mình đã gửi CV đính kèm",
+    "Hẹn gặp anh/chị ngày mai!",
+    "Cảm ơn rất nhiều!",
+  ];
+
   return (
-    <div className="portal-container" style={{ maxWidth: 1280 }}>
+    <div className="st-msg-shell">
       {(toastMessage || error) && (
         <div className="msg-floating-alerts" aria-live="polite">
           {toastMessage && (
@@ -515,92 +545,157 @@ export function Messaging() {
         </div>
       )}
 
-      <div className={`msg-shell ${selected ? "has-active" : ""}`}>
-        {/* LEFT COLUMN — Zalo / Messenger Sidebar */}
-        <aside className="panel msg-sidebar">
-          <div className="msg-sidebar-head">
-            <h1>Tin nhắn</h1>
-            <div className="msg-head-btns">
+      <div
+        className={`st-msg-board ${selected ? "mobile-thread-open" : ""} ${
+          !showInfoPane || !activeConv ? "no-info" : ""
+        }`}
+      >
+        {/* LEFT PANE (4 cols) — Conversation List */}
+        <aside aria-label="Danh sách hội thoại" className="st-msg-pane st-msg-pane-left">
+          <div
+            style={{
+              padding: "14px 16px",
+              borderBottom: "1px solid var(--st-line)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "var(--st-ink)" }}>
+                Tin nhắn
+              </h1>
+              {counts.unread > 0 && (
+                <span className="st-pill st-pill-emerald st-tabular">
+                  {counts.unread} mới
+                </span>
+              )}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <button
                 type="button"
-                className="adm-btn adm-btn-ghost"
+                className="st-btn st-btn-secondary"
+                style={{ width: 36, height: 36, padding: 0 }}
                 title="Tạo nhóm trò chuyện mới"
+                aria-label="Tạo nhóm trò chuyện mới"
                 onClick={() => {
                   setGroupModalError("");
                   setShowGroupModal(true);
                 }}
               >
-                <UsersThree size={15} /> Tạo nhóm
+                <UsersThree size={18} />
               </button>
               <button
                 type="button"
-                className="adm-btn adm-btn-primary"
-                title="Nhắn tin 1-1 mới"
+                className="st-btn st-btn-primary"
+                style={{ width: 36, height: 36, padding: 0 }}
+                title="Soạn tin nhắn 1-1 mới"
+                aria-label="Soạn tin nhắn mới"
                 onClick={() => setShowNewChatInput((v) => !v)}
               >
-                <Plus size={15} /> Mới
+                <Plus size={18} weight="bold" />
               </button>
             </div>
           </div>
 
           {showNewChatInput && (
-            <form className="msg-new-form" onSubmit={createDirectChat}>
+            <form
+              className="msg-new-form"
+              onSubmit={createDirectChat}
+              style={{ padding: "10px 14px", borderBottom: "1px solid var(--st-line)" }}
+            >
               <input
                 value={recipient}
                 onChange={(e) => setRecipient(e.target.value)}
                 placeholder="Nhập @handle, email hoặc ID người nhận…"
                 required
               />
-              <button type="submit" className="adm-btn adm-btn-primary" disabled={busy}>
+              <button type="submit" className="st-btn st-btn-primary" style={{ padding: "7px 14px" }} disabled={busy}>
                 Mở
               </button>
             </form>
           )}
 
-          {/* Global Conversation + Full-Text Message Search */}
-          <div className="msg-search-wrap">
-            <MagnifyingGlass size={15} />
-            <input
-              type="search"
-              aria-label="Tìm kiếm hội thoại hoặc văn bản tin nhắn"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm tên, nhóm hoặc nội dung tin nhắn…"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="msg-clear-btn"
-                aria-label="Xóa tìm kiếm"
-                onClick={() => setSearchQuery("")}
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
+          {/* Search + Filter Pills */}
+          <div
+            style={{
+              padding: "12px 14px",
+              borderBottom: "1px solid var(--st-line)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 10,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "8px 12px",
+                borderRadius: 9999,
+                background: "var(--st-muted)",
+                border: "1px solid var(--st-line)",
+              }}
+            >
+              <MagnifyingGlass size={16} style={{ color: "var(--st-ink-2)", flexShrink: 0 }} />
+              <input
+                type="search"
+                aria-label="Tìm kiếm hội thoại hoặc văn bản tin nhắn"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm tên, nhóm hoặc nội dung..."
+                style={{
+                  width: "100%",
+                  border: 0,
+                  background: "transparent",
+                  padding: 0,
+                  fontSize: 13,
+                  color: "var(--st-ink)",
+                  outline: "none",
+                }}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="msg-clear-btn"
+                  aria-label="Xóa tìm kiếm"
+                  onClick={() => setSearchQuery("")}
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
 
-          {/* Zalo / Messenger Folder Pills */}
-          <div className="msg-folder-tabs" role="tablist" aria-label="Ngăn tin nhắn">
-            {(
-              [
-                ["ALL", `Tất cả (${counts.all})`],
-                ["UNREAD", `Chưa đọc (${counts.unread})`],
-                ["REQUEST", `Tin nhắn chờ (${counts.request})`],
-                ["GROUP", `Nhóm (${counts.group})`],
-                ["ARCHIVED", `Lưu trữ (${counts.archived})`],
-              ] as const
-            ).map(([key, lbl]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={folderTab === key}
-                className={`msg-folder-pill ${folderTab === key ? "is-active" : ""}`}
-                onClick={() => setFolderTab(key)}
-              >
-                {lbl}
-              </button>
-            ))}
+            <div
+              style={{ display: "flex", alignItems: "center", gap: 6, overflowX: "auto" }}
+              role="tablist"
+              aria-label="Ngăn tin nhắn"
+            >
+              {(
+                [
+                  ["ALL", `Tất cả`],
+                  ["UNREAD", `Chưa đọc (${counts.unread})`],
+                  ["REQUEST", `Tin nhắn chờ${counts.request ? ` (${counts.request})` : ""}`],
+                  ["GROUP", `Nhóm`],
+                  ["ARCHIVED", `Lưu trữ`],
+                ] as const
+              ).map(([key, lbl]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={folderTab === key}
+                  className={
+                    folderTab === key ? "st-btn st-btn-primary st-tabular" : "st-btn st-btn-secondary st-tabular"
+                  }
+                  style={{ padding: "5px 11px", fontSize: 12 }}
+                  onClick={() => setFolderTab(key)}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Full-Text Message Search Hits */}
@@ -635,15 +730,15 @@ export function Messaging() {
           )}
 
           {/* Conversation List */}
-          <div className="msg-conv-list">
+          <div style={{ flex: 1, overflowY: "auto" }}>
             {visibleConversations.length === 0 ? (
-              <p className="msg-empty-sub" style={{ padding: "22px 10px", textAlign: "center" }}>
+              <p className="msg-empty-sub" style={{ padding: "28px 14px", textAlign: "center" }}>
                 {folderTab === "REQUEST"
                   ? "Không có tin nhắn chờ từ người lạ."
                   : folderTab === "ARCHIVED"
                     ? "Chưa có hội thoại nào được lưu trữ."
                     : folderTab === "GROUP"
-                      ? "Bạn chưa tham gia nhóm trò chuyện nào. Bấm + Tạo nhóm để bắt đầu."
+                      ? "Bạn chưa tham gia nhóm trò chuyện nào. Bấm nút Tạo nhóm để bắt đầu."
                       : "Chưa có cuộc trò chuyện phù hợp."}
               </p>
             ) : (
@@ -652,148 +747,243 @@ export function Messaging() {
                 const other = getOtherParticipant(c);
                 const last = c.messages[0];
                 const active = selected === c.id;
+                const subtitle =
+                  c.type === "GROUP"
+                    ? `Nhóm · ${c.participants.length} thành viên`
+                    : other?.user?.profile?.headline || "Thành viên HMB Life";
                 return (
-                  <div
+                  <button
                     key={c.id}
-                    className={`msg-conv-row ${active ? "is-active" : ""}`}
+                    type="button"
+                    className={`st-msg-conv-item ${active ? "active" : ""}`}
+                    onClick={() => void selectConversation(c.id)}
                   >
-                    <button
-                      type="button"
-                      className="msg-conv-main"
-                      onClick={() => void selectConversation(c.id)}
-                    >
-                      <div className={`msg-avatar ${c.type === "GROUP" ? "is-group" : ""}`}>
+                    <div style={{ position: "relative", flexShrink: 0 }}>
+                      <div
+                        style={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 9999,
+                          background:
+                            c.type === "GROUP"
+                              ? "var(--st-rose-soft)"
+                              : active
+                                ? "var(--st-emerald)"
+                                : "var(--st-sky-ink)",
+                          color: c.type === "GROUP" ? "var(--st-rose-ink)" : "#ffffff",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontWeight: 700,
+                          fontSize: 14,
+                        }}
+                      >
                         {c.type === "GROUP" ? (
-                          <UsersThree size={18} weight="fill" />
+                          <UsersThree size={20} weight="fill" />
                         ) : (
                           name.slice(0, 2).toUpperCase()
                         )}
-                        {c.type !== "GROUP" && other?.online && (
-                          <span className="msg-online-dot" />
+                      </div>
+                      {c.type !== "GROUP" && other?.online && (
+                        <span
+                          style={{
+                            position: "absolute",
+                            bottom: 0,
+                            right: 0,
+                            width: 11,
+                            height: 11,
+                            borderRadius: 9999,
+                            background: "var(--st-stage-active)",
+                            border: "2px solid var(--st-card)",
+                          }}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+
+                    <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                            fontSize: 14,
+                            fontWeight: 700,
+                            color: "var(--st-ink)",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {c.isPinned && <PushPin size={12} weight="fill" style={{ color: "var(--st-emerald)", flexShrink: 0 }} />}
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
+                          {c.type !== "GROUP" && (
+                            <UserStarBadge
+                              starTier={other?.user?.starTier}
+                              isVerified={other?.user?.isVerified}
+                              size={13}
+                            />
+                          )}
+                        </span>
+                        <span className="st-tabular" style={{ fontSize: 11, fontWeight: 600, color: (c.unreadCount || 0) > 0 ? "var(--st-emerald)" : "var(--st-ink-2)", flexShrink: 0 }}>
+                          {last
+                            ? new Date(last.sentAt).toLocaleTimeString("vi-VN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : ""}
+                        </span>
+                      </div>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: active ? "var(--st-emerald)" : "var(--st-ink-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {subtitle}
+                      </span>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                        <span
+                          style={{
+                            fontSize: 13,
+                            color: (c.unreadCount || 0) > 0 ? "var(--st-ink)" : "var(--st-ink-2)",
+                            fontWeight: (c.unreadCount || 0) > 0 ? 600 : 400,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {last ? last.content : "Chưa có tin nhắn"}
+                        </span>
+                        {(c.unreadCount || 0) > 0 && (
+                          <span
+                            className="st-tabular"
+                            style={{
+                              minWidth: 20,
+                              height: 20,
+                              padding: "0 6px",
+                              borderRadius: 9999,
+                              background: "var(--st-emerald)",
+                              color: "var(--st-on-emerald)",
+                              fontSize: 11,
+                              fontWeight: 700,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            {c.unreadCount}
+                          </span>
                         )}
                       </div>
-                      <div className="msg-conv-info">
-                        <div className="msg-conv-top">
-                          <strong className="msg-conv-name">
-                            {c.isPinned && <PushPin size={12} weight="fill" className="msg-pin-ico" />}
-                            <span>{name}</span>
-                            {c.type !== "GROUP" && (
-                              <UserStarBadge
-                                starTier={other?.user?.starTier}
-                                isVerified={other?.user?.isVerified}
-                                size={12}
-                              />
-                            )}
-                          </strong>
-                          <small>
-                            {last
-                              ? new Date(last.sentAt).toLocaleTimeString("vi-VN", {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
-                              : ""}
-                          </small>
-                        </div>
-                        <div className="msg-conv-bottom">
-                          <span className="msg-conv-preview">
-                            {last ? last.content : "Chưa có tin nhắn"}
-                          </span>
-                          {(c.unreadCount || 0) > 0 && (
-                            <span className="msg-unread-badge">{c.unreadCount}</span>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-
-                    <div className="msg-conv-quick">
-                      <button
-                        type="button"
-                        title={c.isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
-                        aria-label={c.isPinned ? "Bỏ ghim" : "Ghim"}
-                        onClick={() =>
-                          void updateConvState(
-                            c.id,
-                            { isPinned: !c.isPinned },
-                            c.isPinned ? "Đã bỏ ghim hội thoại." : "Đã ghim hội thoại lên đầu.",
-                          )
-                        }
-                      >
-                        <PushPin size={13} weight={c.isPinned ? "fill" : "regular"} />
-                      </button>
-                      <button
-                        type="button"
-                        title={c.folder === "ARCHIVED" ? "Khôi phục về Hộp thư" : "Lưu trữ hội thoại"}
-                        aria-label={c.folder === "ARCHIVED" ? "Bỏ lưu trữ" : "Lưu trữ"}
-                        onClick={() =>
-                          void updateConvState(
-                            c.id,
-                            { folder: c.folder === "ARCHIVED" ? "INBOX" : "ARCHIVED" },
-                            c.folder === "ARCHIVED"
-                              ? "Đã chuyển hội thoại về Hộp thư chính."
-                              : "Đã chuyển hội thoại vào Lưu trữ.",
-                          )
-                        }
-                      >
-                        <Archive size={13} />
-                      </button>
                     </div>
-                  </div>
+                  </button>
                 );
               })
             )}
           </div>
         </aside>
 
-        {/* RIGHT COLUMN — Active Chat Window */}
-        <section className="panel msg-chat-pane">
+        {/* CENTER PANE (5 cols) — Active Chat Window */}
+        <section aria-label="Cuộc trò chuyện đang mở" className="st-msg-pane st-msg-pane-center">
           {!activeConv ? (
-            <div className="msg-chat-empty">
-              <UsersThree size={38} weight="duotone" />
-              <h2>Chọn cuộc trò chuyện để bắt đầu</h2>
-              <p>
+            <div className="msg-chat-empty" style={{ margin: "auto", padding: 36, textAlign: "center" }}>
+              <UsersThree size={42} weight="duotone" style={{ color: "var(--st-emerald)" }} />
+              <h2 style={{ margin: "10px 0 6px", fontSize: 18, color: "var(--st-ink)" }}>
+                Chọn cuộc trò chuyện để bắt đầu
+              </h2>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--st-ink-2)" }}>
                 Hỗ trợ phân ngăn Tin nhắn chờ, Tạo nhóm trao đổi, Ghim/Lưu trữ và Tra cứu nhanh văn bản tin nhắn.
               </p>
             </div>
           ) : (
             <>
-              <header className="msg-chat-head">
-                <div className="msg-chat-peer">
+              {/* Thread Header */}
+              <header
+                style={{
+                  padding: "12px 18px",
+                  background: "var(--st-card)",
+                  borderBottom: "1px solid var(--st-line)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 10,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 11, minWidth: 0 }}>
                   <button
                     type="button"
-                    className="adm-btn adm-btn-ghost msg-mobile-back"
+                    className="st-btn st-btn-secondary msg-mobile-back"
+                    style={{ padding: "5px 10px" }}
                     onClick={closeMobileChat}
                   >
                     ←
                   </button>
-                  <div className={`msg-avatar ${activeConv.type === "GROUP" ? "is-group" : ""}`}>
-                    {activeConv.type === "GROUP" ? (
-                      <UsersThree size={18} weight="fill" />
-                    ) : (
-                      getConversationName(activeConv).slice(0, 2).toUpperCase()
+                  <div style={{ position: "relative", flexShrink: 0 }}>
+                    <div
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 9999,
+                        background: "var(--st-emerald)",
+                        color: "var(--st-on-emerald)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontWeight: 700,
+                        fontSize: 14,
+                      }}
+                    >
+                      {activeConv.type === "GROUP" ? (
+                        <UsersThree size={19} weight="fill" />
+                      ) : (
+                        getConversationName(activeConv).slice(0, 2).toUpperCase()
+                      )}
+                    </div>
+                    {activeConv.type !== "GROUP" && activePeer?.online && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          bottom: 0,
+                          right: 0,
+                          width: 10,
+                          height: 10,
+                          borderRadius: 9999,
+                          background: "var(--st-stage-active)",
+                          border: "2px solid var(--st-card)",
+                        }}
+                      />
                     )}
                   </div>
-                  <div>
-                    <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                      {getConversationName(activeConv)}
+                  <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+                    <strong
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        fontSize: 15,
+                        color: "var(--st-ink)",
+                      }}
+                    >
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {getConversationName(activeConv)}
+                      </span>
                       {activeConv.type !== "GROUP" && (
                         <UserStarBadge
-                          starTier={getOtherParticipant(activeConv)?.user?.starTier}
-                          isVerified={getOtherParticipant(activeConv)?.user?.isVerified}
+                          starTier={activePeer?.user?.starTier}
+                          isVerified={activePeer?.user?.isVerified}
                           size={14}
                         />
                       )}
                     </strong>
-                    <small>
+                    <small style={{ fontSize: 12, color: activePeer?.online ? "var(--st-emerald)" : "var(--st-ink-2)", fontWeight: 600 }}>
                       {activeConv.type === "GROUP"
                         ? `${activeConv.participants.length} thành viên`
-                        : getOtherParticipant(activeConv)?.online
-                          ? "Đang hoạt động"
-                          : getOtherParticipant(activeConv)?.user?.profile?.headline || "Thành viên Life"}
+                        : activePeer?.online
+                          ? `Đang hoạt động · ${activePeer?.user?.profile?.headline || "HMB Life"}`
+                          : activePeer?.user?.profile?.headline || "Thành viên HMB Life"}
                     </small>
                   </div>
                 </div>
 
-                <div className="msg-chat-tools">
+                <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
                   <button
                     type="button"
                     className={`adm-icon-btn ${inChatSearchOpen ? "is-active" : ""}`}
@@ -805,40 +995,13 @@ export function Messaging() {
                       setHighlightedMsgId("");
                     }}
                   >
-                    <MagnifyingGlass size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="adm-icon-btn"
-                    title={activeConv.isMuted ? "Bật thông báo" : "Tắt thông báo"}
-                    onClick={() =>
-                      void updateConvState(
-                        activeConv.id,
-                        { isMuted: !activeConv.isMuted },
-                        activeConv.isMuted ? "Đã bật lại thông báo." : "Đã tắt thông báo hội thoại.",
-                      )
-                    }
-                  >
-                    {activeConv.isMuted ? <BellSlash size={16} /> : <Bell size={16} />}
-                  </button>
-                  <button
-                    type="button"
-                    className="adm-icon-btn"
-                    title={activeConv.folder === "ARCHIVED" ? "Bỏ lưu trữ" : "Lưu trữ"}
-                    onClick={() =>
-                      void updateConvState(
-                        activeConv.id,
-                        { folder: activeConv.folder === "ARCHIVED" ? "INBOX" : "ARCHIVED" },
-                        activeConv.folder === "ARCHIVED" ? "Đã khôi phục hội thoại." : "Đã lưu trữ hội thoại.",
-                      )
-                    }
-                  >
-                    <Archive size={16} />
+                    <MagnifyingGlass size={17} />
                   </button>
                   {activeConv.type === "GROUP" && (
                     <button
                       type="button"
-                      className={`adm-btn adm-btn-ghost ${showGroupDrawer ? "is-active" : ""}`}
+                      className={`st-btn ${showGroupDrawer ? "st-btn-primary" : "st-btn-secondary"}`}
+                      style={{ padding: "5px 11px", fontSize: 12 }}
                       onClick={() => {
                         setRenameGroupDraft(activeConv.title || "");
                         setShowGroupDrawer((v) => !v);
@@ -847,6 +1010,20 @@ export function Messaging() {
                       <UsersThree size={15} /> Nhóm
                     </button>
                   )}
+                  <button
+                    type="button"
+                    className="adm-icon-btn"
+                    style={
+                      showInfoPane
+                        ? { background: "var(--st-emerald-soft)", color: "var(--st-emerald)" }
+                        : undefined
+                    }
+                    title="Thông tin hội thoại"
+                    aria-label="Thông tin hội thoại"
+                    onClick={() => setShowInfoPane((v) => !v)}
+                  >
+                    <Info size={18} />
+                  </button>
                 </div>
               </header>
 
@@ -867,7 +1044,7 @@ export function Messaging() {
                     }}
                     placeholder="Tra văn bản trong cuộc trò chuyện này…"
                   />
-                  <span className="mono" style={{ fontSize: 12, color: "var(--muted)" }}>
+                  <span className="st-mono" style={{ fontSize: 12, color: "var(--st-ink-2)" }}>
                     {inChatMatches.length > 0
                       ? `${inChatHitIdx + 1}/${inChatMatches.length}`
                       : "0 kết quả"}
@@ -891,7 +1068,7 @@ export function Messaging() {
                 </div>
               )}
 
-              {/* Message Request Banner (Zalo/Messenger style) */}
+              {/* Message Request Banner */}
               {activeConv.folder === "REQUEST" && (
                 <div className="msg-request-banner" role="region" aria-label="Tin nhắn chờ">
                   <div>
@@ -901,7 +1078,8 @@ export function Messaging() {
                   <div style={{ display: "flex", gap: 8 }}>
                     <button
                       type="button"
-                      className="adm-btn adm-btn-primary"
+                      className="st-btn st-btn-primary"
+                      style={{ padding: "6px 14px" }}
                       disabled={busy}
                       onClick={() =>
                         void updateConvState(
@@ -915,7 +1093,8 @@ export function Messaging() {
                     </button>
                     <button
                       type="button"
-                      className="adm-btn adm-btn-ghost"
+                      className="st-btn st-btn-secondary"
+                      style={{ padding: "6px 14px" }}
                       disabled={busy}
                       onClick={() =>
                         void updateConvState(
@@ -1014,7 +1193,7 @@ export function Messaging() {
                   )}
                   <div className="msg-group-members">
                     {activeConv.participants.map((p) => (
-                      <span key={p.userId} className="rag-chip">
+                      <span key={p.userId} className="st-pill st-pill-muted">
                         {p.user?.profile?.fullName || p.user?.username || "Thành viên"}
                       </span>
                     ))}
@@ -1022,33 +1201,65 @@ export function Messaging() {
                 </div>
               )}
 
-              {/* Message Bubbles */}
-              <div ref={messagesScrollRef} className="msg-bubbles-scroll">
+              {/* Message Stream */}
+              <div
+                ref={messagesScrollRef}
+                style={{
+                  flex: 1,
+                  padding: "18px 20px",
+                  overflowY: "auto",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 12,
+                }}
+              >
                 {messages.map((m) => {
                   const mine = m.senderId === userId;
-                  const sender = activeConv.participants.find(
-                    (p) => p.userId === m.senderId,
-                  );
+                  const sender = activeConv.participants.find((p) => p.userId === m.senderId);
+                  const senderName =
+                    sender?.user?.profile?.fullName || sender?.user?.username || "Thành viên";
                   const isFocused = highlightedMsgId === m.id;
                   return (
                     <div
                       key={m.id}
                       id={`msg-bubble-${m.id}`}
-                      className={`msg-bubble-row ${mine ? "is-mine" : ""} ${isFocused ? "is-highlighted" : ""}`}
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: mine ? "flex-end" : "flex-start",
+                        gap: 4,
+                        maxWidth: "85%",
+                        alignSelf: mine ? "flex-end" : "flex-start",
+                        outline: isFocused ? "2px solid var(--st-amber)" : "none",
+                        borderRadius: 12,
+                      }}
                     >
                       {!mine && activeConv.type === "GROUP" && (
-                        <small className="msg-sender-label">
-                          {sender?.user?.profile?.fullName || sender?.user?.username || "Thành viên"}
+                        <small style={{ fontSize: 11, fontWeight: 600, color: "var(--st-ink-2)", paddingLeft: 4 }}>
+                          {senderName}
                         </small>
                       )}
-                      <div className="msg-bubble">
-                        <p>{highlightTerm(m.content, inChatQuery || searchQuery)}</p>
-                        <time>
+                      <div className={mine ? "st-msg-bubble-out" : "st-msg-bubble-in"}>
+                        {highlightTerm(m.content, inChatQuery || searchQuery)}
+                      </div>
+                      <div
+                        className="st-tabular"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontSize: 11,
+                          color: "var(--st-ink-2)",
+                          paddingInline: 4,
+                        }}
+                      >
+                        <span>
                           {new Date(m.sentAt).toLocaleTimeString("vi-VN", {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}
-                        </time>
+                        </span>
+                        {mine && <Checks size={13} style={{ color: "var(--st-emerald)" }} />}
                       </div>
                     </div>
                   );
@@ -1060,25 +1271,252 @@ export function Messaging() {
                 )}
               </div>
 
-              {/* Composer */}
-              <form className="msg-composer" onSubmit={send}>
-                <input
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="Nhập tin nhắn… (Enter để gửi)"
-                  maxLength={5000}
-                />
-                <button
-                  type="submit"
-                  className="mock-primary-btn"
-                  disabled={busy || !content.trim()}
+              {/* Quick Replies + Composer */}
+              <div
+                style={{
+                  padding: "10px 14px 12px",
+                  background: "var(--st-card)",
+                  borderTop: "1px solid var(--st-line)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                }}
+              >
+                <div className="st-quick-replies">
+                  {QUICK_REPLIES.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      className="st-quick-reply-chip"
+                      onClick={() => setContent(chip)}
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+                <form
+                  onSubmit={send}
+                  style={{ display: "flex", alignItems: "center", gap: 8 }}
                 >
-                  <PaperPlaneRight size={15} weight="fill" /> Gửi
-                </button>
-              </form>
+                  <input
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    placeholder="Nhập tin nhắn… (Enter để gửi)"
+                    maxLength={5000}
+                    style={{
+                      flex: 1,
+                      padding: "10px 16px",
+                      borderRadius: 9999,
+                      border: "1px solid var(--st-line)",
+                      background: "var(--st-muted)",
+                      color: "var(--st-ink)",
+                      fontSize: 14,
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="st-btn st-btn-primary"
+                    style={{ width: 40, height: 40, padding: 0, flexShrink: 0 }}
+                    aria-label="Gửi tin nhắn"
+                    disabled={busy || !content.trim()}
+                  >
+                    <PaperPlaneRight size={18} weight="fill" />
+                  </button>
+                </form>
+              </div>
             </>
           )}
         </section>
+
+        {/* RIGHT PANE (3 cols) — Profile Context, Quick Thread Actions & Shared Docs */}
+        {showInfoPane && activeConv && (
+          <aside aria-label="Chi tiết người liên hệ" className="st-msg-pane st-msg-pane-right">
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                textAlign: "center",
+                gap: 8,
+                paddingBottom: 16,
+                borderBottom: "1px solid var(--st-line)",
+              }}
+            >
+              <div
+                style={{
+                  width: 60,
+                  height: 60,
+                  borderRadius: 9999,
+                  background: "var(--st-emerald)",
+                  color: "var(--st-on-emerald)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 20,
+                  fontWeight: 700,
+                }}
+              >
+                {activeConv.type === "GROUP" ? (
+                  <UsersThree size={26} weight="fill" />
+                ) : (
+                  getConversationName(activeConv).slice(0, 2).toUpperCase()
+                )}
+              </div>
+              <div>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color: "var(--st-ink)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                  }}
+                >
+                  {getConversationName(activeConv)}
+                  {activeConv.type !== "GROUP" && (
+                    <UserStarBadge
+                      starTier={activePeer?.user?.starTier}
+                      isVerified={activePeer?.user?.isVerified}
+                      size={14}
+                    />
+                  )}
+                </h3>
+                <p style={{ margin: "3px 0 0", fontSize: 12, color: "var(--st-ink-2)" }}>
+                  {activeConv.type === "GROUP"
+                    ? `Nhóm · ${activeConv.participants.length} thành viên`
+                    : activePeer?.user?.profile?.headline || "Thành viên HMB Life"}
+                </p>
+              </div>
+              {activeConv.type !== "GROUP" && activePeerSlug && (
+                <Link
+                  href={`/u/${encodeURIComponent(activePeerSlug)}`}
+                  className="st-btn st-btn-secondary"
+                  style={{ padding: "6px 14px", fontSize: 12 }}
+                >
+                  Xem hồ sơ đầy đủ
+                </Link>
+              )}
+            </div>
+
+            {/* 3 Quick Thread Actions: Mute, Pin, Archive */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: 6,
+                paddingBottom: 16,
+                borderBottom: "1px solid var(--st-line)",
+              }}
+            >
+              <button
+                type="button"
+                className="st-btn st-btn-secondary"
+                style={{ flexDirection: "column", padding: "8px 4px", borderRadius: 12, fontSize: 11, gap: 4 }}
+                onClick={() =>
+                  void updateConvState(
+                    activeConv.id,
+                    { isMuted: !activeConv.isMuted },
+                    activeConv.isMuted ? "Đã bật lại thông báo." : "Đã tắt thông báo hội thoại.",
+                  )
+                }
+              >
+                {activeConv.isMuted ? <BellSlash size={17} /> : <Bell size={17} />}
+                <span>{activeConv.isMuted ? "Bật tiếng" : "Tắt tiếng"}</span>
+              </button>
+              <button
+                type="button"
+                className="st-btn st-btn-secondary"
+                style={{ flexDirection: "column", padding: "8px 4px", borderRadius: 12, fontSize: 11, gap: 4 }}
+                onClick={() =>
+                  void updateConvState(
+                    activeConv.id,
+                    { isPinned: !activeConv.isPinned },
+                    activeConv.isPinned ? "Đã bỏ ghim." : "Đã ghim hội thoại.",
+                  )
+                }
+              >
+                <PushPin size={17} weight={activeConv.isPinned ? "fill" : "regular"} />
+                <span>{activeConv.isPinned ? "Bỏ ghim" : "Ghim"}</span>
+              </button>
+              <button
+                type="button"
+                className="st-btn st-btn-secondary"
+                style={{ flexDirection: "column", padding: "8px 4px", borderRadius: 12, fontSize: 11, gap: 4 }}
+                onClick={() =>
+                  void updateConvState(
+                    activeConv.id,
+                    { folder: activeConv.folder === "ARCHIVED" ? "INBOX" : "ARCHIVED" },
+                    activeConv.folder === "ARCHIVED" ? "Đã khôi phục hội thoại." : "Đã lưu trữ hội thoại.",
+                  )
+                }
+              >
+                <Archive size={17} />
+                <span>{activeConv.folder === "ARCHIVED" ? "Khôi phục" : "Lưu trữ"}</span>
+              </button>
+            </div>
+
+            {/* Shared Files / Links or Group Members */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.05em", color: "var(--st-ink-2)" }}>
+                {activeConv.type === "GROUP" ? "THÀNH VIÊN NHÓM" : "TỆP & LIÊN KẾT ĐÃ CHIA SẺ"}
+              </span>
+              {activeConv.type === "GROUP" ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {activeConv.participants.slice(0, 12).map((p) => (
+                    <div
+                      key={p.userId}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        padding: "6px 8px",
+                        borderRadius: 10,
+                        background: "var(--st-canvas)",
+                      }}
+                    >
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--st-ink)" }}>
+                        {p.user?.profile?.fullName || p.user?.username || "Thành viên"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : sharedLinks.length > 0 ? (
+                sharedLinks.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target={item.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                      padding: "9px 10px",
+                      borderRadius: 10,
+                      background: "var(--st-canvas)",
+                      border: "1px solid var(--st-line)",
+                      textDecoration: "none",
+                      color: "var(--st-ink)",
+                    }}
+                  >
+                    <span className="st-kpi-icon sky" style={{ width: 30, height: 30 }}>
+                      <FileText size={16} />
+                    </span>
+                    <span style={{ fontSize: 12, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {item.label}
+                    </span>
+                  </a>
+                ))
+              ) : (
+                <p style={{ margin: 0, fontSize: 12, color: "var(--st-ink-2)" }}>
+                  Chưa có liên kết việc làm hoặc tệp CV nào được chia sẻ trong hội thoại này.
+                </p>
+              )}
+            </div>
+          </aside>
+        )}
       </div>
 
       {/* Create Group Modal */}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkle } from "@phosphor-icons/react";
+import { ArrowRight, CaretLeft, CaretRight, Sparkle } from "@phosphor-icons/react";
 import { SearchForm } from "./jobs";
 
 type HeroSlide = {
@@ -101,6 +101,11 @@ export function HomeHeroCarousel() {
 
   const active = HERO_SLIDES[index];
 
+  const goPrev = () =>
+    setIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const goNext = () =>
+    setIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+
   return (
     <section
       className="home-hero-showcase"
@@ -109,7 +114,37 @@ export function HomeHeroCarousel() {
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onKeyDown={(e) => {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          goPrev();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          goNext();
+        }
+      }}
     >
+      {/* Hover-revealed Left / Right Slide Arrows */}
+      <button
+        type="button"
+        className="home-hero-nav-btn is-prev"
+        onClick={goPrev}
+        aria-label="Slide trước"
+        title="Slide trước"
+      >
+        <CaretLeft size={22} weight="bold" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="home-hero-nav-btn is-next"
+        onClick={goNext}
+        aria-label="Slide tiếp theo"
+        title="Slide tiếp theo"
+      >
+        <CaretRight size={22} weight="bold" aria-hidden="true" />
+      </button>
       {/* Full-Bleed Background Slide Layers */}
       <div className="home-hero-slides-bg" aria-hidden="true">
         {HERO_SLIDES.map((slide, idx) => {

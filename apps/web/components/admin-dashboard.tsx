@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   SquaresFour,
   Users,
@@ -20,21 +20,66 @@ import {
   PencilSimple,
   SealCheck,
   Palette,
+  Sparkle,
+  List,
+  CaretDown,
+  CaretRight,
+  Bug,
 } from "@phosphor-icons/react";
+import type { AdsRoiSubTab } from "./admin-ads-roi-panel";
+import type { AiTaxonomySubTab } from "./admin-ai-taxonomy-panel";
+import type { ModerationSubTab } from "./admin-moderation-panel";
+import type { DataAiSubTab } from "./admin-data-ai-panel";
+import type { BrandSystemSubTab } from "./admin-system-brand-panel";
 import { accountRequest } from "../lib/account";
 import { formatDotNumber, formatVnd } from "../lib/format";
-import { AdminAdsRoiPanel } from "./admin-ads-roi-panel";
+import {
+  AdminDetailDrawer,
+  type DetailDrawerTarget,
+} from "./admin-detail-drawer";
 import {
   AdminRbacModal,
   type RbacPermissionSpec,
   type RbacRolePreset,
   type RbacTargetUser,
 } from "./admin-rbac-modal";
-import { AdminStarCvPanel } from "./admin-star-cv-panel";
+
+const AdminAdsRoiPanel = dynamic(
+  () => import("./admin-ads-roi-panel").then((m) => m.AdminAdsRoiPanel),
+  { ssr: false },
+);
+const AdminAnalyticsPanel = dynamic(
+  () => import("./admin-analytics-panel").then((m) => m.AdminAnalyticsPanel),
+  { ssr: false },
+);
+const AdminAiTaxonomyPanel = dynamic(
+  () => import("./admin-ai-taxonomy-panel").then((m) => m.AdminAiTaxonomyPanel),
+  { ssr: false },
+);
+const AdminStarCvPanel = dynamic(
+  () => import("./admin-star-cv-panel").then((m) => m.AdminStarCvPanel),
+  { ssr: false },
+);
+const AdminModerationPanel = dynamic(
+  () => import("./admin-moderation-panel").then((m) => m.AdminModerationPanel),
+  { ssr: false },
+);
+const AdminDataAiPanel = dynamic(
+  () => import("./admin-data-ai-panel").then((m) => m.AdminDataAiPanel),
+  { ssr: false },
+);
+const AdminDebugBoardPanel = dynamic(
+  () => import("./admin-debug-board-panel").then((m) => m.AdminDebugBoardPanel),
+  { ssr: false },
+);
 import {
   AdminUserEditModal,
   type EditableAdminUser,
 } from "./admin-user-edit-modal";
+import {
+  AdminUserAiCreditsModal,
+  type AiCreditsTargetUser,
+} from "./admin-user-ai-credits-modal";
 import { UserStarBadge, UserVerifiedBadge } from "./user-star-badge";
 
 const AdminSystemBrandPanel = dynamic(
@@ -54,10 +99,18 @@ type Overview = {
   applications: number;
   reports: number;
   recoveries: number;
-  activeCampaigns: number;
+  activeCampaigns: number | null;
   knowledgeChunks: number;
-  totalDepositedVnd: number;
-  totalAdRevenueVnd: number;
+  pendingClaims?: number;
+  aiPracticeTests?: number;
+  canViewRevenue?: boolean;
+  totalDepositedVnd: number | null;
+  totalAdRevenueVnd: number | null;
+  totalVisits?: number;
+  todayVisits?: number;
+  todayUniqueVisitors?: number;
+  visits30d?: number;
+  openErrors?: number;
 };
 
 type SectionKey =
@@ -65,12 +118,20 @@ type SectionKey =
   | "users"
   | "stars"
   | "moderation"
+  | "aiOps"
   | "companies"
   | "jobs"
   | "ads"
   | "data"
   | "brand"
+  | "debug"
   | "audit";
+
+type NavChildItem = {
+  key: string;
+  label: string;
+  requiredPerms?: string[];
+};
 
 const NAV_GROUPS: {
   heading: string;
@@ -79,6 +140,7 @@ const NAV_GROUPS: {
     label: string;
     icon: typeof SquaresFour;
     requiredPerms?: string[];
+    children?: NavChildItem[];
   }[];
 }[] = [
   {
@@ -93,15 +155,36 @@ const NAV_GROUPS: {
       },
       {
         key: "stars",
-        label: "Tích xanh & CV",
+        label: "Tích xanh & Luyện thi",
         icon: SealCheck,
         requiredPerms: ["USER_MANAGE", "OVERVIEW_VIEW"],
       },
       {
         key: "moderation",
-        label: "Kiểm duyệt",
+        label: "Kiểm duyệt & An toàn",
         icon: ShieldCheck,
         requiredPerms: ["MODERATION_REPORTS", "SAFETY_FILTER", "CONTENT_MANAGE"],
+        children: [
+          { key: "reports", label: "Báo cáo vi phạm" },
+          { key: "claims", label: "Khiếu nại sự cố" },
+          { key: "safety", label: "Bộ lọc thông minh" },
+          { key: "safetyEvents", label: "Nhật ký bộ lọc" },
+          { key: "posts", label: "Bài viết cộng đồng" },
+          { key: "recoveries", label: "Khôi phục tài khoản" },
+        ],
+      },
+      {
+        key: "aiOps",
+        label: "Lĩnh vực & Luyện AI",
+        icon: Sparkle,
+        requiredPerms: ["TAXONOMY_MANAGE", "AI_CONTENT_MANAGE", "EDU_MANAGE", "SYSTEM_SETTINGS"],
+        children: [
+          { key: "taxonomy", label: "Ngành nghề 2 tầng", requiredPerms: ["TAXONOMY_MANAGE", "EDU_MANAGE"] },
+          { key: "tests", label: "Bài kiểm tra & Azota", requiredPerms: ["AI_CONTENT_MANAGE", "EDU_MANAGE"] },
+          { key: "questions", label: "Ngân hàng câu hỏi", requiredPerms: ["AI_CONTENT_MANAGE", "EDU_MANAGE"] },
+          { key: "history", label: "Lịch sử làm bài", requiredPerms: ["AI_CONTENT_MANAGE", "EDU_MANAGE"] },
+          { key: "governance", label: "Chính sách & Kill-Switch" },
+        ],
       },
     ],
   },
@@ -112,19 +195,24 @@ const NAV_GROUPS: {
         key: "companies",
         label: "Tổ chức & Công ty",
         icon: Buildings,
-        requiredPerms: ["CONTENT_MANAGE", "EDU_MANAGE"],
+        requiredPerms: ["ORG_MANAGE", "CONTENT_MANAGE", "EDU_MANAGE"],
       },
       {
         key: "jobs",
         label: "Việc làm",
         icon: Briefcase,
-        requiredPerms: ["CONTENT_MANAGE"],
+        requiredPerms: ["JOB_MANAGE", "CONTENT_MANAGE", "MODERATION_REPORTS"],
       },
       {
         key: "ads",
-        label: "Quảng cáo",
+        label: "Quảng cáo & Doanh thu",
         icon: Megaphone,
         requiredPerms: ["MONETIZATION"],
+        children: [
+          { key: "campaigns", label: "Chiến dịch & ROI" },
+          { key: "wallets", label: "Ví doanh nghiệp" },
+          { key: "plans", label: "Gói dịch vụ & VietQR" },
+        ],
       },
     ],
   },
@@ -133,19 +221,38 @@ const NAV_GROUPS: {
     items: [
       {
         key: "data",
-        label: "Dữ liệu & AI",
+        label: "Kho Khóa & AI",
         icon: Database,
         requiredPerms: ["AI_CONFIG", "EDU_MANAGE"],
+        children: [
+          { key: "vault", label: "Kho Khóa Bảo Mật" },
+          { key: "models", label: "Model AI & Giọng đọc" },
+          { key: "mascot", label: "Nhân vật Miu Công Sở" },
+          { key: "cache", label: "Bộ nhớ đệm AI & Slide" },
+          { key: "langfuse", label: "Giám sát Langfuse" },
+          { key: "knowledge", label: "Tri thức DN & Phỏng vấn" },
+        ],
       },
       {
         key: "brand",
         label: "Thương hiệu & Hệ thống",
         icon: Palette,
-        requiredPerms: ["CONTENT_MANAGE", "MONETIZATION", "OVERVIEW_VIEW"],
+        requiredPerms: ["SYSTEM_SETTINGS", "CONTENT_MANAGE", "MONETIZATION"],
+        children: [
+          { key: "identity", label: "Nhận diện thương hiệu" },
+          { key: "vietqr", label: "Tài khoản VietQR" },
+          { key: "assets", label: "Thư viện Logo & Ảnh" },
+        ],
+      },
+      {
+        key: "debug",
+        label: "Debug & Báo lỗi",
+        icon: Bug,
+        requiredPerms: ["AUDIT_VIEW", "SYSTEM_SETTINGS"],
       },
       {
         key: "audit",
-        label: "Nhật ký",
+        label: "Nhật ký hệ thống",
         icon: ClockCounterClockwise,
         requiredPerms: ["AUDIT_VIEW"],
       },
@@ -207,6 +314,8 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   RESTORE: "Mở khóa / Khôi phục",
   VERIFY: "Cấp xác minh",
   UNVERIFY: "Gỡ xác minh",
+  USER_AI_CREDITS_ADJUST: "Cộng / điều chỉnh lượt hỏi AI",
+  USER_AI_CREDITS_SET: "Đặt lại số dư lượt hỏi AI",
   HIDE: "Ẩn bài đăng",
   CLOSE: "Đóng tin tuyển dụng",
   REOPEN: "Mở lại tin tuyển dụng",
@@ -224,6 +333,12 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   AI_CONFIG_UPDATE: "Cập nhật cấu hình AI",
   SAFETY_CONFIG_UPDATE: "Cập nhật Bộ lọc thông minh",
   ROLE_PERMISSIONS_UPDATE: "Cập nhật phân quyền quản trị",
+  DEBUG_BOARD_OPEN: "Mở lại bản ghi lỗi Debug Board",
+  DEBUG_BOARD_INVESTIGATING: "Chuyển lỗi sang Đang xử lý",
+  DEBUG_BOARD_RESOLVED: "Đánh dấu Đã sửa lỗi hệ thống",
+  DEBUG_BOARD_IGNORED: "Bỏ qua bản ghi lỗi hệ thống",
+  DEBUG_BOARD_BULK_RESOLVE: "Đánh dấu Đã sửa hàng loạt Debug Board",
+  DEBUG_BOARD_PRUNE: "Dọn bản ghi lỗi đã sửa cũ",
 };
 
 const TARGET_TYPE_LABELS: Record<string, string> = {
@@ -285,41 +400,23 @@ const formatShortDate = (iso?: string | null) =>
 
 export function AdminDashboard() {
   const [section, setSection] = useState<SectionKey>("overview");
-  const [modTab, setModTab] = useState<
-    "reports" | "safety" | "safetyEvents" | "posts" | "recoveries"
-  >("reports");
-  const [reportStatusFilter, setReportStatusFilter] = useState<"PENDING" | "RESOLVED" | "ALL">("PENDING");
-  const [reportTypeFilter, setReportTypeFilter] = useState("ALL");
-  const [reportNotes, setReportNotes] = useState<Record<string, string>>({});
-  const [safetyConfig, setSafetyConfig] = useState<Record<string, any> | null>(null);
-  const [safetyKeywordsText, setSafetyKeywordsText] = useState("");
-  const [safetyNamesText, setSafetyNamesText] = useState("");
-  const [safetyDomainsText, setSafetyDomainsText] = useState("");
-  const [safetyWhitelistText, setSafetyWhitelistText] = useState("");
-  const [safetyEvents, setSafetyEvents] = useState<Record<string, any>[]>([]);
-  const [safetySummary, setSafetySummary] = useState<Record<string, number>>({
-    totalEvents: 0,
-    blockedCount: 0,
-    flaggedCount: 0,
-    aiTier2Count: 0,
-    invalidNameCount: 0,
+  const [subSection, setSubSection] = useState<Record<string, string>>({
+    moderation: "reports",
+    aiOps: "taxonomy",
+    ads: "campaigns",
+    data: "vault",
+    brand: "identity",
   });
-  const [simScope, setSimScope] = useState("FULL_NAME");
-  const [simText, setSimText] = useState("");
-  const [simResult, setSimResult] = useState<Record<string, any> | null>(null);
-  const [simBusy, setSimBusy] = useState(false);
-
-  const [adsTab, setAdsTab] = useState<"campaigns" | "wallets">("campaigns");
+  const [expandedParents, setExpandedParents] = useState<Record<string, boolean>>({});
+  const [detailDrawer, setDetailDrawer] = useState<DetailDrawerTarget | null>(null);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [showDataForm, setShowDataForm] = useState(false);
 
   const [overview, setOverview] = useState<Overview | null>(null);
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState<Record<string, any>[]>([]);
-  const [posts, setPosts] = useState<Record<string, any>[]>([]);
-  const [reports, setReports] = useState<Record<string, any>[]>([]);
-  const [recoveries, setRecoveries] = useState<Record<string, any>[]>([]);
   const [companies, setCompanies] = useState<Record<string, any>[]>([]);
   const [orgPolicy, setOrgPolicy] = useState<{
     requireAdminApproval: boolean;
@@ -350,25 +447,6 @@ export function AdminDashboard() {
       overallRoiPct: number;
     };
   }>({ campaigns: [], transactions: [], wallets: [] });
-  const [pipeline, setPipeline] = useState<{
-    runs: Record<string, any>[];
-    chunks: Record<string, any>[];
-  }>({ runs: [], chunks: [] });
-  const [interviewReports, setInterviewReports] = useState<Record<string, any>[]>([]);
-  const [aiTelemetry, setAiTelemetry] = useState<Record<string, any> | null>(null);
-  const [aiCacheStats, setAiCacheStats] = useState<Record<string, any> | null>(null);
-  const [aiConfig, setAiConfig] = useState<Record<string, any> | null>(null);
-  const [aiProvider, setAiProvider] = useState("openai");
-  const [aiOpenAiKeyInput, setAiOpenAiKeyInput] = useState("");
-  const [aiKeyInput, setAiKeyInput] = useState("");
-  const [aiOpenAiFastModel, setAiOpenAiFastModel] = useState("gpt-5.6-luna");
-  const [aiOpenAiBalancedModel, setAiOpenAiBalancedModel] = useState("gpt-5.6-luna");
-  const [aiFastModel, setAiFastModel] = useState("gemini-3.5-flash-lite");
-  const [aiBalancedModel, setAiBalancedModel] = useState("gemini-3.1-flash-lite");
-  const [aiSttModel, setAiSttModel] = useState("gemini-3.1-flash-lite");
-  const [aiTtsModel, setAiTtsModel] = useState("gemini-3.8-flash-lite-tts");
-  const [aiTtsProvider, setAiTtsProvider] = useState("gemini");
-  const [aiTestMsg, setAiTestMsg] = useState("");
   const [audits, setAudits] = useState<Record<string, any>[]>([]);
 
   // Granular Admin RBAC state
@@ -376,13 +454,12 @@ export function AdminDashboard() {
   const [rbacPresets, setRbacPresets] = useState<RbacRolePreset[]>([]);
   const [myPermissions, setMyPermissions] = useState<string[]>([]);
   const [actorIsSuperAdmin, setActorIsSuperAdmin] = useState(false);
+  const [actorIsRootAdmin, setActorIsRootAdmin] = useState(false);
   const [actorUserId, setActorUserId] = useState("");
   const [rbacEditingUser, setRbacEditingUser] = useState<RbacTargetUser | null>(null);
   const [metaEditingUser, setMetaEditingUser] = useState<EditableAdminUser | null>(null);
+  const [aiCreditsUser, setAiCreditsUser] = useState<AiCreditsTargetUser | null>(null);
 
-  const [crawlCompany, setCrawlCompany] = useState("");
-  const [crawlUrl, setCrawlUrl] = useState("");
-  const [crawlContent, setCrawlContent] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -401,6 +478,7 @@ export function AdminDashboard() {
         setRbacPresets(Array.isArray(rbacCat.presets) ? rbacCat.presets : []);
         setMyPermissions(Array.isArray(rbacCat.myPermissions) ? rbacCat.myPermissions : []);
         setActorIsSuperAdmin(Boolean(rbacCat.isSuperAdmin));
+        setActorIsRootAdmin(Boolean(rbacCat.isRootAdmin));
         setActorUserId(String(rbacCat.myUserId || ""));
       }
 
@@ -416,28 +494,6 @@ export function AdminDashboard() {
       } else if (active === "users") {
         const u = await accountRequest("admin/users");
         setUsers(Array.isArray(u) ? u : []);
-      } else if (active === "moderation") {
-        const [p, r, rec, sCfg, sEv] = await Promise.all([
-          accountRequest("admin/posts").catch(() => []),
-          accountRequest("moderation/reports").catch(() => []),
-          accountRequest("moderation/recovery-requests").catch(() => []),
-          accountRequest("admin/safety-config").catch(() => null),
-          accountRequest("admin/safety-events").catch(() => null),
-        ]);
-        setPosts(Array.isArray(p) ? p : []);
-        setReports(Array.isArray(r) ? r : []);
-        setRecoveries(Array.isArray(rec) ? rec : []);
-        if (sCfg) {
-          setSafetyConfig(sCfg);
-          setSafetyKeywordsText((sCfg.customBlockedKeywords || []).join("\n"));
-          setSafetyNamesText((sCfg.customBlockedNames || []).join("\n"));
-          setSafetyDomainsText((sCfg.customBlockedDomains || []).join("\n"));
-          setSafetyWhitelistText((sCfg.whitelistWords || []).join("\n"));
-        }
-        if (sEv) {
-          setSafetyEvents(Array.isArray(sEv.events) ? sEv.events : []);
-          if (sEv.summary) setSafetySummary(sEv.summary);
-        }
       } else if (active === "companies") {
         const [c, pol] = await Promise.all([
           accountRequest("admin/companies"),
@@ -457,29 +513,6 @@ export function AdminDashboard() {
           dailyStats: m?.dailyStats || [],
           roiSummary: m?.roiSummary,
         });
-      } else if (active === "data") {
-        const [pipe, ir, tel, cfg, cacheRes] = await Promise.all([
-          accountRequest("admin/pipeline").catch(() => ({ runs: [], chunks: [] })),
-          accountRequest("admin/interview-reports").catch(() => []),
-          accountRequest("admin/ai-telemetry").catch(() => null),
-          accountRequest("admin/ai-config").catch(() => null),
-          accountRequest("admin/ai-cache").catch(() => null),
-        ]);
-        setPipeline({ runs: pipe?.runs || [], chunks: pipe?.chunks || [] });
-        setInterviewReports(Array.isArray(ir) ? ir : []);
-        setAiTelemetry(tel);
-        if (cacheRes) setAiCacheStats(cacheRes);
-        if (cfg) {
-          setAiConfig(cfg);
-          setAiProvider(cfg.preferredProvider || cfg.provider || "openai");
-          setAiOpenAiFastModel(cfg.openaiModelFast || "gpt-5.6-luna");
-          setAiOpenAiBalancedModel(cfg.openaiModelBalanced || "gpt-5.6-luna");
-          setAiFastModel(cfg.geminiModelFast || "gemini-3.5-flash-lite");
-          setAiBalancedModel(cfg.geminiModelBalanced || "gemini-3.1-flash-lite");
-          setAiSttModel(cfg.sttModel || "gemini-3.1-flash-lite");
-          setAiTtsModel(cfg.ttsModel || "gemini-3.8-flash-lite-tts");
-          setAiTtsProvider(cfg.ttsProvider || "gemini");
-        }
       } else if (active === "audit") {
         const a = await accountRequest("admin/audit");
         setAudits(Array.isArray(a) ? a : []);
@@ -521,126 +554,6 @@ export function AdminDashboard() {
     }
   }
 
-  async function saveAiConfigSlot(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setMessage("");
-    setAiTestMsg("");
-    try {
-      const saved = await accountRequest("admin/ai-config", "PUT", {
-        provider: aiProvider,
-        ...(aiOpenAiKeyInput.trim() ? { openaiApiKey: aiOpenAiKeyInput.trim() } : {}),
-        ...(aiKeyInput.trim() ? { geminiApiKey: aiKeyInput.trim() } : {}),
-        openaiModelFast: aiOpenAiFastModel,
-        openaiModelBalanced: aiOpenAiBalancedModel,
-        geminiModelFast: aiFastModel,
-        geminiModelBalanced: aiBalancedModel,
-        geminiModelStt: aiSttModel,
-        geminiModelTts: aiTtsModel,
-        ttsProvider: aiTtsProvider,
-      });
-      setAiConfig(saved);
-      setAiOpenAiKeyInput("");
-      setAiKeyInput("");
-      setMessage("Đã lưu cấu hình AI (OpenAI GPT-5.6 Luna & Google Gemini).");
-      await loadSection("data");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không thể lưu cấu hình AI.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function saveSafetySettings(event: FormEvent) {
-    event.preventDefault();
-    if (!safetyConfig) return;
-    setBusy(true);
-    setError("");
-    setMessage("");
-    try {
-      const splitLines = (s: string) =>
-        s
-          .split(/[\n,;]+/)
-          .map((x) => x.trim())
-          .filter(Boolean);
-      const saved = await accountRequest("admin/safety-config", "PUT", {
-        ...safetyConfig,
-        customBlockedKeywords: splitLines(safetyKeywordsText),
-        customBlockedNames: splitLines(safetyNamesText),
-        customBlockedDomains: splitLines(safetyDomainsText),
-        whitelistWords: splitLines(safetyWhitelistText),
-      });
-      setSafetyConfig(saved);
-      setMessage("Đã lưu cấu hình Bộ lọc thông minh.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không lưu được cấu hình bộ lọc.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function runSafetySimulation(scopeOverride?: string, textOverride?: string) {
-    const scope = scopeOverride || simScope;
-    const text = (textOverride ?? simText).trim();
-    if (!text) return;
-    setSimBusy(true);
-    setError("");
-    try {
-      const res = await accountRequest("admin/safety-test", "POST", { scope, text });
-      setSimResult(res);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không chạy được kiểm thử bộ lọc.");
-    } finally {
-      setSimBusy(false);
-    }
-  }
-
-  async function testAiConfigSlot() {
-    setBusy(true);
-    setError("");
-    setAiTestMsg("");
-    try {
-      const res = await accountRequest("admin/ai-config/test", "POST", {
-        tier: "fast",
-      });
-      if (res?.ok) {
-        setAiTestMsg(res.message || "Kết nối thành công.");
-      } else {
-        setError(res?.message || "Kiểm tra kết nối AI thất bại.");
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không thể kiểm tra kết nối AI.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function triggerCompanyCrawl(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setMessage("");
-    try {
-      const res = await accountRequest("admin/pipeline/crawl-company", "POST", {
-        companyName: crawlCompany,
-        sourceUrl: crawlUrl,
-        content: crawlContent,
-        topic: "OVERVIEW",
-      });
-      setMessage(`Đã cập nhật dữ liệu cho ${res.company?.name || crawlCompany}.`);
-      setCrawlCompany("");
-      setCrawlUrl("");
-      setCrawlContent("");
-      setShowDataForm(false);
-      await loadSection("data");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Không thể thu thập dữ liệu.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const qLower = search.trim().toLowerCase();
   const matchText = (...parts: unknown[]) =>
     !qLower ||
@@ -649,24 +562,75 @@ export function AdminDashboard() {
       .some((s) => s.includes(qLower));
 
   const allItems = NAV_GROUPS.flatMap((g) => g.items);
-  const currentTitle =
-    allItems.find((i) => i.key === section)?.label || "Tổng quan";
+  const currentParentItem = allItems.find((i) => i.key === section);
+  const currentChildItem = currentParentItem?.children?.find(
+    (c) => c.key === subSection[section],
+  );
+  const currentTitle = currentChildItem
+    ? `${currentParentItem?.label} · ${currentChildItem.label}`
+    : currentParentItem?.label || "Tổng quan";
   const pendingModCount = overview
     ? overview.reports + overview.recoveries
     : 0;
 
   const canGrantRoles = myPermissions.includes("ROLE_GRANT");
   const canManageUsers = myPermissions.includes("USER_MANAGE");
+  const canAdjustAiCredits =
+    canManageUsers ||
+    myPermissions.includes("AI_CONFIG") ||
+    myPermissions.includes("MONETIZATION");
 
   const visibleNavGroups = NAV_GROUPS.map((g) => ({
     ...g,
-    items: g.items.filter(
-      (item) =>
-        !item.requiredPerms ||
-        myPermissions.length === 0 ||
-        item.requiredPerms.some((p) => myPermissions.includes(p)),
-    ),
+    items: g.items
+      .filter(
+        (item) =>
+          !item.requiredPerms ||
+          myPermissions.length === 0 ||
+          item.requiredPerms.some((p) => myPermissions.includes(p)),
+      )
+      .map((item) => ({
+        ...item,
+        children: item.children?.filter(
+          (ch) =>
+            !ch.requiredPerms ||
+            actorIsRootAdmin ||
+            myPermissions.length === 0 ||
+            ch.requiredPerms.some((p) => myPermissions.includes(p)),
+        ),
+      })),
   })).filter((g) => g.items.length > 0);
+
+  function selectParentNav(
+    key: SectionKey,
+    children?: NavChildItem[],
+  ) {
+    if (children && children.length > 0) {
+      const firstValidChild = children.find((c) => c.key === subSection[key]) || children[0];
+      if (section === key && !collapsed) {
+        setExpandedParents((prev) => ({ ...prev, [key]: !prev[key] }));
+        return;
+      }
+      setSection(key);
+      if (firstValidChild) {
+        setSubSection((prev) => ({ ...prev, [key]: firstValidChild.key }));
+      }
+      setExpandedParents((prev) => ({ ...prev, [key]: true }));
+      if (collapsed) {
+        setCollapsed(false);
+      }
+      return;
+    }
+    setSection(key);
+    setMobileNavOpen(false);
+  }
+
+  function selectChildNav(parentKey: SectionKey, childKey: string) {
+    setSection(parentKey);
+    setSubSection((prev) => ({ ...prev, [parentKey]: childKey }));
+    setExpandedParents((prev) => ({ ...prev, [parentKey]: true }));
+    setMobileNavOpen(false);
+  }
 
   // Filtered lists
   const filteredUsers = users.filter((u) => {
@@ -700,19 +664,82 @@ export function AdminDashboard() {
   });
 
   return (
-    <div className={`adm-shell ${collapsed ? "is-collapsed" : ""}`}>
-      {/* Clean SaaS Left Sidebar Rail */}
-      <aside className="adm-sidebar" aria-label="Điều hướng quản trị">
-        <div className="adm-sidebar-top">
-          {!collapsed && <strong className="adm-sidebar-title">Quản trị</strong>}
+    <div className={`adm-shell ${collapsed ? "is-collapsed" : ""} ${mobileNavOpen ? "is-mobile-nav-open" : ""}`}>
+      {/* Mobile Sticky Topbar (Desktop-Parity Slide-Over Navigation Trigger) */}
+      <div className="adm-mobile-topbar">
+        <button
+          type="button"
+          className="adm-mobile-menu-btn"
+          aria-label="Mở danh mục quản trị"
+          aria-expanded={mobileNavOpen}
+          onClick={() => setMobileNavOpen(true)}
+        >
+          <List size={20} weight="bold" />
+          {pendingModCount > 0 && <span className="adm-mobile-dot" aria-hidden="true" />}
+        </button>
+        <div className="adm-mobile-title-wrap">
+          <strong>{currentTitle}</strong>
+          {actorIsRootAdmin && <span className="adm-mobile-role-chip">Admin Nguồn</span>}
+        </div>
+        {pendingModCount > 0 && (
           <button
             type="button"
-            className="adm-icon-btn"
+            className="adm-badge-pill"
+            style={{ border: "none", cursor: "pointer" }}
+            onClick={() => {
+              setSection("moderation");
+              setMobileNavOpen(false);
+            }}
+            title="Cần kiểm duyệt"
+          >
+            {pendingModCount}
+          </button>
+        )}
+      </div>
+
+      {mobileNavOpen && (
+        <div
+          className="adm-mobile-backdrop"
+          aria-hidden="true"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
+      {/* Clean SaaS Left Sidebar Rail (Slide-over Drawer on Mobile <= 1024px) */}
+      <aside
+        className={`adm-sidebar ${mobileNavOpen ? "is-mobile-open" : ""}`}
+        aria-label="Điều hướng quản trị"
+      >
+        <div className="adm-sidebar-top">
+          {!collapsed && (
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <strong className="adm-sidebar-title">Quản trị</strong>
+              {actorIsRootAdmin && (
+                <span
+                  className="adm-status adm-status-ok"
+                  style={{ fontSize: 10, padding: "2px 6px" }}
+                >
+                  Admin Nguồn
+                </span>
+              )}
+            </div>
+          )}
+          <button
+            type="button"
+            className="adm-icon-btn adm-desktop-collapse-btn"
             aria-label={collapsed ? "Mở thanh điều hướng" : "Thu gọn thanh điều hướng"}
             title={collapsed ? "Mở rộng" : "Thu gọn"}
             onClick={() => setCollapsed((v) => !v)}
           >
             <SidebarSimple size={18} />
+          </button>
+          <button
+            type="button"
+            className="adm-icon-btn adm-mobile-close-btn"
+            aria-label="Đóng danh mục quản trị"
+            onClick={() => setMobileNavOpen(false)}
+          >
+            <X size={18} weight="bold" />
           </button>
         </div>
 
@@ -722,22 +749,55 @@ export function AdminDashboard() {
               {!collapsed && (
                 <span className="adm-nav-heading">{group.heading}</span>
               )}
-              {group.items.map(({ key, label, icon: Icon }) => {
+              {group.items.map(({ key, label, icon: Icon, children }) => {
                 const active = section === key;
-                const badge = key === "moderation" ? pendingModCount : 0;
+                const badge =
+                  key === "moderation"
+                    ? pendingModCount
+                    : key === "debug"
+                      ? Number(overview?.openErrors || 0)
+                      : 0;
+                const hasChildren = Boolean(children && children.length > 0);
+                const isExpanded = hasChildren && !collapsed && Boolean(expandedParents[key]);
                 return (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`adm-nav-item ${active ? "active" : ""}`}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setSection(key)}
-                    title={collapsed ? label : undefined}
-                  >
-                    <Icon size={18} weight={active ? "fill" : "regular"} />
-                    {!collapsed && <span>{label}</span>}
-                    {badge > 0 && <em className="adm-badge-pill">{badge}</em>}
-                  </button>
+                  <div key={key} className="adm-tree-branch">
+                    <button
+                      type="button"
+                      className={`adm-nav-item adm-tree-parent ${active ? "active" : ""}`}
+                      aria-current={active && !hasChildren ? "page" : undefined}
+                      aria-expanded={hasChildren ? isExpanded : undefined}
+                      onClick={() => selectParentNav(key, children)}
+                      title={collapsed ? label : undefined}
+                    >
+                      <Icon size={18} weight={active ? "fill" : "regular"} />
+                      {!collapsed && <span className="adm-tree-label">{label}</span>}
+                      {badge > 0 && <em className="adm-badge-pill">{badge}</em>}
+                      {hasChildren && !collapsed && (
+                        <span className="adm-tree-caret" aria-hidden="true">
+                          {isExpanded ? <CaretDown size={13} weight="bold" /> : <CaretRight size={13} weight="bold" />}
+                        </span>
+                      )}
+                    </button>
+                    {hasChildren && isExpanded && (
+                      <div className="adm-tree-children" role="group" aria-label={label}>
+                        {children!.map((child) => {
+                          const childActive = active && subSection[key] === child.key;
+                          return (
+                            <button
+                              key={child.key}
+                              type="button"
+                              className={`adm-tree-child ${childActive ? "active" : ""}`}
+                              aria-current={childActive ? "page" : undefined}
+                              onClick={() => selectChildNav(key, child.key)}
+                            >
+                              <span className="adm-tree-dot" aria-hidden="true" />
+                              <span>{child.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
@@ -775,7 +835,7 @@ export function AdminDashboard() {
               </div>
             )}
 
-            {section === "data" && (
+            {section === "data" && subSection.data === "knowledge" && (
               <button
                 type="button"
                 className="adm-btn adm-btn-primary"
@@ -808,7 +868,16 @@ export function AdminDashboard() {
         {/* 1. TỔNG QUAN (KPI Cards ONLY appear here!) */}
         {section === "overview" && overview && (
           <>
-            <div className="adm-kpi-grid">
+            <div className="adm-kpi-grid adm-kpi-grid-5">
+              <div className="adm-kpi-card">
+                <span>Lượt truy cập web</span>
+                <strong>{formatDotNumber(overview.totalVisits || 0)}</strong>
+                <small>
+                  Hôm nay: {formatDotNumber(overview.todayVisits || 0)} lượt (
+                  {formatDotNumber(overview.todayUniqueVisitors || 0)} khách) · 30 ngày:{" "}
+                  {formatDotNumber(overview.visits30d || 0)}
+                </small>
+              </div>
               <div className="adm-kpi-card">
                 <span>Người dùng</span>
                 <strong>{formatDotNumber(overview.users)}</strong>
@@ -832,15 +901,27 @@ export function AdminDashboard() {
                   {formatDotNumber(overview.reports)} báo cáo · {formatDotNumber(overview.recoveries)} khôi phục
                 </small>
               </div>
-              <div className="adm-kpi-card">
-                <span>Doanh thu quảng cáo</span>
-                <strong>{formatVnd(overview.totalAdRevenueVnd)}</strong>
-                <small>
-                  {formatDotNumber(overview.activeCampaigns)} chiến dịch · Tổng nạp{" "}
-                  {formatVnd(overview.totalDepositedVnd)}
-                </small>
-              </div>
+              {overview.canViewRevenue !== false && overview.totalAdRevenueVnd !== null ? (
+                <div className="adm-kpi-card">
+                  <span>Doanh thu quảng cáo</span>
+                  <strong>{formatVnd(overview.totalAdRevenueVnd)}</strong>
+                  <small>
+                    {formatDotNumber(overview.activeCampaigns || 0)} chiến dịch · Tổng nạp{" "}
+                    {formatVnd(overview.totalDepositedVnd || 0)}
+                  </small>
+                </div>
+              ) : (
+                <div className="adm-kpi-card">
+                  <span>Bài kiểm tra AI & An toàn</span>
+                  <strong>{formatDotNumber(overview.aiPracticeTests || 0)}</strong>
+                  <small>
+                    {formatDotNumber(overview.pendingClaims || 0)} khiếu nại sự cố đang mở
+                  </small>
+                </div>
+              )}
             </div>
+
+            <AdminAnalyticsPanel />
 
             <div className="adm-two-cols">
               <section className="adm-panel">
@@ -934,18 +1015,18 @@ export function AdminDashboard() {
           <section className="adm-panel">
             <div className="adm-filter-bar">
               {[
-                ["ALL", `Tất cả (${users.length})`],
+                ["ALL", `Tất cả (${formatDotNumber(users.length)})`],
                 [
                   "ADMIN_ACCESS",
-                  `Có quyền quản trị (${users.filter((u) => Array.isArray(u.adminPermissions) && u.adminPermissions.length > 0).length})`,
+                  `Có quyền quản trị (${formatDotNumber(users.filter((u) => Array.isArray(u.adminPermissions) && u.adminPermissions.length > 0).length)})`,
                 ],
                 [
                   "VERIFIED",
-                  `Đã xác minh (${users.filter((u) => u.isVerified).length})`,
+                  `Đã xác minh (${formatDotNumber(users.filter((u) => u.isVerified).length)})`,
                 ],
                 [
                   "SUSPENDED",
-                  `Tạm khóa (${users.filter((u) => u.suspendedAt).length})`,
+                  `Tạm khóa (${formatDotNumber(users.filter((u) => u.suspendedAt).length)})`,
                 ],
               ].map(([val, label]) => (
                 <button
@@ -993,6 +1074,20 @@ export function AdminDashboard() {
                             {u.headline ? ` · ${u.headline}` : ""}
                             {" · "}
                             <span className="mono">{formatDotNumber(u.cvCount ?? 0)} CV</span>
+                            {Number(u.aiBonusTotal || 0) > 0 && (
+                              <>
+                                {" · "}
+                                <span
+                                  className="mono"
+                                  style={{
+                                    color: "var(--accent)",
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  ✨ +{formatDotNumber(u.aiBonusTotal)} lượt AI
+                                </span>
+                              </>
+                            )}
                           </span>
                         </div>
                       </td>
@@ -1046,7 +1141,29 @@ export function AdminDashboard() {
                       </td>
                       <td className="adm-col-right">
                         <div className="adm-actions adm-actions-users">
-                          {canManageUsers || canGrantRoles ? (
+                          {canAdjustAiCredits ? (
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-ghost"
+                              disabled={busy}
+                              title="Cộng thêm hoặc điều chỉnh lượt hỏi AI cho thành viên này"
+                              onClick={() =>
+                                setAiCreditsUser({
+                                  id: u.id,
+                                  email: u.email,
+                                  username: u.username,
+                                  fullName: u.fullName,
+                                  planCode: u.planCode,
+                                  aiBonusTotal: Number(u.aiBonusTotal || 0),
+                                })
+                              }
+                            >
+                              <Sparkle size={14} weight="fill" style={{ color: "var(--accent)" }} /> + Lượt AI
+                            </button>
+                          ) : (
+                            <span className="adm-action-slot-empty" aria-hidden="true" />
+                          )}
+                          {(canManageUsers || canGrantRoles) && (!u.isRootAdmin || actorIsRootAdmin) ? (
                             <button
                               type="button"
                               className="adm-btn adm-btn-ghost"
@@ -1075,7 +1192,7 @@ export function AdminDashboard() {
                           ) : (
                             <span className="adm-action-slot-empty" aria-hidden="true" />
                           )}
-                          {canGrantRoles ? (
+                          {canGrantRoles && actorIsRootAdmin && !u.isRootAdmin ? (
                             <button
                               type="button"
                               className="adm-btn adm-btn-ghost"
@@ -1100,7 +1217,7 @@ export function AdminDashboard() {
                           ) : (
                             <span className="adm-action-slot-empty" aria-hidden="true" />
                           )}
-                          {canManageUsers ? (
+                          {canManageUsers && (!u.isRootAdmin || actorIsRootAdmin) ? (
                             <button
                               type="button"
                               className="adm-btn adm-btn-ghost"
@@ -1116,7 +1233,7 @@ export function AdminDashboard() {
                           ) : (
                             <span className="adm-action-slot-empty" aria-hidden="true" />
                           )}
-                          {canManageUsers && u.role !== "ADMIN" ? (
+                          {canManageUsers && !u.isRootAdmin && u.role !== "ADMIN" ? (
                             <button
                               type="button"
                               className={`adm-btn ${u.suspendedAt ? "adm-btn-primary" : "adm-btn-danger-outline"}`}
@@ -1159,740 +1276,31 @@ export function AdminDashboard() {
         )}
 
         {/* 3. KIỂM DUYỆT & BỘ LỌC THÔNG MINH */}
+        {/* 3. KIỂM DUYỆT & BỘ LỌC THÔNG MINH (Lazy-loaded) */}
         {section === "moderation" && (
-          <section className="adm-panel">
-            <div className="adm-filter-bar">
-              <button
-                type="button"
-                className={`adm-pill-tab ${modTab === "reports" ? "active" : ""}`}
-                onClick={() => setModTab("reports")}
-              >
-                Báo cáo vi phạm ({reports.filter((r) => r.status === "PENDING").length} chờ / {reports.length})
-              </button>
-              <button
-                type="button"
-                className={`adm-pill-tab ${modTab === "safety" ? "active" : ""}`}
-                onClick={() => setModTab("safety")}
-              >
-                Bộ lọc thông minh
-              </button>
-              <button
-                type="button"
-                className={`adm-pill-tab ${modTab === "safetyEvents" ? "active" : ""}`}
-                onClick={() => setModTab("safetyEvents")}
-              >
-                Nhật ký lọc ({safetySummary.totalEvents})
-              </button>
-              <button
-                type="button"
-                className={`adm-pill-tab ${modTab === "posts" ? "active" : ""}`}
-                onClick={() => setModTab("posts")}
-              >
-                Bài đăng ({posts.length})
-              </button>
-              <button
-                type="button"
-                className={`adm-pill-tab ${modTab === "recoveries" ? "active" : ""}`}
-                onClick={() => setModTab("recoveries")}
-              >
-                Khôi phục ({recoveries.length})
-              </button>
-            </div>
+          <AdminModerationPanel
+            activeSubTab={(subSection.moderation as ModerationSubTab) || "reports"}
+            search={search}
+            actorIsRootAdmin={actorIsRootAdmin}
+            setDetailDrawer={setDetailDrawer}
+            onFeedback={(msg) => setMessage(msg)}
+            onError={(err) => setError(err)}
+            onOverviewRefresh={async () => {
+              const totals = await accountRequest("admin/overview").catch(() => null);
+              if (totals) setOverview(totals);
+            }}
+          />
+        )}
 
-            {modTab === "posts" && (
-              <div className="adm-table-scroll">
-                <table className="adm-table">
-                  <thead>
-                    <tr>
-                      <th>Nội dung bài viết</th>
-                      <th>Tác giả</th>
-                      <th>Hiển thị</th>
-                      <th>Báo cáo</th>
-                      <th>Trạng thái</th>
-                      <th className="adm-col-right">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {posts
-                      .filter((p) =>
-                        matchText(p.content, p.authorName, p.authorHandle),
-                      )
-                      .map((p) => (
-                        <tr key={p.id}>
-                          <td className="adm-col-wide">
-                            <p className="adm-clamp-2">
-                              {String(p.content || "(Đính kèm hình ảnh)")}
-                            </p>
-                          </td>
-                          <td>
-                            <div className="adm-cell-primary">
-                              <strong>{p.authorName || p.authorEmail}</strong>
-                              {p.authorHandle && <span>@{p.authorHandle}</span>}
-                            </div>
-                          </td>
-                          <td>
-                            {VISIBILITY_LABELS[p.visibility] || p.visibility}
-                            {Boolean(p.isSponsored) && (
-                              <span className="adm-status adm-status-info" style={{ marginLeft: 6 }}>
-                                Tài trợ
-                              </span>
-                            )}
-                          </td>
-                          <td>
-                            {Number(p.pendingReportCount || 0) > 0 ? (
-                              <span className="adm-status adm-status-err">
-                                {p.pendingReportCount} chờ duyệt
-                              </span>
-                            ) : Number(p.totalReportCount || 0) > 0 ? (
-                              <span className="adm-status adm-status-neutral">
-                                {p.totalReportCount} đã xử lý
-                              </span>
-                            ) : (
-                              <span className="adm-sub">0</span>
-                            )}
-                          </td>
-                          <td>
-                            {p.deletedAt ? (
-                              <span className="adm-status adm-status-neutral">
-                                Đã ẩn
-                              </span>
-                            ) : (
-                              <span className="adm-status adm-status-ok">
-                                Hiển thị
-                              </span>
-                            )}
-                          </td>
-                          <td className="adm-col-right">
-                            <button
-                              type="button"
-                              className="adm-btn adm-btn-ghost"
-                              disabled={busy}
-                              onClick={() =>
-                                void runAction(`admin/posts/${p.id}`, "PATCH", {
-                                  action: p.deletedAt ? "RESTORE" : "HIDE",
-                                })
-                              }
-                            >
-                              {p.deletedAt ? "Khôi phục" : "Ẩn bài"}
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {modTab === "reports" && (
-              <div className="adm-mod-wrap">
-                <div className="adm-sub-filters">
-                  <div className="adm-sub-filter-group">
-                    {(
-                      [
-                        ["PENDING", "Chờ xử lý"],
-                        ["RESOLVED", "Đã xử lý"],
-                        ["ALL", "Tất cả"],
-                      ] as const
-                    ).map(([code, label]) => (
-                      <button
-                        key={code}
-                        type="button"
-                        className={`adm-mini-chip ${reportStatusFilter === code ? "is-active" : ""}`}
-                        onClick={() => setReportStatusFilter(code)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <select
-                    aria-label="Lọc theo loại nội dung"
-                    className="adm-mini-select"
-                    value={reportTypeFilter}
-                    onChange={(e) => setReportTypeFilter(e.target.value)}
-                  >
-                    <option value="ALL">Mọi loại nội dung</option>
-                    <option value="POST">Bài đăng</option>
-                    <option value="COMMENT">Bình luận</option>
-                    <option value="PROFILE">Hồ sơ người dùng</option>
-                    <option value="JOB">Tin tuyển dụng</option>
-                    <option value="COMPANY">Doanh nghiệp</option>
-                  </select>
-                </div>
-
-                <div className="adm-report-cards">
-                  {reports
-                    .filter((r) => {
-                      if (reportStatusFilter === "PENDING" && r.status !== "PENDING") return false;
-                      if (reportStatusFilter === "RESOLVED" && r.status === "PENDING") return false;
-                      if (reportTypeFilter !== "ALL" && r.targetType !== reportTypeFilter) return false;
-                      return matchText(
-                        r.reason,
-                        r.details,
-                        r.targetSummary?.excerpt,
-                        r.targetSummary?.authorName,
-                        r.reporter?.fullName,
-                      );
-                    })
-                    .map((r) => {
-                      const sev = SEVERITY_LABELS[r.severity] || SEVERITY_LABELS.MEDIUM;
-                      const aiTriage =
-                        typeof r.aiTriage === "string"
-                          ? (() => {
-                              try {
-                                return JSON.parse(r.aiTriage);
-                              } catch {
-                                return null;
-                              }
-                            })()
-                          : r.aiTriage;
-                      return (
-                        <article key={r.id} className="adm-report-card">
-                          <div className="adm-report-head">
-                            <div className="adm-report-badges">
-                              <span className="adm-status adm-status-info">
-                                {TARGET_TYPE_LABELS[r.targetType] || r.targetType}
-                              </span>
-                              <span className={`adm-status adm-status-${sev.tone}`}>
-                                {sev.label}
-                              </span>
-                              <span className="adm-status adm-status-neutral">
-                                {SOURCE_LABELS[r.source] || "Báo cáo cộng đồng"}
-                              </span>
-                              {Number(r.groupReportCount || 1) > 1 && (
-                                <span className="adm-status adm-status-err">
-                                  ×{r.groupReportCount} lượt báo cáo
-                                </span>
-                              )}
-                              {Boolean(r.autoHidden) && (
-                                <span className="adm-status adm-status-warn">
-                                  Đang tạm ẩn tự động
-                                </span>
-                              )}
-                            </div>
-                            <span className="adm-sub">
-                              {formatShortDate(r.createdAt)} ·{" "}
-                              {r.status === "PENDING"
-                                ? "Chờ xử lý"
-                                : r.status === "DISMISSED"
-                                  ? "Đã giữ nội dung"
-                                  : "Đã xử lý vi phạm"}
-                            </span>
-                          </div>
-
-                          <div className="adm-report-body">
-                            <div className="adm-report-reason-line">
-                              <strong>{r.categoryLabel || r.reason}</strong>
-                              {r.reason && r.reason !== r.categoryLabel && (
-                                <span> — {r.reason}</span>
-                              )}
-                            </div>
-                            {r.details && (
-                              <p className="adm-report-details">{r.details}</p>
-                            )}
-
-                            {r.targetSummary && (
-                              <div className="adm-report-target-box">
-                                <div className="adm-report-target-meta">
-                                  <span>
-                                    Tác giả:{" "}
-                                    <strong>{r.targetSummary.authorName || "Thành viên"}</strong>
-                                    {r.targetSummary.authorHandle
-                                      ? ` (@${r.targetSummary.authorHandle})`
-                                      : ""}
-                                    {r.targetSummary.authorSuspended ? " · Đã khóa" : ""}
-                                  </span>
-                                  {r.targetSummary.href && (
-                                    <Link href={r.targetSummary.href} target="_blank">
-                                      Mở nội dung gốc ↗
-                                    </Link>
-                                  )}
-                                </div>
-                                <p className="adm-report-excerpt">
-                                  “{r.targetSummary.excerpt}”
-                                </p>
-                              </div>
-                            )}
-
-                            {aiTriage?.explanation && (
-                              <div className="adm-ai-triage-note">
-                                <strong>Nhận định AI (điểm rủi ro {aiTriage.riskScore ?? "—"}/100):</strong>{" "}
-                                {aiTriage.explanation}
-                              </div>
-                            )}
-
-                            <div className="adm-sub" style={{ marginTop: 6 }}>
-                              Người báo cáo:{" "}
-                              <strong>{r.reporter?.fullName || "Hệ thống"}</strong>
-                              {r.reporter?.username ? ` (@${r.reporter.username})` : ""}
-                              {r.resolutionNote ? ` · Ghi chú xử lý: ${r.resolutionNote}` : ""}
-                            </div>
-                          </div>
-
-                          {r.status === "PENDING" && (
-                            <div className="adm-report-footer">
-                              <input
-                                type="text"
-                                className="adm-note-input"
-                                placeholder="Ghi chú lý do xử lý / nội dung cảnh cáo gửi tác giả (tùy chọn)…"
-                                value={reportNotes[r.id] || ""}
-                                onChange={(e) =>
-                                  setReportNotes((old) => ({ ...old, [r.id]: e.target.value }))
-                                }
-                              />
-                              <div className="adm-actions">
-                                <button
-                                  type="button"
-                                  className="adm-btn adm-btn-ghost"
-                                  disabled={busy}
-                                  onClick={() =>
-                                    void runAction(
-                                      `moderation/reports/${r.id}`,
-                                      "PATCH",
-                                      { action: "KEEP", note: reportNotes[r.id] || undefined },
-                                      "Đã giữ nội dung và đóng các báo cáo liên quan.",
-                                    )
-                                  }
-                                >
-                                  {r.autoHidden ? "Giữ & Khôi phục" : "Giữ lại"}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="adm-btn adm-btn-danger-outline"
-                                  disabled={busy}
-                                  onClick={() =>
-                                    void runAction(
-                                      `moderation/reports/${r.id}`,
-                                      "PATCH",
-                                      { action: "HIDE_CONTENT", note: reportNotes[r.id] || undefined },
-                                      "Đã gỡ nội dung vi phạm.",
-                                    )
-                                  }
-                                >
-                                  Gỡ nội dung
-                                </button>
-                                <button
-                                  type="button"
-                                  className="adm-btn adm-btn-warn"
-                                  disabled={busy}
-                                  onClick={() =>
-                                    void runAction(
-                                      `moderation/reports/${r.id}`,
-                                      "PATCH",
-                                      { action: "WARN_AUTHOR", note: reportNotes[r.id] || undefined },
-                                      "Đã gỡ nội dung và gửi cảnh cáo tác giả.",
-                                    )
-                                  }
-                                >
-                                  Gỡ & Cảnh cáo
-                                </button>
-                                {r.targetSummary?.authorId && !r.targetSummary?.authorSuspended && (
-                                  <button
-                                    type="button"
-                                    className="adm-btn adm-btn-danger"
-                                    disabled={busy}
-                                    onClick={() =>
-                                      void runAction(
-                                        `moderation/reports/${r.id}`,
-                                        "PATCH",
-                                        { action: "SUSPEND_AUTHOR", note: reportNotes[r.id] || undefined },
-                                        "Đã gỡ nội dung và tạm khóa tài khoản vi phạm.",
-                                      )
-                                    }
-                                  >
-                                    Gỡ & Khóa TK
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          )}
-                        </article>
-                      );
-                    })}
-                  {!reports.filter((r) => {
-                    if (reportStatusFilter === "PENDING" && r.status !== "PENDING") return false;
-                    if (reportStatusFilter === "RESOLVED" && r.status === "PENDING") return false;
-                    if (reportTypeFilter !== "ALL" && r.targetType !== reportTypeFilter) return false;
-                    return true;
-                  }).length && (
-                    <div className="adm-empty-cell" style={{ padding: 28, textAlign: "center" }}>
-                      Không có báo cáo vi phạm nào phù hợp bộ lọc hiện tại.
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {modTab === "safety" && safetyConfig && (
-              <div className="adm-safety-grid">
-                <form className="adm-compact-form" onSubmit={saveSafetySettings}>
-                  <div className="adm-panel-head" style={{ padding: 0, marginBottom: 8 }}>
-                    <div>
-                      <h3 style={{ margin: 0 }}>Cấu hình Bộ lọc Thông minh (Tầng 1 tức thì + Tầng 2 AI vùng xám)</h3>
-                      <p className="adm-sub" style={{ margin: "4px 0 0" }}>
-                        Tầng 1 (0ms) chặn ngay tên không hợp lệ, tên nhạy cảm/phân biệt đối xử, giả mạo quản trị, tục tĩu lách luật & lừa đảo rõ ràng. Tầng 2 AI chỉ chạy cho Vùng Xám ({safetyConfig.grayZoneMin}–{safetyConfig.blockThreshold - 1} điểm) để không chặn oan.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="adm-toggle-grid">
-                    {(
-                      [
-                        ["enabled", "Bật toàn bộ Bộ lọc thông minh"],
-                        ["enableNameFilter", "Chặn tên không hợp lệ, rác, giả mạo & tên nhạy cảm"],
-                        ["enableProfanityFilter", "Chặn từ ngữ nhạy cảm, phân biệt đối xử & tục tĩu lách luật"],
-                        ["enableScamFilter", "Phát hiện lừa đảo tuyển dụng, đặt cọc, cờ bạc"],
-                        ["enableSpamFilter", "Chặn spam lặp bài & nhồi liên kết rác"],
-                        ["enableAiTier2", "Bật AI Tầng 2 phân xử ngữ cảnh cho Vùng Xám"],
-                        ["aiHoldOnHighRisk", "Tạm ẩn bài chờ duyệt khi AI chấm rủi ro rất cao (≥ 85)"],
-                      ] as const
-                    ).map(([field, label]) => (
-                      <label key={field} className="adm-check-card">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(safetyConfig[field])}
-                          onChange={(e) =>
-                            setSafetyConfig((prev) =>
-                              prev ? { ...prev, [field]: e.target.checked } : prev,
-                            )
-                          }
-                        />
-                        <span>{label}</span>
-                      </label>
-                    ))}
-                  </div>
-
-                  <div className="adm-three-cols">
-                    <label>
-                      Ngưỡng bắt đầu Vùng Xám (Gọi AI Tầng 2)
-                      <input
-                        type="number"
-                        min={15}
-                        max={60}
-                        value={safetyConfig.grayZoneMin}
-                        onChange={(e) =>
-                          setSafetyConfig((prev) =>
-                            prev ? { ...prev, grayZoneMin: Number(e.target.value) || 25 } : prev,
-                          )
-                        }
-                      />
-                    </label>
-                    <label>
-                      Ngưỡng Vùng Đỏ (Chặn cứng Tầng 1)
-                      <input
-                        type="number"
-                        min={45}
-                        max={95}
-                        value={safetyConfig.blockThreshold}
-                        onChange={(e) =>
-                          setSafetyConfig((prev) =>
-                            prev ? { ...prev, blockThreshold: Number(e.target.value) || 70 } : prev,
-                          )
-                        }
-                      />
-                    </label>
-                    <label>
-                      Số người báo cáo để tự động ẩn bài tạm thời
-                      <input
-                        type="number"
-                        min={2}
-                        max={20}
-                        value={safetyConfig.autoHideReportThreshold}
-                        onChange={(e) =>
-                          setSafetyConfig((prev) =>
-                            prev
-                              ? { ...prev, autoHideReportThreshold: Number(e.target.value) || 3 }
-                              : prev,
-                          )
-                        }
-                      />
-                    </label>
-                  </div>
-
-                  <div className="adm-two-cols">
-                    <label>
-                      Từ khóa / Cụm từ cấm bổ sung (mỗi dòng 1 mục)
-                      <textarea
-                        rows={4}
-                        value={safetyKeywordsText}
-                        onChange={(e) => setSafetyKeywordsText(e.target.value)}
-                        placeholder="Ví dụ: ban keo tron&#10;tuyen ctv nap the"
-                      />
-                    </label>
-                    <label>
-                      Tên / Handle cấm bổ sung (chống giả mạo & nhạy cảm)
-                      <textarea
-                        rows={4}
-                        value={safetyNamesText}
-                        onChange={(e) => setSafetyNamesText(e.target.value)}
-                        placeholder="Ví dụ: ceo hmb&#10;tuyen dung chinh thuc"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="adm-two-cols">
-                    <label>
-                      Tên miền chặn (cá độ, lừa đảo, liên kết độc hại)
-                      <textarea
-                        rows={3}
-                        value={safetyDomainsText}
-                        onChange={(e) => setSafetyDomainsText(e.target.value)}
-                      />
-                    </label>
-                    <label>
-                      Từ ngoại lệ an toàn (tránh bắt nhầm từ hợp lệ)
-                      <textarea
-                        rows={3}
-                        value={safetyWhitelistText}
-                        onChange={(e) => setSafetyWhitelistText(e.target.value)}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="adm-actions">
-                    <button type="submit" className="adm-btn adm-btn-primary" disabled={busy}>
-                      {busy ? "Đang lưu…" : "Lưu cấu hình Bộ lọc thông minh"}
-                    </button>
-                  </div>
-                </form>
-
-                {/* LIVE FILTER SIMULATOR */}
-                <div className="adm-sim-box">
-                  <h3 style={{ margin: "0 0 6px" }}>Thử nghiệm Bộ lọc trực tiếp (Tầng 1 & Tầng 2)</h3>
-                  <p className="adm-sub" style={{ margin: "0 0 12px" }}>
-                    Nhập thử Họ tên, Tên người dùng, Bài viết hoặc Tin tuyển dụng để xem bộ lọc phân loại vào Vùng Xanh, Vùng Xám (gọi AI) hay Vùng Đỏ.
-                  </p>
-                  <div className="adm-sim-samples">
-                    {SAFETY_SIM_SAMPLES.map((s) => (
-                      <button
-                        key={s.label}
-                        type="button"
-                        className="adm-mini-chip"
-                        onClick={() => {
-                          setSimScope(s.scope);
-                          setSimText(s.text);
-                          void runSafetySimulation(s.scope, s.text);
-                        }}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="adm-sim-row">
-                    <select
-                      aria-label="Chọn phạm vi kiểm thử"
-                      value={simScope}
-                      onChange={(e) => setSimScope(e.target.value)}
-                    >
-                      {Object.entries(SAFETY_SCOPE_LABELS).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="text"
-                      value={simText}
-                      onChange={(e) => setSimText(e.target.value)}
-                      placeholder="Nhập nội dung cần kiểm thử..."
-                    />
-                    <button
-                      type="button"
-                      className="adm-btn adm-btn-primary"
-                      disabled={simBusy || !simText.trim()}
-                      onClick={() => void runSafetySimulation()}
-                    >
-                      {simBusy ? "Đang kiểm tra…" : "Kiểm thử ngay"}
-                    </button>
-                  </div>
-
-                  {simResult && (
-                    <div
-                      className={`adm-sim-result is-${String(simResult.action || "ALLOW").toLowerCase()}`}
-                      role="status"
-                    >
-                      <div className="adm-report-badges" style={{ marginBottom: 6 }}>
-                        <span
-                          className={`adm-status ${
-                            simResult.action === "BLOCK"
-                              ? "adm-status-err"
-                              : simResult.action === "HOLD" || simResult.action === "FLAG"
-                                ? "adm-status-warn"
-                                : "adm-status-ok"
-                          }`}
-                        >
-                          {simResult.action === "BLOCK"
-                            ? "BỊ CHẶN"
-                            : simResult.action === "HOLD"
-                              ? "TẠM ẨN CHỜ DUYỆT"
-                              : simResult.action === "FLAG"
-                                ? "GẮN CỜ CHO ADMIN"
-                                : "HỢP LỆ — CHO QUA"}
-                        </span>
-                        <span className="adm-status adm-status-info">
-                          Vùng {simResult.zone === "RED" ? "Đỏ" : simResult.zone === "GRAY" ? "Xám" : "Xanh"} · Điểm rủi ro: {simResult.riskScore}/100
-                        </span>
-                        <span className="adm-status adm-status-neutral">
-                          {simResult.calledAi
-                            ? `Xử lý bởi Tầng 2 AI (${simResult.aiModel || "AI"})`
-                            : "Dừng tại Tầng 1 (0ms · không gọi AI)"}
-                        </span>
-                      </div>
-                      <p style={{ margin: "4px 0 0", fontSize: 13.5 }}>
-                        <strong>Kết luận:</strong> {simResult.reason}
-                      </p>
-                      {Array.isArray(simResult.matchedRules) && simResult.matchedRules.length > 0 && (
-                        <small className="adm-sub" style={{ display: "block", marginTop: 4 }}>
-                          Tín hiệu ghi nhận: {simResult.matchedRules.join(", ")}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {modTab === "safetyEvents" && (
-              <div>
-                <div className="adm-kpi-grid" style={{ marginBottom: 14 }}>
-                  <div className="adm-kpi-card">
-                    <span>Sự kiện lọc (30 ngày)</span>
-                    <strong>{safetySummary.totalEvents}</strong>
-                    <small>Tự động bảo vệ nền tảng</small>
-                  </div>
-                  <div className="adm-kpi-card">
-                    <span>Đã chặn tức thì</span>
-                    <strong>{safetySummary.blockedCount}</strong>
-                    <small>Chặn ngay ở cửa vào</small>
-                  </div>
-                  <div className="adm-kpi-card">
-                    <span>Đã gắn cờ / tạm ẩn</span>
-                    <strong>{safetySummary.flaggedCount}</strong>
-                    <small>Chuyển quản trị viên rà soát</small>
-                  </div>
-                  <div className="adm-kpi-card">
-                    <span>Chặn tên & handle lỗi</span>
-                    <strong>{safetySummary.invalidNameCount}</strong>
-                    <small>Tên nhạy cảm, rác, giả mạo</small>
-                  </div>
-                </div>
-                <div className="adm-table-scroll">
-                  <table className="adm-table">
-                    <thead>
-                      <tr>
-                        <th>Thời gian</th>
-                        <th>Phạm vi</th>
-                        <th>Tầng & Hành động</th>
-                        <th>Điểm rủi ro</th>
-                        <th>Trích đoạn & Lý do</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {safetyEvents.map((ev) => (
-                        <tr key={ev.id}>
-                          <td>{formatShortDate(ev.createdAt)}</td>
-                          <td>{SAFETY_SCOPE_LABELS[ev.scope] || ev.scope}</td>
-                          <td>
-                            <span
-                              className={`adm-status ${
-                                ev.action === "BLOCK"
-                                  ? "adm-status-err"
-                                  : "adm-status-warn"
-                              }`}
-                            >
-                              {ev.action === "BLOCK"
-                                ? "Đã chặn"
-                                : ev.action === "HOLD"
-                                  ? "Tạm ẩn"
-                                  : "Gắn cờ"}
-                            </span>
-                            <div className="adm-sub">
-                              {ev.tier === "TIER2" ? "Tầng 2 AI" : "Tầng 1 tức thì"}
-                            </div>
-                          </td>
-                          <td>
-                            <strong>{ev.riskScore}/100</strong>
-                          </td>
-                          <td className="adm-col-wide">
-                            <div className="adm-cell-primary">
-                              <strong>{ev.reason}</strong>
-                              <span className="adm-clamp-2">“{ev.excerpt}”</span>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                      {!safetyEvents.length && (
-                        <tr>
-                          <td colSpan={5} className="adm-empty-cell">
-                            Chưa ghi nhận lượt chặn hoặc gắn cờ tự động nào.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {modTab === "recoveries" && (
-              <div className="adm-table-scroll">
-                <table className="adm-table">
-                  <thead>
-                    <tr>
-                      <th>Tài khoản yêu cầu</th>
-                      <th>Ngày gửi</th>
-                      <th>Trạng thái</th>
-                      <th className="adm-col-right">Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recoveries.map((rec) => (
-                      <tr key={rec.id}>
-                        <td>
-                          <strong>{rec.email || rec.phone}</strong>
-                        </td>
-                        <td>{formatShortDate(rec.createdAt)}</td>
-                        <td>
-                          <span
-                            className={`adm-status ${
-                              rec.status === "PENDING"
-                                ? "adm-status-warn"
-                                : "adm-status-ok"
-                            }`}
-                          >
-                            {rec.status === "PENDING" ? "Chờ hỗ trợ" : "Đã hỗ trợ"}
-                          </span>
-                        </td>
-                        <td className="adm-col-right">
-                          {rec.status === "PENDING" && (
-                            <button
-                              type="button"
-                              className="adm-btn adm-btn-primary"
-                              disabled={busy}
-                              onClick={() =>
-                                void runAction(
-                                  `moderation/recovery-requests/${rec.id}`,
-                                  "PATCH",
-                                )
-                              }
-                            >
-                              Xác nhận đã hỗ trợ
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                    {!recoveries.length && (
-                      <tr>
-                        <td colSpan={4} className="adm-empty-cell">
-                          Không có yêu cầu khôi phục mật khẩu nào.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+        {/* 3B. LĨNH VỰC 2 TẦNG & LUYỆN AI */}
+        {section === "aiOps" && (
+          <AdminAiTaxonomyPanel
+            activeSubTab={(subSection.aiOps as AiTaxonomySubTab) || "taxonomy"}
+            myPermissions={myPermissions}
+            isRootAdmin={actorIsRootAdmin}
+            onFeedback={(msg) => setMessage(msg)}
+            onError={(err) => setError(err)}
+          />
         )}
 
         {/* 4. TỔ CHỨC & CÔNG TY */}
@@ -1938,18 +1346,18 @@ export function AdminDashboard() {
             <section className="adm-panel">
               <div className="adm-filter-bar">
                 {[
-                  ["ALL", `Tất cả (${companies.length})`],
+                  ["ALL", `Tất cả (${formatDotNumber(companies.length)})`],
                   [
                     "PENDING_APPROVAL",
-                    `Chờ duyệt đăng ký (${companies.filter((c) => c.approvalStatus === "PENDING_APPROVAL").length})`,
+                    `Chờ duyệt đăng ký (${formatDotNumber(companies.filter((c) => c.approvalStatus === "PENDING_APPROVAL").length)})`,
                   ],
                   [
                     "VERIFIED",
-                    `Đã xác thực (${companies.filter((c) => c.isVerified).length})`,
+                    `Đã xác thực (${formatDotNumber(companies.filter((c) => c.isVerified).length)})`,
                   ],
                   [
                     "UNVERIFIED",
-                    `Chưa xác thực (${companies.filter((c) => !c.isVerified).length})`,
+                    `Chưa xác thực (${formatDotNumber(companies.filter((c) => !c.isVerified).length)})`,
                   ],
                 ].map(([val, label]) => (
                   <button
@@ -1983,7 +1391,13 @@ export function AdminDashboard() {
                               <strong>{c.name}</strong>
                             </Link>
                             <span>
-                              {c.ownerEmail ? `Chủ sở hữu: ${c.ownerEmail}` : c.website || "Chưa có website"}
+                              {c.ownerName
+                                ? `Chủ SH: ${c.ownerName}`
+                                : c.ownerEmail
+                                  ? `Chủ sở hữu: ${c.ownerEmail}`
+                                  : c.website || "Chưa có website"}
+                              {c.directorName ? ` · GĐ: ${c.directorName}` : ""}
+                              {c.sizeRange ? ` · ${c.sizeRange}` : ""}
                               {c.taxCode ? ` · MST: ${c.taxCode}` : ""}
                             </span>
                           </div>
@@ -2013,6 +1427,15 @@ export function AdminDashboard() {
                         </td>
                         <td className="adm-col-right">
                           <div className="adm-actions adm-actions-companies">
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-ghost"
+                              onClick={() =>
+                                setDetailDrawer({ kind: "company", id: c.id })
+                              }
+                            >
+                              Xem chi tiết
+                            </button>
                             {c.approvalStatus !== "APPROVED" ? (
                               <button
                                 type="button"
@@ -2037,14 +1460,19 @@ export function AdminDashboard() {
                                 type="button"
                                 className="adm-btn adm-btn-danger-outline"
                                 disabled={busy}
-                                onClick={() =>
+                                onClick={() => {
+                                  const reason = window.prompt(
+                                    `Nhập lý do từ chối hồ sơ tổ chức "${c.name}" (sẽ gửi thông báo tới chủ công ty):`,
+                                    "Thông tin pháp lý / hồ sơ doanh nghiệp chưa đầy đủ.",
+                                  );
+                                  if (reason === null) return;
                                   void runAction(
                                     `admin/companies/${c.id}`,
                                     "PATCH",
-                                    { action: "REJECT_ORG" },
+                                    { action: "REJECT_ORG", reason: reason.trim() },
                                     `Đã từ chối hồ sơ đăng ký "${c.name}".`,
-                                  )
-                                }
+                                  );
+                                }}
                               >
                                 Từ chối
                               </button>
@@ -2086,14 +1514,14 @@ export function AdminDashboard() {
           <section className="adm-panel">
             <div className="adm-filter-bar">
               {[
-                ["ALL", `Tất cả (${jobs.length})`],
+                ["ALL", `Tất cả (${formatDotNumber(jobs.length)})`],
                 [
                   "ACTIVE",
-                  `Đang tuyển (${jobs.filter((j) => j.status === "ACTIVE").length})`,
+                  `Đang tuyển (${formatDotNumber(jobs.filter((j) => j.status === "ACTIVE").length)})`,
                 ],
                 [
                   "CLOSED",
-                  `Đã đóng (${jobs.filter((j) => j.status === "CLOSED").length})`,
+                  `Đã đóng (${formatDotNumber(jobs.filter((j) => j.status === "CLOSED").length)})`,
                 ],
               ].map(([val, label]) => (
                 <button
@@ -2131,7 +1559,11 @@ export function AdminDashboard() {
                       <td>{j.location || "Toàn quốc"}</td>
                       <td>{formatShortDate(j.publishedAt)}</td>
                       <td>
-                        {j.status === "ACTIVE" ? (
+                        {j.scamConfirmed ? (
+                          <span className="adm-status adm-status-err">
+                            TIN GIẢ ĐÃ GỠ
+                          </span>
+                        ) : j.status === "ACTIVE" ? (
                           <span className="adm-status adm-status-ok">
                             Đang tuyển
                           </span>
@@ -2146,20 +1578,31 @@ export function AdminDashboard() {
                         )}
                       </td>
                       <td className="adm-col-right">
-                        {j.status !== "DRAFT" && (
+                        <div className="adm-actions">
                           <button
                             type="button"
                             className="adm-btn adm-btn-ghost"
-                            disabled={busy}
                             onClick={() =>
-                              void runAction(`admin/jobs/${j.id}`, "PATCH", {
-                                action: j.status === "ACTIVE" ? "CLOSE" : "REOPEN",
-                              })
+                              setDetailDrawer({ kind: "job", id: j.id })
                             }
                           >
-                            {j.status === "ACTIVE" ? "Đóng tin" : "Mở lại"}
+                            Xem chi tiết
                           </button>
-                        )}
+                          {j.status !== "DRAFT" && !j.scamConfirmed && (
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-ghost"
+                              disabled={busy}
+                              onClick={() =>
+                                void runAction(`admin/jobs/${j.id}`, "PATCH", {
+                                  action: j.status === "ACTIVE" ? "CLOSE" : "REOPEN",
+                                })
+                              }
+                            >
+                              {j.status === "ACTIVE" ? "Đóng tin" : "Mở lại"}
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -2179,6 +1622,7 @@ export function AdminDashboard() {
         {/* 6. QUẢNG CÁO & GÓI TRẢ PHÍ */}
         {section === "ads" && (
           <AdminAdsRoiPanel
+            activeSubTab={(subSection.ads as AdsRoiSubTab) || "campaigns"}
             monetization={monetization}
             onReload={async () => {
               await loadSection("ads");
@@ -2188,549 +1632,37 @@ export function AdminDashboard() {
           />
         )}
 
-        {/* 7. DỮ LIỆU CÔNG TY */}
+        {/* 7. KHO KHÓA, CẤU HÌNH AI & TRI THỨC DN (Lazy-loaded) */}
         {section === "data" && (
-          <div className="adm-stack">
-            {aiTelemetry && (
-              <div className="adm-kpi-grid">
-                <div className="adm-kpi-card">
-                  <span>Lượt hỏi đáp công ty</span>
-                  <strong>{formatDotNumber(aiTelemetry.totalCalls ?? 0)}</strong>
-                  <small>Độ trễ TB: {formatDotNumber(aiTelemetry.avgLatencyMs ?? 0)} ms</small>
-                </div>
-                <div className="adm-kpi-card">
-                  <span>Trích dẫn hợp lệ</span>
-                  <strong>{aiTelemetry.citationValidityPct ?? 100}%</strong>
-                  <small>Từ chối an toàn: {aiTelemetry.abstainRatePct ?? 0}%</small>
-                </div>
-                <div className="adm-kpi-card">
-                  <span>Phản hồi hữu ích</span>
-                  <strong>
-                    {aiTelemetry.helpfulPct != null ? `${aiTelemetry.helpfulPct}%` : "Chưa có"}
-                  </strong>
-                  <small>Tỷ lệ dùng bộ nhớ đệm: {aiTelemetry.cacheHitPct ?? 0}%</small>
-                </div>
-                <div className="adm-kpi-card">
-                  <span>Chia sẻ phỏng vấn chờ duyệt</span>
-                  <strong>
-                    {formatDotNumber(interviewReports.filter((r) => r.moderationStatus === "PENDING").length)}
-                  </strong>
-                  <small>Tổng {formatDotNumber(interviewReports.length)} bài đóng góp</small>
-                </div>
-              </div>
-            )}
-
-            {aiConfig && (
-              <section className="adm-panel">
-                <div className="adm-panel-head">
-                  <div>
-                    <h2>Cấu hình AI — OpenAI (GPT-5.6 Luna) & Google Gemini</h2>
-                    <p className="adm-sub" style={{ margin: "4px 0 0" }}>
-                      Trạng thái văn bản & kiểm duyệt:{" "}
-                      <strong>
-                        {aiConfig.provider === "openai"
-                          ? `OpenAI (${aiConfig.activeFastModel})`
-                          : aiConfig.provider === "gemini"
-                            ? `Google Gemini (${aiConfig.activeFastModel} / ${aiConfig.activeBalancedModel})`
-                            : "Chế độ cục bộ"}
-                      </strong>
-                      {aiConfig.maskedOpenAiKey ? ` · Khóa OpenAI: ${aiConfig.maskedOpenAiKey}` : ""}
-                      {aiConfig.maskedGeminiKey ? ` · Khóa Gemini: ${aiConfig.maskedGeminiKey}` : ""}
-                    </p>
-                  </div>
-                  <span
-                    className={`adm-status ${aiConfig.provider === "openai" || aiConfig.provider === "gemini" ? "adm-status-ok" : "adm-status-warn"}`}
-                  >
-                    {aiConfig.provider === "openai"
-                      ? `Đang dùng ${aiConfig.activeFastModel}`
-                      : aiConfig.provider === "gemini"
-                        ? "Đã kết nối Gemini"
-                        : "Chưa gắn khóa"}
-                  </span>
-                </div>
-                <form className="adm-compact-form" onSubmit={saveAiConfigSlot}>
-                  <div className="adm-two-cols">
-                    <label>
-                      Nhà cung cấp AI văn bản, chấm phỏng vấn & lọc Tầng 2
-                      <select
-                        value={aiProvider}
-                        onChange={(e) => setAiProvider(e.target.value)}
-                      >
-                        <option value="openai">OpenAI (GPT-5.6 Luna)</option>
-                        <option value="gemini">Google Gemini</option>
-                        <option value="local-fallback">Tạm tắt AI đám mây (0 chi phí)</option>
-                      </select>
-                    </label>
-                    <label>
-                      {aiProvider === "openai"
-                        ? "OpenAI API Key (để trống nếu giữ khóa hiện tại)"
-                        : "Google Gemini API Key (để trống nếu giữ khóa hiện tại)"}
-                      {aiProvider === "openai" ? (
-                        <input
-                          type="password"
-                          autoComplete="off"
-                          value={aiOpenAiKeyInput}
-                          onChange={(e) => setAiOpenAiKeyInput(e.target.value)}
-                          placeholder={
-                            aiConfig.maskedOpenAiKey
-                              ? `Đang dùng ${aiConfig.maskedOpenAiKey} — dán khóa mới để thay`
-                              : "Dán OpenAI API Key..."
-                          }
-                        />
-                      ) : (
-                        <input
-                          type="password"
-                          autoComplete="off"
-                          value={aiKeyInput}
-                          onChange={(e) => setAiKeyInput(e.target.value)}
-                          placeholder={
-                            aiConfig.maskedGeminiKey
-                              ? `Đang dùng ${aiConfig.maskedGeminiKey} — dán khóa mới để thay`
-                              : "Dán Gemini API Key..."
-                          }
-                        />
-                      )}
-                    </label>
-                  </div>
-                  {aiProvider === "openai" ? (
-                    <div className="adm-two-cols">
-                      <label>
-                        Model GPT nhanh (Hỏi đáp, Bài học & Lọc Tầng 2)
-                        <select
-                          value={aiOpenAiFastModel}
-                          onChange={(e) => setAiOpenAiFastModel(e.target.value)}
-                        >
-                          {(aiConfig.openaiModels || []).map((m: Record<string, any>) => (
-                            <option key={m.id} value={m.id}>
-                              {m.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Model GPT chấm phỏng vấn (Rubric & Cá nhân hóa)
-                        <select
-                          value={aiOpenAiBalancedModel}
-                          onChange={(e) => setAiOpenAiBalancedModel(e.target.value)}
-                        >
-                          {(aiConfig.openaiModels || []).map((m: Record<string, any>) => (
-                            <option key={m.id} value={m.id}>
-                              {m.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                  ) : (
-                    <div className="adm-two-cols">
-                      <label>
-                        Model Gemini nhanh (Hỏi đáp, Bài học & Lọc Tầng 2)
-                        <select
-                          value={aiFastModel}
-                          onChange={(e) => setAiFastModel(e.target.value)}
-                        >
-                          {(aiConfig.geminiModels || aiConfig.models || []).map((m: Record<string, any>) => (
-                            <option key={m.id} value={m.id}>
-                              {m.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Model Gemini chấm phỏng vấn (Rubric & Cá nhân hóa)
-                        <select
-                          value={aiBalancedModel}
-                          onChange={(e) => setAiBalancedModel(e.target.value)}
-                        >
-                          {(aiConfig.geminiModels || aiConfig.models || []).map((m: Record<string, any>) => (
-                            <option key={m.id} value={m.id}>
-                              {m.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                  )}
-                  <div className="adm-two-cols">
-                    <label>
-                      Model nhận diện giọng nói (Khi dùng chế độ Ghi âm AI Gemini)
-                      <select
-                        value={aiSttModel}
-                        onChange={(e) => setAiSttModel(e.target.value)}
-                      >
-                        {(aiConfig.sttModels || []).map((m: Record<string, any>) => (
-                          <option key={m.id} value={m.id}>
-                            {m.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Model đọc câu hỏi tiếng Việt (Giọng AI Gemini kèm bộ nhớ đệm)
-                      <select
-                        value={aiTtsModel}
-                        onChange={(e) => setAiTtsModel(e.target.value)}
-                      >
-                        {(aiConfig.ttsModels || []).map((m: Record<string, any>) => (
-                          <option key={m.id} value={m.id}>
-                            {m.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                  <div className="adm-two-cols">
-                    <label>
-                      Chế độ giọng đọc câu hỏi máy chủ
-                      <select
-                        value={aiTtsProvider}
-                        onChange={(e) => setAiTtsProvider(e.target.value)}
-                      >
-                        {(aiConfig.ttsProviders || []).map((p: Record<string, any>) => (
-                          <option key={p.id} value={p.id}>
-                            {p.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <div style={{ display: "flex", alignItems: "flex-end", paddingBottom: 6 }}>
-                      <small className="adm-sub">
-                        Văn bản chạy trên {aiProvider === "openai" ? "GPT-5.6 Luna" : "Google Gemini"}; giọng nói mặc định dùng trình duyệt và tự chuyển mượt sang Ghi âm AI Gemini nếu trình duyệt bị gián đoạn.
-                      </small>
-                    </div>
-                  </div>
-                  {aiTestMsg && (
-                    <p role="status" className="adm-sub" style={{ color: "#047857", fontWeight: 600 }}>
-                      {aiTestMsg}
-                    </p>
-                  )}
-                  <div className="adm-actions">
-                    <button
-                      type="submit"
-                      className="adm-btn adm-btn-primary"
-                      disabled={busy}
-                    >
-                      {busy ? "Đang lưu…" : "Lưu cấu hình AI"}
-                    </button>
-                    <button
-                      type="button"
-                      className="adm-btn adm-btn-ghost"
-                      disabled={busy}
-                      onClick={() => void testAiConfigSlot()}
-                    >
-                      Kiểm tra kết nối
-                    </button>
-                  </div>
-                </form>
-              </section>
-            )}
-
-            {aiCacheStats && (
-              <section className="adm-panel" style={{ padding: 18 }}>
-                <div className="adm-panel-head">
-                  <div>
-                    <h2>Bộ nhớ đệm AI đa tầng (Caching) & Chỉ mục Slide Embeddings</h2>
-                    <p className="adm-muted-sub">
-                      Tự động lưu cache L1 RAM + L2 MariaDB + L3 Semantic Cosine & Singleflight để giảm tối đa lượt gọi API AI trùng lặp.
-                    </p>
-                  </div>
-                  <div className="adm-actions">
-                    <button
-                      type="button"
-                      className="adm-btn adm-btn-ghost"
-                      disabled={busy}
-                      onClick={async () => {
-                        setBusy(true);
-                        try {
-                          const res = await accountRequest("admin/ai-cache/purge", "POST", {
-                            mode: "EXPIRED",
-                          });
-                          if (res?.stats) setAiCacheStats(res.stats);
-                          setMessage(`Đã dọn ${res?.deletedRows || 0} bản ghi cache hết hạn.`);
-                        } catch (e) {
-                          setError(e instanceof Error ? e.message : "Không thể dọn cache.");
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      Dọn cache hết hạn
-                    </button>
-                  </div>
-                </div>
-                <div className="adm-kpi-grid" style={{ marginBottom: 14 }}>
-                  <div className="adm-kpi-card">
-                    <span>Tỷ lệ trúng Cache</span>
-                    <strong style={{ color: "#059669" }}>{aiCacheStats.hitRatePct || 0}%</strong>
-                    <small>
-                      {formatDotNumber(aiCacheStats.totalHits || 0)} lượt tái dùng ·{" "}
-                      {formatDotNumber(aiCacheStats.activeEntries || 0)} mục đang lưu
-                    </small>
-                  </div>
-                  <div className="adm-kpi-card">
-                    <span>Token tiết kiệm được</span>
-                    <strong>
-                      {formatDotNumber(
-                        Number(aiCacheStats.tokensInSaved || 0) +
-                          Number(aiCacheStats.tokensOutSaved || 0),
-                      )}
-                    </strong>
-                    <small>
-                      Ước tính tiết kiệm ~{formatDotNumber(aiCacheStats.estimatedSavedVnd || 0)} ₫
-                    </small>
-                  </div>
-                  <div className="adm-kpi-card">
-                    <span>Slide Embeddings đã lưu</span>
-                    <strong>{formatDotNumber(aiCacheStats.totalSlideEmbeddings || 0)}</strong>
-                    <small>Trên {formatDotNumber(aiCacheStats.indexedCourses || 0)} bộ bài giảng</small>
-                  </div>
-                  <div className="adm-kpi-card">
-                    <span>Trang Slide gốc giữ hình</span>
-                    <strong>{formatDotNumber(aiCacheStats.totalVisualPages || 0)}</strong>
-                    <small>Từ {formatDotNumber(aiCacheStats.totalVisualAssets || 0)} tệp PDF/PPTX/Ảnh</small>
-                  </div>
-                </div>
-                {Array.isArray(aiCacheStats.byTask) && aiCacheStats.byTask.length > 0 && (
-                  <div className="adm-table-scroll">
-                    <table className="adm-table">
-                      <thead>
-                        <tr>
-                          <th>Nhóm tác vụ AI</th>
-                          <th className="adm-col-right">Số mục cache</th>
-                          <th className="adm-col-right">Lượt trúng (0 API)</th>
-                          <th className="adm-col-right">Token tiết kiệm</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {aiCacheStats.byTask.map((row: Record<string, any>) => (
-                          <tr key={row.taskType}>
-                            <td>
-                              <strong className="mono">{row.taskType}</strong>
-                            </td>
-                            <td className="adm-col-right mono">{formatDotNumber(row.entries)}</td>
-                            <td className="adm-col-right mono">{formatDotNumber(row.hits)}</td>
-                            <td className="adm-col-right mono">
-                              {formatDotNumber(row.tokensSaved || 0)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
-            )}
-
-            {showDataForm && (
-              <section className="adm-panel">
-                <div className="adm-panel-head">
-                  <h2>Cập nhật thông tin công ty</h2>
-                  <button
-                    type="button"
-                    className="adm-icon-btn"
-                    onClick={() => setShowDataForm(false)}
-                    aria-label="Đóng biểu mẫu"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-                <form className="adm-compact-form" onSubmit={triggerCompanyCrawl}>
-                  <div className="adm-two-cols">
-                    <label>
-                      Tên công ty
-                      <input
-                        required
-                        value={crawlCompany}
-                        onChange={(e) => setCrawlCompany(e.target.value)}
-                        placeholder="Ví dụ: VNG Corporation"
-                      />
-                    </label>
-                    <label>
-                      Đường dẫn nguồn (tùy chọn)
-                      <input
-                        value={crawlUrl}
-                        onChange={(e) => setCrawlUrl(e.target.value)}
-                        placeholder="https://congty.vn/careers"
-                      />
-                    </label>
-                  </div>
-                  <label>
-                    Nội dung giới thiệu / môi trường / đãi ngộ (tùy chọn)
-                    <textarea
-                      rows={3}
-                      value={crawlContent}
-                      onChange={(e) => setCrawlContent(e.target.value)}
-                      placeholder="Nhập thông tin xác thực về công nghệ, quy trình phỏng vấn hoặc chế độ đãi ngộ..."
-                    />
-                  </label>
-                  <div className="adm-actions">
-                    <button
-                      type="submit"
-                      className="adm-btn adm-btn-primary"
-                      disabled={busy}
-                    >
-                      {busy ? "Đang lưu…" : "Lưu & đồng bộ"}
-                    </button>
-                    <button
-                      type="button"
-                      className="adm-btn adm-btn-ghost"
-                      onClick={() => setShowDataForm(false)}
-                    >
-                      Hủy
-                    </button>
-                  </div>
-                </form>
-              </section>
-            )}
-
-            <section className="adm-panel">
-              <div className="adm-table-scroll">
-                <table className="adm-table">
-                  <thead>
-                    <tr>
-                      <th>Doanh nghiệp</th>
-                      <th>Chủ đề</th>
-                      <th>Tiêu đề</th>
-                      <th>Nội dung tóm tắt</th>
-                      <th>Cập nhật</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pipeline.chunks
-                      .filter((c) =>
-                        matchText(c.companyName, c.title, c.content),
-                      )
-                      .map((c) => (
-                        <tr key={c.id}>
-                          <td>
-                            <strong>{c.companyName}</strong>
-                          </td>
-                          <td>
-                            <span className="adm-status adm-status-info">
-                              {TOPIC_LABELS[c.topic] || c.topic}
-                            </span>
-                          </td>
-                          <td>{c.title}</td>
-                          <td className="adm-col-wide">
-                            <p className="adm-clamp-2">{c.content}</p>
-                          </td>
-                          <td>{formatShortDate(c.crawledAt)}</td>
-                        </tr>
-                      ))}
-                    {!pipeline.chunks.length && (
-                      <tr>
-                        <td colSpan={5} className="adm-empty-cell">
-                          Chưa có dữ liệu công ty nào.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section className="adm-panel">
-              <div className="adm-panel-head">
-                <h2>Chia sẻ quy trình phỏng vấn từ ứng viên</h2>
-              </div>
-              <div className="adm-table-scroll">
-                <table className="adm-table">
-                  <thead>
-                    <tr>
-                      <th>Công ty & Vị trí</th>
-                      <th>Quy trình</th>
-                      <th>Trạng thái</th>
-                      <th>Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {interviewReports.map((r) => (
-                      <tr key={r.id}>
-                        <td>
-                          <strong>{r.companyName}</strong>
-                          <div className="adm-sub">
-                            {r.roleTitle} · {r.level} · {r.roundsCount} vòng
-                          </div>
-                        </td>
-                        <td className="adm-col-wide">
-                          <p className="adm-clamp-2">{r.processSummary}</p>
-                        </td>
-                        <td>
-                          <span
-                            className={`adm-status ${
-                              r.moderationStatus === "APPROVED"
-                                ? "adm-status-ok"
-                                : r.moderationStatus === "REJECTED"
-                                  ? "adm-status-bad"
-                                  : "adm-status-warn"
-                            }`}
-                          >
-                            {r.moderationStatus === "APPROVED"
-                              ? "Đã duyệt"
-                              : r.moderationStatus === "REJECTED"
-                                ? "Từ chối"
-                                : "Chờ duyệt"}
-                          </span>
-                        </td>
-                        <td>
-                          {r.moderationStatus === "PENDING" ? (
-                            <div className="adm-actions">
-                              <button
-                                type="button"
-                                className="adm-btn adm-btn-primary"
-                                disabled={busy}
-                                onClick={() =>
-                                  void runAction(
-                                    `admin/interview-reports/${r.id}`,
-                                    "PATCH",
-                                    { status: "APPROVED" },
-                                    "Đã duyệt và đưa vào kho hỏi đáp công ty.",
-                                  )
-                                }
-                              >
-                                Duyệt
-                              </button>
-                              <button
-                                type="button"
-                                className="adm-btn adm-btn-ghost"
-                                disabled={busy}
-                                onClick={() =>
-                                  void runAction(
-                                    `admin/interview-reports/${r.id}`,
-                                    "PATCH",
-                                    { status: "REJECTED" },
-                                    "Đã từ chối chia sẻ này.",
-                                  )
-                                }
-                              >
-                                Từ chối
-                              </button>
-                            </div>
-                          ) : (
-                            <span className="adm-sub">
-                              {formatShortDate(r.moderatedAt || r.createdAt)}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                    {!interviewReports.length && (
-                      <tr>
-                        <td colSpan={4} className="adm-empty-cell">
-                          Chưa có chia sẻ quy trình phỏng vấn nào.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </div>
+          <AdminDataAiPanel
+            activeSubTab={(subSection.data as DataAiSubTab) || "vault"}
+            search={search}
+            showDataForm={showDataForm}
+            setShowDataForm={setShowDataForm}
+            onFeedback={(msg) => setMessage(msg)}
+            onError={(err) => setError(err)}
+          />
         )}
 
-        {/* 8. NHẬT KÝ */}
+        {/* 8. THƯƠNG HIỆU & HỆ THỐNG */}
         {section === "brand" && (
-          <AdminSystemBrandPanel onNotify={(msg) => setMessage(msg)} />
+          <AdminSystemBrandPanel
+            activeSubTab={(subSection.brand as BrandSystemSubTab) || "identity"}
+            onNotify={(msg) => setMessage(msg)}
+          />
+        )}
+
+        {/* 8B. DEBUG BOARD & BÁO LỖI HỆ THỐNG */}
+        {section === "debug" && (
+          <AdminDebugBoardPanel
+            search={search}
+            onFeedback={(msg) => setMessage(msg)}
+            onError={(err) => setError(err)}
+            onOverviewRefresh={async () => {
+              const totals = await accountRequest("admin/overview").catch(() => null);
+              if (totals) setOverview(totals);
+            }}
+          />
         )}
 
         {section === "audit" && (
@@ -2820,6 +1752,27 @@ export function AdminDashboard() {
           }}
         />
       )}
+
+      {aiCreditsUser && (
+        <AdminUserAiCreditsModal
+          user={aiCreditsUser}
+          onClose={() => setAiCreditsUser(null)}
+          onUpdated={async (msg) => {
+            setMessage(msg);
+            await loadSection("users");
+          }}
+        />
+      )}
+
+      <AdminDetailDrawer
+        target={detailDrawer}
+        onClose={() => setDetailDrawer(null)}
+        onChanged={async (msg) => {
+          setMessage(msg);
+          await loadSection(section);
+        }}
+      />
     </div>
   );
 }
+

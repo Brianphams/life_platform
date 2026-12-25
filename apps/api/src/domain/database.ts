@@ -104,16 +104,25 @@ export class Database implements Sql {
       if (!Object.hasOwn(row, field.column)) continue;
       let value = row[field.column];
       if (value != null) {
-        if (field.type === "Json" && typeof value === "string")
-          value = JSON.parse(value);
+        if (field.type === "Json" && typeof value === "string") {
+          try {
+            value = JSON.parse(value);
+          } catch {
+            value = null;
+          }
+        }
         if (field.type === "Boolean") value = Boolean(Number(value));
-        if (["Int", "Decimal"].includes(field.type)) value = Number(value);
-        if (field.type === "DateTime")
-          value = new Date(
+        if (["Int", "Decimal", "BigInt"].includes(field.type)) value = Number(value);
+        if (field.type === "DateTime") {
+          const parsedDate = new Date(
             typeof value === "string" && !value.includes("T")
               ? value.replace(" ", "T") + "Z"
               : value,
-          ).toISOString();
+          );
+          value = Number.isFinite(parsedDate.getTime())
+            ? parsedDate.toISOString()
+            : null;
+        }
       }
       output[name] = value;
     }

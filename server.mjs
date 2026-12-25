@@ -26,6 +26,7 @@ const WEB_DIR = resolve(ROOT, "apps/web");
 const API_APP_ENTRY = resolve(ROOT, "apps/api/dist/app.js");
 const API_DB_ENTRY = resolve(ROOT, "apps/api/dist/domain/database.js");
 const API_AI_ENTRY = resolve(ROOT, "apps/api/dist/domain/ai-gateway.js");
+const API_ASSETS_ENTRY = resolve(ROOT, "apps/api/dist/domain/platform-assets-controller.js");
 const API_WORKER_ENTRY = resolve(ROOT, "apps/api/dist/domain/worker.js");
 const INTERNAL_API_ORIGIN = "http://hmb-internal.local";
 
@@ -87,6 +88,36 @@ function isDirectApiRoute(pathname) {
     pathname.startsWith("/api/v1/") ||
     pathname.startsWith("/api/public/v1/")
   );
+}
+
+const STATIC_EXT_RE = /\.[a-z0-9]{1,8}$/i;
+function isTrackableHtmlNavigation(req, pathname) {
+  if (req.method !== "GET") return false;
+  if (
+    pathname.startsWith("/_next/") ||
+    pathname.startsWith("/api/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/images/") ||
+    pathname.startsWith("/demo/") ||
+    pathname.startsWith("/health") ||
+    pathname === "/opengraph-image" ||
+    pathname === "/icon" ||
+    pathname === "/apple-icon" ||
+    STATIC_EXT_RE.test(pathname)
+  ) {
+    return false;
+  }
+  const h = req.headers || {};
+  if (h["rsc"] === "1" || h["next-router-prefetch"] === "1") return false;
+  const purpose = String(h["purpose"] || h["sec-purpose"] || "").toLowerCase();
+  if (purpose.includes("prefetch")) return false;
+  const secMode = String(h["sec-fetch-mode"] || "").toLowerCase();
+  if (secMode && secMode !== "navigate") return false;
+  const secDest = String(h["sec-fetch-dest"] || "").toLowerCase();
+  if (secDest && secDest !== "document") return false;
+  const accept = String(h["accept"] || "").toLowerCase();
+  return accept.includes("text/html");
 }
 
 /**
@@ -334,14 +365,19 @@ async function main() {
   process.env.PUBLIC_API_ORIGIN = INTERNAL_API_ORIGIN;
   installInProcessApiFetch(expressHandler);
 
-  // Hydrate encrypted AI keys from MySQL platform_settings on startup (non-fatal)
+  // Hydrate encrypted AI keys from MySQL platform_settings on startup & wire server-side HTML visit recorder
+  let liveDb = null;
+  let recordWebVisitFn = null;
   try {
-    const [{ Database }, { hydrateAiConfigFromDb }] = await Promise.all([
-      import(pathToFileURL(API_DB_ENTRY).href),
-      import(pathToFileURL(API_AI_ENTRY).href),
-    ]);
-    const db = nestApp.get(Database);
-    await hydrateAiConfigFromDb(db);
+    const [{ Database }, { hydrateAiConfigFromDb }, { recordWebVisit }] =
+      await Promise.all([
+        import(pathToFileURL(API_DB_ENTRY).href),
+        import(pathToFileURL(API_AI_ENTRY).href),
+        import(pathToFileURL(API_ASSETS_ENTRY).href),
+      ]);
+    liveDb = nestApp.get(Database);
+    recordWebVisitFn = recordWebVisit;
+    await hydrateAiConfigFromDb(liveDb);
   } catch {
     // Non-fatal if DB is still initializing
   }
@@ -397,6 +433,17 @@ async function main() {
       );
       expressHandler(req, res);
       return;
+    }
+
+    if (liveDb && recordWebVisitFn && isTrackableHtmlNavigation(req, pathname)) {
+      res.on("finish", () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          const ct = String(res.getHeader("content-type") || "").toLowerCase();
+          if (ct.includes("text/html")) {
+            void recordWebVisitFn(liveDb, req, pathname).catch(() => {});
+          }
+        }
+      });
     }
 
     nextHandler(req, res);

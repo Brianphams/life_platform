@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 const authPage =
   /^\/auth\/(sign-in|sign-up|forgot-password|reset-password|verify-email)\/?$/;
 const authApi =
-  /^\/api\/v1\/(?:auth\/(?!handle$|devices$)|companies\/[a-f0-9-]{36}\/intelligence$|assets\/library$)/i;
+  /^\/api\/v1\/(?:auth\/(?!handle$|devices$)|companies\/[a-f0-9-]{36}\/intelligence$|assets\/library$|site\/ping$|metrics\/visit$|system\/error-reports$)/i;
 const publicFile =
-  /^\/(?:_next|images|favicon\.ico|icon(?:\.svg)?|apple-icon|opengraph-image|twitter-image|manifest\.webmanifest|robots\.txt|sitemap\.xml|pdf\.worker\.min\.mjs)(?:\/|$)/;
+  /^\/(?:_next|images|mascot|favicon\.ico|icon(?:\.svg)?|apple-icon|opengraph-image|twitter-image|manifest\.webmanifest|robots\.txt|sitemap\.xml|pdf\.worker\.min\.mjs)(?:\/|$)/;
 const blockedPath =
   /^\/(?:\.env|\.git|runtime-storage|server\.mjs|package(?:-lock)?\.json|database|scripts)(?:\/|$|\.)/i;
 

@@ -127,22 +127,23 @@
   display: inline-grid;
   place-items: center;
   width: 36px;
+  min-width: 36px;
   height: 36px;
   margin: 0;
-  padding: 0;
+  padding: 0 !important;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
+  background: var(--surface) !important;
+  color: var(--ink) !important;
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
   transform: none;
 }
 .cvx-icon-btn:hover:not(:disabled) {
-  background: var(--canvas);
+  background: var(--canvas) !important;
   border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
-  color: var(--ink);
+  color: var(--ink) !important;
 }
 .cvx-icon-btn:disabled {
   opacity: 0.4;
@@ -153,21 +154,22 @@
   display: inline-grid;
   place-items: center;
   width: 28px;
+  min-width: 28px;
   height: 28px;
   margin: 0;
-  padding: 0;
+  padding: 0 !important;
   border: 0;
   border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
+  background: transparent !important;
+  color: var(--muted) !important;
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
   transform: none;
 }
 .cvx-mini-btn:hover:not(:disabled) {
-  background: var(--canvas);
-  color: var(--ink);
+  background: var(--canvas) !important;
+  color: var(--ink) !important;
 }
 .cvx-mini-btn:disabled {
   opacity: 0.35;
@@ -509,8 +511,14 @@
 }
 .cvx-grid2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .cvx-grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .cvx-check {
   display: inline-flex;

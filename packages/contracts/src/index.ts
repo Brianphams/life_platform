@@ -7,6 +7,9 @@ export interface Company {
   website: string | null;
   logoUrl?: string | null;
   isVerified?: boolean;
+  verificationTier?: string;
+  verifiedDomain?: string | null;
+  sizeRange?: string | null;
 }
 
 export type PostVisibility =
@@ -209,6 +212,8 @@ export interface Job {
   maxSalary: number | null;
   salaryCurrency: string;
   requiredSkills: string[];
+  mediaUrls?: string[];
+  isUrgent?: boolean;
   publishedAt: string | null;
   expiresAt: string | null;
   acceptingApplications: boolean;
@@ -218,6 +223,10 @@ export interface Job {
   adCampaignId?: string | null;
   adHotScore?: number;
   adPinned?: boolean;
+  domainId?: string | null;
+  subdomainId?: string | null;
+  authenticityScore?: number;
+  softWarningNote?: string | null;
 }
 export interface Page<T> {
   items: T[];
@@ -234,6 +243,9 @@ export interface JobQuery {
   page: number;
   limit: number;
   companyId: string;
+  domainId?: string;
+  subdomainId?: string;
+  verified?: boolean;
 }
 export type RecordData = Record<string, unknown>;
 export function plainText(value: unknown): string {
@@ -284,6 +296,9 @@ export function publicCompany(row: RecordData): Company {
     website,
     ...(typeof row.logo_url === "string" && row.logo_url ? { logoUrl: row.logo_url } : {}),
     ...(row.is_verified !== undefined ? { isVerified: row.is_verified === true || row.is_verified === 1 } : {}),
+    ...(typeof row.verification_tier === "string" && row.verification_tier ? { verificationTier: row.verification_tier } : {}),
+    ...(typeof row.verified_domain === "string" && row.verified_domain ? { verifiedDomain: row.verified_domain } : {}),
+    ...(typeof row.size_range === "string" && row.size_range ? { sizeRange: row.size_range } : {}),
   };
 }
 export function publicJob(
@@ -299,6 +314,23 @@ export function publicJob(
       skills = [];
     }
   }
+  let mediaUrls: unknown = row.media_urls;
+  if (typeof mediaUrls === "string") {
+    try {
+      mediaUrls = JSON.parse(mediaUrls);
+    } catch {
+      mediaUrls = [];
+    }
+  }
+  const safeMediaUrls = Array.isArray(mediaUrls)
+    ? mediaUrls
+        .filter(
+          (v): v is string =>
+            typeof v === "string" &&
+            /^\/api\/v1\/files\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp)$/i.test(v),
+        )
+        .slice(0, 6)
+    : [];
   const amount = (v: unknown) =>
     v == null || !Number.isFinite(Number(v)) ? null : Number(v);
   const adCampaignId =
@@ -328,6 +360,8 @@ export function publicJob(
     requiredSkills: Array.isArray(skills)
       ? skills.filter((v): v is string => typeof v === "string").map(plainText)
       : [],
+    ...(safeMediaUrls.length > 0 ? { mediaUrls: safeMediaUrls } : {}),
+    ...(row.is_urgent === true || row.is_urgent === 1 ? { isUrgent: true } : {}),
     publishedAt: isoDate(row.published_at),
     expiresAt: isoDate(row.expires_at),
     acceptingApplications: accepting(row, now),
@@ -340,6 +374,14 @@ export function publicJob(
           adHotScore,
           adPinned,
         }
+      : {}),
+    ...(typeof row.domain_id === "string" && row.domain_id ? { domainId: row.domain_id } : {}),
+    ...(typeof row.subdomain_id === "string" && row.subdomain_id ? { subdomainId: row.subdomain_id } : {}),
+    ...(row.authenticity_score != null && Number.isFinite(Number(row.authenticity_score))
+      ? { authenticityScore: Number(row.authenticity_score) }
+      : {}),
+    ...(typeof row.soft_warning_note === "string" && row.soft_warning_note
+      ? { softWarningNote: plainText(row.soft_warning_note) }
       : {}),
   };
 }
@@ -359,12 +401,20 @@ export function parseQuery(input: Record<string, unknown>): JobQuery {
       throw new Error(`Invalid ${key}`);
     return value;
   };
+  const domainId = text("domainId", 36);
+  const subdomainId = text("subdomainId", 36);
+  const rawVerified = input.verified;
+  const verified =
+    rawVerified === "1" || rawVerified === "true" || rawVerified === true;
   return {
     q: text("q", 120),
     location: text("location", 100),
     companyId: text("companyId", 36),
     page: integer("page", 1, 100000),
     limit: integer("limit", 20, 100),
+    ...(domainId ? { domainId } : {}),
+    ...(subdomainId ? { subdomainId } : {}),
+    ...(verified ? { verified: true } : {}),
   };
 }
 export function pageOf<T>(items: T[], total: number, query: JobQuery): Page<T> {

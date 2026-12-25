@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { accountRequest } from "../lib/account";
+import { formatDotNumber } from "../lib/format";
 type Company = { id: string; name: string };
 type Metric = {
   jobs: { status: string; total: number }[];
@@ -66,11 +67,11 @@ export function RecruiterAnalytics() {
             <div className="analytics-grid">
               <article className="panel">
                 <span>Tin tuyển dụng</span>
-                <strong>{total(metric.jobs)}</strong>
+                <strong>{formatDotNumber(total(metric.jobs))}</strong>
               </article>
               <article className="panel">
                 <span>Hồ sơ ứng tuyển</span>
-                <strong>{total(metric.applications)}</strong>
+                <strong>{formatDotNumber(total(metric.applications))}</strong>
               </article>
               <article className="panel">
                 <span>Điểm sàng lọc trung bình</span>
@@ -87,7 +88,7 @@ export function RecruiterAnalytics() {
                 <ul>
                   {metric.jobs.map((row) => (
                     <li key={row.status}>
-                      {row.status}: {row.total}
+                      {row.status}: {formatDotNumber(row.total)}
                     </li>
                   ))}
                 </ul>
@@ -97,7 +98,7 @@ export function RecruiterAnalytics() {
                 <ul>
                   {metric.applications.map((row) => (
                     <li key={row.status}>
-                      {row.status}: {row.total}
+                      {row.status}: {formatDotNumber(row.total)}
                     </li>
                   ))}
                 </ul>

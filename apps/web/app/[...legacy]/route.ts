@@ -16,6 +16,8 @@ function typescriptApi(parts: string[]) {
     /^auth\/(csrf|register|login|me|refresh|logout|forgot-password|request-verification|verify-email|reset-password|change-password|handle-check|handle|devices)$/,
     /^admin\/(overview|rbac\/catalog|system\/(?:health|brand|vietqr)|assets(?:\/[a-f0-9-]{36})?|users(?:\/[a-f0-9-]{36}(?:\/(?:permissions|profile-meta))?)?|star-tiers\/(?:analytics|config|sync)|posts(?:\/[a-f0-9-]{36})?|jobs(?:\/[a-f0-9-]{36})?|companies(?:\/(?:policy|[a-f0-9-]{36}))?|monetization|billing\/(?:overview|grant|plans\/[a-z0-9_-]{2,40}|orders\/[a-f0-9-]{36})|campaigns\/[a-f0-9-]{36}|pipeline(?:\/crawl-company)?|interview-reports(?:\/[a-f0-9-]{36})?|ai-telemetry|ai-config(?:\/test)?|ai-cache(?:\/purge)?|safety-config|safety-test|safety-events|audit)$/i,
     /^assets\/library$/i,
+    /^(?:site\/ping|metrics\/visit|system\/error-reports)$/i,
+    /^admin\/debug-board(?:\/(?:bulk-action|[a-f0-9-]{36}))?$/i,
     /^users\/me\/(profile|appearance|cv|generated-cv|saved-jobs(?:\/ids)?|experiences|educations|certifications|projects|goals|onboarding-checklist|insights|dashboard)(?:\/[a-f0-9-]{36}(?:\/(?:primary|export|parsed|autofill))?)?$/i,
     /^privacy\/settings$/,
     /^companies(?:\/[a-f0-9-]{36}(?:\/(?:members|analytics|intelligence|ask|brief|interview-reports))?)?$/i,

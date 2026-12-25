@@ -1,13 +1,26 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { accountRequest } from "../lib/account";
 import { formatDotNumber } from "../lib/format";
 import { uploadImage } from "../lib/media";
+import { ActionMenu, useIsMobileViewport } from "./mobile-action-sheet";
 import { PostMedia } from "./post-media";
 import { ReportDialog, type ReportTargetType } from "./report-dialog";
 import { UserStarBadge } from "./user-star-badge";
-import { Crown, DotsThree, EyeSlash, Flag, Sparkle, Trash } from "@phosphor-icons/react";
+import {
+  Crown,
+  DotsThree,
+  EyeSlash,
+  Flag,
+  Image as ImageIcon,
+  LinkSimple,
+  PaperPlaneTilt,
+  Sparkle,
+  Trash,
+  X,
+} from "@phosphor-icons/react";
 
 type Comment = {
   id: string;
@@ -86,7 +99,21 @@ const VISIBILITY_LABELS: Record<string, string> = {
   PRIVATE: "🔒 Chỉ mình tôi",
 };
 
+const QUICK_TAGS = [
+  "#tuyendung",
+  "#react",
+  "#golang",
+  "#devcareers",
+  "#cloud",
+];
+
+function isLongPostContent(text?: string) {
+  if (!text) return false;
+  return text.length > 340 || text.split("\n").length > 6;
+}
+
 export function Feed() {
+  const isMobile = useIsMobileViewport(768);
   const [posts, setPosts] = useState<Post[]>([]);
   const [content, setContent] = useState("");
   const [visibility, setVisibility] = useState("PUBLIC");
@@ -100,6 +127,9 @@ export function Feed() {
   const [ownHandle, setOwnHandle] = useState("");
   const [ownUserId, setOwnUserId] = useState("");
   const [openMenuPostId, setOpenMenuPostId] = useState<string | null>(null);
+  const [confirmDeletePostId, setConfirmDeletePostId] = useState<string | null>(
+    null,
+  );
   const [reportTarget, setReportTarget] = useState<{
     targetType: ReportTargetType;
     targetId: string;
@@ -109,6 +139,9 @@ export function Feed() {
   const [expandedComments, setExpandedComments] = useState<
     Record<string, boolean>
   >({});
+  const [expandedBodies, setExpandedBodies] = useState<Record<string, boolean>>(
+    {},
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [toastMessage, setToastMessage] = useState("");
@@ -124,12 +157,15 @@ export function Feed() {
     setTimeout(() => setToastMessage(""), 3500);
   }
 
-  const load = useCallback(async (mode: "top" | "recent" = feedFilter) => {
-    const data = await accountRequest(`feed?limit=30&mode=${mode}`);
-    if (!Array.isArray(data)) throw new Error("Dữ liệu bảng tin không hợp lệ.");
-    setPosts(data);
-    return data as Post[];
-  }, [feedFilter]);
+  const load = useCallback(
+    async (mode: "top" | "recent" = feedFilter) => {
+      const data = await accountRequest(`feed?limit=30&mode=${mode}`);
+      if (!Array.isArray(data)) throw new Error("Dữ liệu bảng tin không hợp lệ.");
+      setPosts(data);
+      return data as Post[];
+    },
+    [feedFilter],
+  );
 
   useEffect(() => {
     void load(feedFilter).catch((cause) =>
@@ -138,6 +174,50 @@ export function Feed() {
       ),
     );
   }, [load, feedFilter]);
+
+  // Close desktop post menu on click outside or Escape
+  useEffect(() => {
+    if (!openMenuPostId) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest(".mas-backdrop")) return;
+      if (!target?.closest("[data-feed-post-menu]")) {
+        setOpenMenuPostId(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenuPostId(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openMenuPostId]);
+
+  // Lock body scroll when mobile composer or delete sheet is open
+  useEffect(() => {
+    if (
+      typeof document === "undefined" ||
+      (!confirmDeletePostId && !(isComposerOpen && isMobile))
+    ) {
+      return;
+    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setConfirmDeletePostId(null);
+        if (isComposerOpen && isMobile) setIsComposerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [confirmDeletePostId, isComposerOpen, isMobile]);
 
   useEffect(() => {
     let mounted = true;
@@ -161,10 +241,12 @@ export function Feed() {
             const list: ConnectionPeer[] = rows
               .filter((r: Record<string, unknown>) => r.status === "ACCEPTED")
               .map((r: Record<string, any>) => {
-                const peer = r.requesterId === me.id ? r.addressee : r.requester;
+                const peer =
+                  r.requesterId === me.id ? r.addressee : r.requester;
                 return {
                   id: String(peer?.id || ""),
-                  fullName: peer?.profile?.fullName || peer?.username || "Thành viên",
+                  fullName:
+                    peer?.profile?.fullName || peer?.username || "Thành viên",
                   username: peer?.username || peer?.profile?.publicSlug || null,
                 };
               })
@@ -196,7 +278,9 @@ export function Feed() {
       if (Array.isArray(nextLists)) setAudienceLists(nextLists);
       setSelectedListId(created.id);
       setNewListName("");
-      showToast(`Đã lưu danh sách "${created.name}" (${selectedUserIds.length} thành viên).`);
+      showToast(
+        `Đã lưu danh sách "${created.name}" (${selectedUserIds.length} thành viên).`,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Không tạo được danh sách.");
     } finally {
@@ -219,7 +303,8 @@ export function Feed() {
         )
           ? selectedUserIds
           : undefined,
-        audienceListId: visibility === "CUSTOM_LIST" ? selectedListId : undefined,
+        audienceListId:
+          visibility === "CUSTOM_LIST" ? selectedListId : undefined,
         companyId:
           visibility === "COMPANY_INTERNAL" && selectedCompanyId
             ? selectedCompanyId
@@ -304,7 +389,6 @@ export function Feed() {
     setBusy(true);
     setError("");
     const isLiked = post.userReaction === "LIKE";
-    // Optimistic UI update
     setPosts((prev) =>
       prev.map((p) => {
         if (p.id === post.id) {
@@ -349,11 +433,29 @@ export function Feed() {
     }
   }
 
-  async function handleShare(post: Post) {
+  async function handleShare(post: Post, forceCopy = false) {
+    const shareUrl = `${window.location.origin}/feed#${post.id}`;
+    const authorName =
+      post.author?.profile?.fullName || "Thành viên HMB Life";
+    if (
+      !forceCopy &&
+      isMobile &&
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function"
+    ) {
+      try {
+        await navigator.share({
+          title: `Bài viết của ${authorName} trên HMB Life`,
+          text: (post.content || "").slice(0, 140),
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
     try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}/feed#${post.id}`,
-      );
+      await navigator.clipboard.writeText(shareUrl);
       showToast("Đã sao chép liên kết bài viết.");
     } catch {
       setError(
@@ -377,6 +479,7 @@ export function Feed() {
 
   async function handleDeletePost(postId: string) {
     setOpenMenuPostId(null);
+    setConfirmDeletePostId(null);
     setBusy(true);
     try {
       await accountRequest(`social/posts/${postId}`, "DELETE");
@@ -404,8 +507,197 @@ export function Feed() {
     return name.substring(0, 2).toUpperCase();
   };
 
+  const canPublish =
+    !busy && !uploadingImages && Boolean(content.trim() || mediaUrls.length);
+
+  const composerAudienceAndBody = (
+    <>
+      <div className="composer-author-row">
+        <div className="composer-avatar-sm">
+          {ownProfile?.avatarUrl ? (
+            <img
+              className="feed-inline-avatar"
+              src={ownProfile.avatarUrl}
+              alt=""
+            />
+          ) : (
+            getInitials(ownProfile?.fullName)
+          )}
+        </div>
+        <div className="composer-author-meta">
+          <strong>{ownProfile?.fullName || "Hồ sơ của bạn"}</strong>
+          <select
+            aria-label="Quyền xem bài viết"
+            className="composer-visibility-select"
+            value={visibility}
+            onChange={(e) => setVisibility(e.target.value)}
+          >
+            <option value="PUBLIC">🌐 Mọi người (Công khai)</option>
+            <option value="CONNECTIONS">👥 Người kết nối</option>
+            <option value="CONNECTIONS_EXCEPT">
+              🙈 Người kết nối ngoại trừ...
+            </option>
+            <option value="SPECIFIC_USERS">🎯 Chỉ người được chỉ định</option>
+            <option value="CUSTOM_LIST">
+              ⭐ Danh sách thân thiết (Close Friends)
+            </option>
+            {myCompanies.length > 0 && (
+              <option value="COMPANY_INTERNAL">
+                🏢 Chỉ thành viên trong công ty
+              </option>
+            )}
+            <option value="PRIVATE">🔒 Chỉ mình tôi</option>
+          </select>
+        </div>
+      </div>
+
+      {(visibility === "SPECIFIC_USERS" ||
+        visibility === "CONNECTIONS_EXCEPT" ||
+        visibility === "CUSTOM_LIST") && (
+        <div className="audience-picker-box">
+          {visibility === "CUSTOM_LIST" && (
+            <div style={{ marginBottom: 8 }}>
+              <label style={{ fontSize: 12, fontWeight: 600 }}>
+                Chọn danh sách thân thiết:
+              </label>
+              <select
+                value={selectedListId}
+                onChange={(e) => setSelectedListId(e.target.value)}
+                className="input-field"
+                style={{ marginTop: 4, fontSize: 13 }}
+              >
+                <option value="">-- Chọn danh sách --</option>
+                {audienceLists.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    ⭐ {l.name} ({l.memberCount} người)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <p style={{ fontSize: 12, fontWeight: 600, margin: "0 0 6px" }}>
+            {visibility === "CONNECTIONS_EXCEPT"
+              ? "Chọn những người KHÔNG được thấy bài viết này:"
+              : visibility === "SPECIFIC_USERS"
+                ? "Chọn những người ĐƯỢC chỉ định xem bài viết:"
+                : "Hoặc chọn người bên dưới để tạo nhanh danh sách mới:"}
+          </p>
+          {peers.length > 0 ? (
+            <div className="audience-peer-chips">
+              {peers.map((peer) => {
+                const checked = selectedUserIds.includes(peer.id);
+                return (
+                  <button
+                    key={peer.id}
+                    type="button"
+                    className={`audience-chip ${checked ? "selected" : ""}`}
+                    onClick={() =>
+                      setSelectedUserIds((curr) =>
+                        curr.includes(peer.id)
+                          ? curr.filter((x) => x !== peer.id)
+                          : [...curr, peer.id],
+                      )
+                    }
+                  >
+                    {checked ? "✓ " : "+ "}
+                    {peer.fullName}
+                    {peer.username ? ` (@${peer.username})` : ""}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <small style={{ color: "var(--muted)" }}>
+              Hãy kết nối với bạn bè trong mục Mạng lưới để chọn danh sách người
+              xem cụ thể.
+            </small>
+          )}
+          {visibility === "CUSTOM_LIST" && selectedUserIds.length > 0 && (
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <input
+                className="input-field"
+                placeholder="Tên danh sách mới (VD: Anh em Tech Lead)"
+                value={newListName}
+                onChange={(e) => setNewListName(e.target.value)}
+                style={{ fontSize: 13 }}
+              />
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={busy || !newListName.trim()}
+                onClick={() => void createQuickAudienceList()}
+              >
+                Lưu danh sách
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {visibility === "COMPANY_INTERNAL" && myCompanies.length > 0 && (
+        <div className="audience-picker-box">
+          <label style={{ fontSize: 12, fontWeight: 600 }}>
+            Chọn công ty hiển thị nội bộ:
+          </label>
+          <select
+            className="input-field"
+            value={selectedCompanyId}
+            onChange={(e) => setSelectedCompanyId(e.target.value)}
+            style={{ marginTop: 4, fontSize: 13 }}
+          >
+            <option value="">-- Chọn công ty của bạn --</option>
+            {myCompanies.map((c) => (
+              <option key={c.companyId} value={c.companyId}>
+                🏢 {c.companyName} ({c.role})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <textarea
+        rows={isMobile ? 6 : 5}
+        className="input-field composer-textarea"
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        placeholder="Bạn đang muốn chia sẻ điều gì về công nghệ, bài học hoặc cơ hội tuyển dụng?"
+        autoFocus
+      />
+
+      {mediaUrls.length > 0 && (
+        <div className="composer-media-preview">
+          {mediaUrls.map((url) => (
+            <div key={url} className="composer-media-item">
+              <img src={url} alt="Ảnh chuẩn bị đăng" />
+              <button
+                type="button"
+                onClick={() => removeDraftImage(url)}
+                aria-label="Bỏ ảnh khỏi bài viết"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="composer-tags-row">
+        {QUICK_TAGS.map((tag) => (
+          <button
+            key={tag}
+            type="button"
+            className="composer-tag-btn"
+            onClick={() => setContent((c) => (c ? `${c} ${tag}` : tag))}
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+
   return (
-    <div className="portal-container">
+    <div className="portal-container feed-portal-container">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="portal-toast" role="status">
@@ -427,8 +719,8 @@ export function Feed() {
         </div>
       )}
 
-      {/* Top Header */}
-      <div className="portal-header">
+      {/* Top Header (Desktop full hero; compactly hidden on mobile so posts start immediately like Facebook/Instagram) */}
+      <div className="portal-header feed-portal-header">
         <nav className="portal-breadcrumb" aria-label="Đường dẫn">
           <Link href="/" className="hover:text-brand-600 transition-colors">
             Trang chủ
@@ -468,7 +760,7 @@ export function Feed() {
       </div>
 
       {error && (
-        <div className="form-error" role="alert" style={{ marginBottom: 20 }}>
+        <div className="form-error" role="alert" style={{ marginBottom: 14 }}>
           {error}
         </div>
       )}
@@ -479,7 +771,9 @@ export function Feed() {
         <aside>
           <div className="feed-user-card">
             <div className="feed-user-cover">
-              {ownProfile?.coverUrl && <img src={ownProfile.coverUrl} alt="" />}
+              {ownProfile?.coverUrl && (
+                <img src={ownProfile.coverUrl} alt="" />
+              )}
             </div>
             <div className="feed-user-info">
               <div className="feed-user-avatar">
@@ -491,7 +785,10 @@ export function Feed() {
               </div>
               <h3>{ownProfile?.fullName || "Hồ sơ của bạn"}</h3>
               {ownHandle && (
-                <span className="inline-handle" style={{ display: "block", marginBottom: 4 }}>
+                <span
+                  className="inline-handle"
+                  style={{ display: "block", marginBottom: 4 }}
+                >
                   @{ownHandle}
                 </span>
               )}
@@ -507,13 +804,14 @@ export function Feed() {
                   Kết nối của bạn <span className="feed-stat-num">→</span>
                 </Link>
                 <Link className="feed-stat-row" href="/workspace">
-                  Không gian Doanh nghiệp <span className="feed-stat-num">→</span>
+                  Không gian Doanh nghiệp{" "}
+                  <span className="feed-stat-num">→</span>
                 </Link>
                 {!myCompanies.some(
                   (c) => String(c.role || "").toUpperCase() === "OWNER",
                 ) && (
                   <Link className="feed-stat-row" href="/saved-jobs">
-                    Việc làm đã lưu <span className="feed-stat-num">→</span>
+                    Việc làm quan tâm <span className="feed-stat-num">→</span>
                   </Link>
                 )}
               </nav>
@@ -522,9 +820,9 @@ export function Feed() {
           <section className="panel" style={{ marginTop: 16 }}>
             <h3 style={{ fontSize: 14 }}>Tìm cơ hội theo kỹ năng</h3>
             <nav className="tf-topic-links" aria-label="Chủ đề nghề nghiệp">
-              <Link href="/jobs?q=React">React & Next.js</Link>
-              <Link href="/jobs?q=AI">AI & Machine Learning</Link>
-              <Link href="/jobs?q=DevOps">Cloud & DevOps</Link>
+              <Link href="/jobs?q=React">React &amp; Next.js</Link>
+              <Link href="/jobs?q=AI">AI &amp; Machine Learning</Link>
+              <Link href="/jobs?q=DevOps">Cloud &amp; DevOps</Link>
             </nav>
           </section>
         </aside>
@@ -534,7 +832,7 @@ export function Feed() {
           aria-label="Bài viết cộng đồng"
           style={{ minWidth: 0, maxWidth: "100%" }}
         >
-          {/* Post Composer Box */}
+          {/* Post Composer Box (Facebook Mobile compact trigger bar) */}
           <div className="feed-composer-box">
             <input
               ref={imageInput}
@@ -546,20 +844,7 @@ export function Feed() {
               aria-label="Chọn ảnh cho bài viết"
             />
             <div className="composer-top-row">
-              <div
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: "50%",
-                  background: "var(--brand-600)",
-                  color: "#fff",
-                  display: "grid",
-                  placeItems: "center",
-                  fontWeight: 700,
-                  fontSize: 15,
-                  flexShrink: 0,
-                }}
-              >
+              <div className="composer-avatar-main">
                 {ownProfile?.avatarUrl ? (
                   <img
                     className="feed-inline-avatar"
@@ -575,7 +860,15 @@ export function Feed() {
                 className="composer-trigger-btn"
                 onClick={() => setIsComposerOpen(true)}
               >
-                Chia sẻ kiến thức, tin tuyển dụng hoặc cập nhật dự án...
+                Bạn đang nghĩ gì? Chia sẻ kiến thức, dự án…
+              </button>
+              <button
+                type="button"
+                className="composer-quick-photo-btn"
+                aria-label="Thêm ảnh nhanh"
+                onClick={() => imageInput.current?.click()}
+              >
+                <ImageIcon size={22} weight="duotone" aria-hidden="true" />
               </button>
             </div>
 
@@ -586,7 +879,7 @@ export function Feed() {
                 className="composer-tool-btn"
                 onClick={() => imageInput.current?.click()}
               >
-                <span aria-hidden="true">📷</span>
+                <ImageIcon size={18} weight="duotone" color="#10b981" />
                 <span>Ảnh</span>
               </button>
               <button
@@ -608,7 +901,7 @@ export function Feed() {
                     d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                <span>Chia sẻ kinh nghiệm</span>
+                <span>Kinh nghiệm</span>
               </button>
 
               <button
@@ -635,7 +928,7 @@ export function Feed() {
                     d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                   />
                 </svg>
-                <span>Đăng cơ hội việc làm</span>
+                <span>Tuyển dụng</span>
               </button>
 
               <button
@@ -657,218 +950,27 @@ export function Feed() {
                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                   />
                 </svg>
-                <span>Viết bài phân tích</span>
+                <span>Phân tích</span>
               </button>
             </div>
           </div>
 
-          {/* Expanded Composer In-place */}
-          {isComposerOpen && (
-            <div
-              className="feed-composer-box feed-composer-expanded"
-              style={{ border: "2px solid var(--brand-600)", marginBottom: 20 }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: 12,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: "50%",
-                      background: "var(--brand-600)",
-                      color: "#fff",
-                      display: "grid",
-                      placeItems: "center",
-                      fontWeight: 700,
-                      fontSize: 13,
-                    }}
-                  >
-                    {ownProfile?.avatarUrl ? (
-                      <img
-                        className="feed-inline-avatar"
-                        src={ownProfile.avatarUrl}
-                        alt=""
-                      />
-                    ) : (
-                      getInitials(ownProfile?.fullName)
-                    )}
-                  </div>
-                  <div>
-                    <strong style={{ fontSize: 14 }}>
-                      {ownProfile?.fullName || "Hồ sơ của bạn"}
-                    </strong>
-                    <div
-                      style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
-                    >
-                      <select
-                        aria-label="Quyền xem bài viết"
-                        value={visibility}
-                        onChange={(e) => setVisibility(e.target.value)}
-                        style={{
-                          fontSize: 11.5,
-                          padding: "4px 8px",
-                          borderRadius: 6,
-                          border: "1px solid var(--line)",
-                          background: "var(--surface)",
-                          color: "var(--ink)",
-                        }}
-                      >
-                        <option value="PUBLIC">🌐 Mọi người (Công khai)</option>
-                        <option value="CONNECTIONS">👥 Người kết nối</option>
-                        <option value="CONNECTIONS_EXCEPT">
-                          🙈 Người kết nối ngoại trừ...
-                        </option>
-                        <option value="SPECIFIC_USERS">
-                          🎯 Chỉ người được chỉ định
-                        </option>
-                        <option value="CUSTOM_LIST">
-                          ⭐ Danh sách thân thiết (Close Friends)
-                        </option>
-                        {myCompanies.length > 0 && (
-                          <option value="COMPANY_INTERNAL">
-                            🏢 Chỉ thành viên trong công ty
-                          </option>
-                        )}
-                        <option value="PRIVATE">🔒 Chỉ mình tôi</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
+          {/* Desktop Expanded Composer In-place */}
+          {isComposerOpen && !isMobile && (
+            <div className="feed-composer-box feed-composer-expanded">
+              <div className="composer-expanded-head">
+                <strong>Tạo bài viết mới</strong>
                 <button
                   type="button"
+                  className="composer-close-x"
+                  aria-label="Đóng khung soạn bài"
                   onClick={() => setIsComposerOpen(false)}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    fontSize: 18,
-                    color: "var(--muted)",
-                    cursor: "pointer",
-                  }}
                 >
-                  ✕
+                  <X size={18} weight="bold" />
                 </button>
               </div>
 
-              {(visibility === "SPECIFIC_USERS" ||
-                visibility === "CONNECTIONS_EXCEPT" ||
-                visibility === "CUSTOM_LIST") && (
-                <div className="audience-picker-box">
-                  {visibility === "CUSTOM_LIST" && (
-                    <div style={{ marginBottom: 8 }}>
-                      <label style={{ fontSize: 12, fontWeight: 600 }}>
-                        Chọn danh sách thân thiết:
-                      </label>
-                      <select
-                        value={selectedListId}
-                        onChange={(e) => setSelectedListId(e.target.value)}
-                        className="input-field"
-                        style={{ marginTop: 4, fontSize: 12.5 }}
-                      >
-                        <option value="">-- Chọn danh sách --</option>
-                        {audienceLists.map((l) => (
-                          <option key={l.id} value={l.id}>
-                            ⭐ {l.name} ({l.memberCount} người)
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                  <p style={{ fontSize: 12, fontWeight: 600, margin: "0 0 6px" }}>
-                    {visibility === "CONNECTIONS_EXCEPT"
-                      ? "Chọn những người KHÔNG được thấy bài viết này:"
-                      : visibility === "SPECIFIC_USERS"
-                        ? "Chọn những người ĐƯỢC chỉ định xem bài viết:"
-                        : "Hoặc chọn người bên dưới để tạo nhanh danh sách mới:"}
-                  </p>
-                  {peers.length > 0 ? (
-                    <div className="audience-peer-chips">
-                      {peers.map((peer) => {
-                        const checked = selectedUserIds.includes(peer.id);
-                        return (
-                          <button
-                            key={peer.id}
-                            type="button"
-                            className={`audience-chip ${checked ? "selected" : ""}`}
-                            onClick={() =>
-                              setSelectedUserIds((curr) =>
-                                curr.includes(peer.id)
-                                  ? curr.filter((x) => x !== peer.id)
-                                  : [...curr, peer.id],
-                              )
-                            }
-                          >
-                            {checked ? "✓ " : "+ "}
-                            {peer.fullName}
-                            {peer.username ? ` (@${peer.username})` : ""}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <small style={{ color: "var(--muted)" }}>
-                      Hãy kết nối với bạn bè trong mục Mạng lưới để chọn danh sách người xem cụ thể.
-                    </small>
-                  )}
-                  {visibility === "CUSTOM_LIST" && selectedUserIds.length > 0 && (
-                    <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                      <input
-                        className="input-field"
-                        placeholder="Tên danh sách mới (VD: Anh em Tech Lead)"
-                        value={newListName}
-                        onChange={(e) => setNewListName(e.target.value)}
-                        style={{ fontSize: 12 }}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-outline"
-                        disabled={busy || !newListName.trim()}
-                        onClick={() => void createQuickAudienceList()}
-                      >
-                        Lưu danh sách
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {visibility === "COMPANY_INTERNAL" && myCompanies.length > 0 && (
-                <div className="audience-picker-box">
-                  <label style={{ fontSize: 12, fontWeight: 600 }}>
-                    Chọn công ty hiển thị nội bộ:
-                  </label>
-                  <select
-                    className="input-field"
-                    value={selectedCompanyId}
-                    onChange={(e) => setSelectedCompanyId(e.target.value)}
-                    style={{ marginTop: 4, fontSize: 12.5 }}
-                  >
-                    <option value="">-- Chọn công ty của bạn --</option>
-                    {myCompanies.map((c) => (
-                      <option key={c.companyId} value={c.companyId}>
-                        🏢 {c.companyName} ({c.role})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <textarea
-                rows={5}
-                className="input-field"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Bạn đang muốn chia sẻ điều gì về công nghệ, bài học hoặc cơ hội tuyển dụng?"
-                style={{ resize: "vertical", marginBottom: 10 }}
-                autoFocus
-              />
+              {composerAudienceAndBody}
 
               <div className="composer-media-tools">
                 <button
@@ -885,69 +987,9 @@ export function Feed() {
                     : `${mediaUrls.length}/10 ảnh`}
                 </span>
               </div>
-              {mediaUrls.length > 0 && (
-                <div className="composer-media-preview">
-                  {mediaUrls.map((url) => (
-                    <div key={url} className="composer-media-item">
-                      <img src={url} alt="Ảnh chuẩn bị đăng" />
-                      <button
-                        type="button"
-                        onClick={() => removeDraftImage(url)}
-                        aria-label="Bỏ ảnh khỏi bài viết"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
 
-              {/* Hashtag Quick Suggestions */}
-              <div
-                className="composer-tags-row"
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 6,
-                  marginBottom: 14,
-                }}
-              >
-                {[
-                  "#tuyendung",
-                  "#react",
-                  "#golang",
-                  "#devcareers",
-                  "#cloud",
-                ].map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    className="composer-tag-btn"
-                    onClick={() => setContent((c) => (c ? `${c} ${tag}` : tag))}
-                    style={{
-                      padding: "3px 8px",
-                      borderRadius: 6,
-                      background: "#f1f5f9",
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: "var(--brand-600)",
-                      border: "none",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {tag}
-                  </button>
-                ))}
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <span style={{ fontSize: 11, color: "var(--muted)" }}>
+              <div className="composer-desktop-footer">
+                <span style={{ fontSize: 12, color: "var(--muted)" }}>
                   {formatDotNumber(content.length)}/5.000 ký tự
                 </span>
                 <div style={{ display: "flex", gap: 8 }}>
@@ -961,11 +1003,7 @@ export function Feed() {
                   <button
                     type="button"
                     className="btn btn-primary"
-                    disabled={
-                      busy ||
-                      uploadingImages ||
-                      (!content.trim() && !mediaUrls.length)
-                    }
+                    disabled={!canPublish}
                     onClick={() => void submitPost()}
                   >
                     {busy ? "Đang đăng..." : "Đăng bài"}
@@ -975,72 +1013,93 @@ export function Feed() {
             </div>
           )}
 
+          {/* Mobile Full-Screen Facebook/Instagram Composer Sheet */}
+          {isComposerOpen &&
+            isMobile &&
+            typeof document !== "undefined" &&
+            createPortal(
+              <div
+                className="mcomposer-overlay"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Tạo bài viết"
+              >
+                <div className="mcomposer-head">
+                  <button
+                    type="button"
+                    className="mas-close-btn"
+                    aria-label="Đóng"
+                    onClick={() => setIsComposerOpen(false)}
+                  >
+                    <X size={18} weight="bold" />
+                  </button>
+                  <strong>Tạo bài viết</strong>
+                  <button
+                    type="button"
+                    className="btn btn-primary mcomposer-publish-btn"
+                    disabled={!canPublish}
+                    onClick={() => void submitPost()}
+                  >
+                    {busy ? "Đang đăng…" : "Đăng"}
+                  </button>
+                </div>
+
+                <div className="mcomposer-scroll">
+                  {composerAudienceAndBody}
+                </div>
+
+                <div className="mcomposer-foot">
+                  <button
+                    type="button"
+                    className="mcomposer-photo-btn"
+                    disabled={uploadingImages || mediaUrls.length >= 10}
+                    onClick={() => imageInput.current?.click()}
+                  >
+                    <ImageIcon size={20} weight="duotone" color="#10b981" />
+                    <span>
+                      {uploadingImages
+                        ? "Đang tải ảnh…"
+                        : `Ảnh (${mediaUrls.length}/10)`}
+                    </span>
+                  </button>
+                  <span className="mcomposer-char-count">
+                    {formatDotNumber(content.length)}/5.000
+                  </span>
+                </div>
+              </div>,
+              document.body,
+            )}
+
           {/* Feed Filter Sort Bar */}
-          <div
-            className="feed-sort-bar"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 10,
-              margin: "16px 0 14px",
-              borderBottom: "1px solid var(--line)",
-              paddingBottom: 10,
-            }}
-          >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <div className="feed-sort-bar">
+            <div className="feed-sort-tabs" role="tablist">
               <button
                 type="button"
+                role="tab"
+                aria-selected={feedFilter === "top"}
+                className={`feed-sort-tab ${feedFilter === "top" ? "is-active" : ""}`}
                 onClick={() => setFeedFilter("top")}
-                style={{
-                  background: "none",
-                  border: "none",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color:
-                    feedFilter === "top" ? "var(--brand-600)" : "var(--muted)",
-                  borderBottom:
-                    feedFilter === "top"
-                      ? "2px solid var(--brand-600)"
-                      : "2px solid transparent",
-                  paddingBottom: 8,
-                  cursor: "pointer",
-                }}
               >
                 Nổi bật nhất
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={feedFilter === "recent"}
+                className={`feed-sort-tab ${feedFilter === "recent" ? "is-active" : ""}`}
                 onClick={() => setFeedFilter("recent")}
-                style={{
-                  background: "none",
-                  border: "none",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color:
-                    feedFilter === "recent"
-                      ? "var(--brand-600)"
-                      : "var(--muted)",
-                  borderBottom:
-                    feedFilter === "recent"
-                      ? "2px solid var(--brand-600)"
-                      : "2px solid transparent",
-                  paddingBottom: 8,
-                  cursor: "pointer",
-                }}
               >
                 Mới nhất
               </button>
             </div>
 
-            <span style={{ fontSize: 12, color: "var(--muted)" }}>
-              {formatDotNumber(posts.length)} bài thảo luận
+            <span className="feed-sort-count">
+              {formatDotNumber(posts.length)} bài viết
             </span>
           </div>
 
           {/* Post Stream */}
-          <div>
+          <div className="feed-stream-list">
             {!posts.length && (
               <div className="tf-empty">
                 <h3>Bắt đầu câu chuyện nghề nghiệp của bạn</h3>
@@ -1052,387 +1111,413 @@ export function Feed() {
               </div>
             )}
             {posts.map((post) => {
-                const authorName =
-                  post.author?.profile?.fullName || "Chuyên gia công nghệ";
-                const authorHandle =
-                  post.author?.username || post.author?.profile?.publicSlug || null;
-                const authorHref = post.author?.id
-                  ? `/u/${encodeURIComponent(authorHandle || post.author.id)}`
-                  : null;
-                const initials = getInitials(authorName);
-                const isLiked = post.userReaction === "LIKE";
-                const showCommentsList = !!expandedComments[post.id];
+              const authorName =
+                post.author?.profile?.fullName || "Chuyên gia công nghệ";
+              const authorHandle =
+                post.author?.username ||
+                post.author?.profile?.publicSlug ||
+                null;
+              const authorHref = post.author?.id
+                ? `/u/${encodeURIComponent(authorHandle || post.author.id)}`
+                : null;
+              const initials = getInitials(authorName);
+              const isLiked = post.userReaction === "LIKE";
+              const isOwnPost = Boolean(
+                ownUserId && post.author?.id === ownUserId,
+              );
+              const showCommentsList = !!expandedComments[post.id];
+              const isLong = isLongPostContent(post.content);
+              const isExpanded = !!expandedBodies[post.id];
+              const messageHref =
+                post.author?.id && !isOwnPost
+                  ? `/messages?to=${encodeURIComponent(post.author.id)}`
+                  : "/messages";
 
-                return (
-                  <article
-                    key={post.id}
-                    className={`feed-post-card ${
-                      post.isVipAd
-                        ? "feed-post-sponsored feed-post-vip is-vip-ad"
-                        : post.isSponsored
-                          ? "feed-post-sponsored"
-                          : ""
-                    }`}
-                    id={post.id}
-                  >
-                    {post.isSponsored && (
-                      <div
-                        className={`sponsored-ribbon ${post.isVipAd ? "is-vip" : ""}`}
-                      >
-                        <div className="sponsored-ribbon-left">
-                          {post.isVipAd ? (
-                            <>
-                              <span className="vip-ad-badge">
-                                <Crown size={14} weight="fill" />
-                                <span>Quảng cáo VIP</span>
-                              </span>
-                              <span className="vip-ribbon-co">
-                                Đề xuất hàng đầu
-                                {post.company?.name ? ` · ${post.company.name}` : ""}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="sponsored-ad-badge">
-                              <Sparkle size={13} weight="fill" />
-                              <span>
-                                Được tài trợ
-                                {post.company?.name ? ` · ${post.company.name}` : ""}
-                              </span>
+              return (
+                <article
+                  key={post.id}
+                  className={`feed-post-card ${
+                    post.isVipAd
+                      ? "feed-post-sponsored feed-post-vip is-vip-ad"
+                      : post.isSponsored
+                        ? "feed-post-sponsored"
+                        : ""
+                  }`}
+                  id={post.id}
+                >
+                  {post.isSponsored && (
+                    <div
+                      className={`sponsored-ribbon ${post.isVipAd ? "is-vip" : ""}`}
+                    >
+                      <div className="sponsored-ribbon-left">
+                        {post.isVipAd ? (
+                          <>
+                            <span className="vip-ad-badge">
+                              <Crown size={14} weight="fill" />
+                              <span>Quảng cáo VIP</span>
                             </span>
-                          )}
-                        </div>
-                        {post.adCampaignId && (
-                          <Link
-                            className={post.isVipAd ? "vip-ribbon-cta" : ""}
-                            href={post.company?.id ? `/company/${post.company.id}` : "/jobs"}
-                            onClick={() => {
-                              void accountRequest(
-                                `workspace/campaigns/${post.adCampaignId}/click`,
-                                "POST",
-                              ).catch(() => {});
-                            }}
-                          >
-                            {post.isVipAd ? "Khám phá ưu tiên →" : "Tìm hiểu cơ hội →"}
-                          </Link>
+                            <span className="vip-ribbon-co">
+                              Đề xuất hàng đầu
+                              {post.company?.name
+                                ? ` · ${post.company.name}`
+                                : ""}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="sponsored-ad-badge">
+                            <Sparkle size={13} weight="fill" />
+                            <span>
+                              Được tài trợ
+                              {post.company?.name
+                                ? ` · ${post.company.name}`
+                                : ""}
+                            </span>
+                          </span>
                         )}
                       </div>
-                    )}
-                    {/* Author Header */}
-                    <div className="post-author-header" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 12,
-                        }}
-                      >
-                        <div
-                          className="avatar-wrap"
-                          style={{ width: 44, height: 44, fontSize: 14 }}
+                      {post.adCampaignId && (
+                        <Link
+                          className={post.isVipAd ? "vip-ribbon-cta" : ""}
+                          href={
+                            post.company?.id
+                              ? `/company/${post.company.id}`
+                              : "/jobs"
+                          }
+                          onClick={() => {
+                            void accountRequest(
+                              `workspace/campaigns/${post.adCampaignId}/click`,
+                              "POST",
+                            ).catch(() => {});
+                          }}
                         >
-                          {post.author?.profile?.avatarUrl ? (
-                            <img
-                              className="feed-inline-avatar"
-                              src={post.author.profile.avatarUrl}
-                              alt=""
-                            />
-                          ) : (
-                            initials
-                          )}
-                        </div>
-                        <div className="post-author-meta">
-                          <h4>
+                          {post.isVipAd
+                            ? "Khám phá ưu tiên →"
+                            : "Tìm hiểu cơ hội →"}
+                        </Link>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Author Header — clean overflow-safe flex layout */}
+                  <div className="post-author-header">
+                    <div className="post-author-left">
+                      <div className="avatar-wrap post-author-avatar">
+                        {post.author?.profile?.avatarUrl ? (
+                          <img
+                            className="feed-inline-avatar"
+                            src={post.author.profile.avatarUrl}
+                            alt=""
+                          />
+                        ) : (
+                          initials
+                        )}
+                      </div>
+                      <div className="post-author-meta">
+                        <h4 className="post-author-name-line">
+                          <span className="post-author-name-text">
                             {authorHref ? (
                               <Link href={authorHref}>{authorName}</Link>
                             ) : (
                               authorName
                             )}
-                            <UserStarBadge
-                              starTier={post.author?.starTier}
-                              verificationStatus={post.author?.verificationStatus}
-                              isVerified={post.author?.isVerified}
-                              size={14}
-                            />
-                            {authorHandle && (
-                              <span className="inline-handle">
-                                {" "}
-                                @{authorHandle}
-                              </span>
-                            )}
-                          </h4>
-                          <p>
-                            {post.author?.profile?.headline ||
-                              "Thành viên Life"}
-                          </p>
-                          <span className="post-time-badge">
-                            {new Intl.DateTimeFormat("vi-VN", {
-                              dateStyle: "medium",
-                              timeStyle: "short",
-                            }).format(new Date(post.createdAt))}{" "}
-                            •{" "}
-                            {VISIBILITY_LABELS[post.visibility] || "🌐 Công khai"}
                           </span>
-                        </div>
+                          <UserStarBadge
+                            starTier={post.author?.starTier}
+                            verificationStatus={post.author?.verificationStatus}
+                            isVerified={post.author?.isVerified}
+                            size={14}
+                          />
+                          {authorHandle && (
+                            <span className="inline-handle post-author-handle">
+                              @{authorHandle}
+                            </span>
+                          )}
+                        </h4>
+                        <p className="post-author-headline">
+                          {post.author?.profile?.headline || "Thành viên Life"}
+                        </p>
+                        <span className="post-time-badge">
+                          {new Intl.DateTimeFormat("vi-VN", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }).format(new Date(post.createdAt))}{" "}
+                          •{" "}
+                          {VISIBILITY_LABELS[post.visibility] || "🌐 Công khai"}
+                        </span>
                       </div>
-                      <div className="post-more-anchor">
-                        <button
-                          type="button"
-                          className="post-more-btn"
-                          aria-label="Tùy chọn bài viết"
-                          aria-expanded={openMenuPostId === post.id}
-                          onClick={() =>
-                            setOpenMenuPostId((cur) =>
-                              cur === post.id ? null : post.id,
-                            )
-                          }
-                        >
-                          <DotsThree size={22} weight="bold" />
-                        </button>
-                        {openMenuPostId === post.id && (
-                          <div className="post-more-menu" role="menu">
-                            {ownUserId && post.author?.id === ownUserId ? (
-                              <button
-                                type="button"
-                                role="menuitem"
-                                className="is-danger"
-                                onClick={() => void handleDeletePost(post.id)}
-                              >
-                                <Trash size={15} /> Xóa bài viết
-                              </button>
-                            ) : (
-                              <>
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  onClick={() => void handleHidePost(post.id)}
-                                >
-                                  <EyeSlash size={15} /> Ẩn bài viết này
-                                </button>
-                                <button
-                                  type="button"
-                                  role="menuitem"
-                                  className="is-danger"
-                                  onClick={() => {
-                                    setOpenMenuPostId(null);
+                    </div>
+
+                    <div className="post-more-anchor" data-feed-post-menu>
+                      <button
+                        type="button"
+                        className="post-more-btn"
+                        aria-label="Tùy chọn bài viết"
+                        aria-expanded={openMenuPostId === post.id}
+                        onClick={() =>
+                          setOpenMenuPostId((cur) =>
+                            cur === post.id ? null : post.id,
+                          )
+                        }
+                      >
+                        <DotsThree size={22} weight="bold" />
+                      </button>
+                      <ActionMenu
+                        open={openMenuPostId === post.id}
+                        onClose={() => setOpenMenuPostId(null)}
+                        title="Tùy chọn bài viết"
+                        subtitle={authorName}
+                        desktopClassName="post-more-menu"
+                        items={[
+                          {
+                            key: "copy-link",
+                            label: "Sao chép liên kết",
+                            hint: "Lấy đường dẫn để gửi cho đồng nghiệp",
+                            icon: <LinkSimple size={18} />,
+                            onClick: () => void handleShare(post, true),
+                          },
+                          ...(isOwnPost
+                            ? [
+                                {
+                                  key: "delete",
+                                  label: "Xóa bài viết",
+                                  hint: "Gỡ vĩnh viễn bài viết này khỏi bảng tin",
+                                  icon: <Trash size={18} />,
+                                  danger: true,
+                                  onClick: () => setConfirmDeletePostId(post.id),
+                                },
+                              ]
+                            : [
+                                {
+                                  key: "hide",
+                                  label: "Ẩn bài viết này",
+                                  hint: "Ít hiển thị bài viết tương tự trên bảng tin của bạn",
+                                  icon: <EyeSlash size={18} />,
+                                  onClick: () => void handleHidePost(post.id),
+                                },
+                                {
+                                  key: "report",
+                                  label: "Báo cáo bài viết",
+                                  hint: "Báo cáo spam, lừa đảo hoặc nội dung vi phạm",
+                                  icon: <Flag size={18} />,
+                                  danger: true,
+                                  onClick: () =>
                                     setReportTarget({
                                       targetType: "POST",
                                       targetId: post.id,
-                                      preview: post.content || "(Bài viết đính kèm hình ảnh)",
-                                    });
-                                  }}
-                                >
-                                  <Flag size={15} /> Báo cáo bài viết
-                                </button>
-                              </>
+                                      preview:
+                                        post.content ||
+                                        "(Bài viết đính kèm hình ảnh)",
+                                    }),
+                                },
+                              ]),
+                        ]}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Post Content with smart "Xem thêm" */}
+                  {post.content && (
+                    <div className="post-body-wrap">
+                      <div
+                        className={`post-body-text ${isLong && !isExpanded ? "is-clamped" : ""}`}
+                      >
+                        {post.content}
+                      </div>
+                      {isLong && (
+                        <button
+                          type="button"
+                          className="post-read-more-btn"
+                          onClick={() =>
+                            setExpandedBodies((prev) => ({
+                              ...prev,
+                              [post.id]: !prev[post.id],
+                            }))
+                          }
+                        >
+                          {isExpanded ? "Thu gọn" : "Xem thêm"}
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <PostMedia urls={post.mediaUrls} author={authorName} />
+
+                  {/* Reaction Counts Row */}
+                  <div className="post-reaction-counts">
+                    <div className="post-reaction-left">
+                      <span aria-hidden="true" style={{ fontSize: 14 }}>
+                        👍❤️
+                      </span>
+                      <span>{formatDotNumber(post.likeCount)} lượt thích</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="post-comment-count-btn"
+                      onClick={() => toggleComments(post.id)}
+                    >
+                      {formatDotNumber(post.commentCount)} bình luận
+                    </button>
+                  </div>
+
+                  {/* Action Bar (Like, Comment, Share, Message) */}
+                  <div className="post-action-toolbar">
+                    <button
+                      type="button"
+                      className={`post-action-btn ${isLiked ? "liked" : ""}`}
+                      onClick={() => void react(post)}
+                      disabled={busy}
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        fill={isLiked ? "currentColor" : "none"}
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
+                        />
+                      </svg>
+                      <span>{isLiked ? "Đã thích" : "Thích"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`post-action-btn ${showCommentsList ? "is-open" : ""}`}
+                      onClick={() => toggleComments(post.id)}
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                        />
+                      </svg>
+                      <span>
+                        Bình luận
+                        {post.comments.length > 0 && (
+                          <em className="post-action-count">
+                            {" "}
+                            ({formatDotNumber(post.comments.length)})
+                          </em>
+                        )}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="post-action-btn"
+                      onClick={() => void handleShare(post)}
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="2"
+                          d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
+                        />
+                      </svg>
+                      <span>Chia sẻ</span>
+                    </button>
+
+                    <Link href={messageHref} className="post-action-btn">
+                      <PaperPlaneTilt size={18} aria-hidden="true" />
+                      <span>Nhắn tin</span>
+                    </Link>
+                  </div>
+
+                  {/* Comment Thread (Facebook-style bubble comments) */}
+                  {showCommentsList && (
+                    <div className="post-comments-wrap">
+                      {post.comments.length === 0 && (
+                        <p className="post-comments-empty">
+                          Chưa có bình luận nào. Hãy là người đầu tiên chia sẻ ý
+                          kiến!
+                        </p>
+                      )}
+                      {post.comments.map((item) => (
+                        <div key={item.id} className="post-comment-item">
+                          <div className="post-comment-avatar">
+                            {getInitials(
+                              item.author?.profile?.fullName || "User",
                             )}
                           </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Post Content */}
-                    <div className="post-body-text">{post.content}</div>
-                    <PostMedia urls={post.mediaUrls} author={authorName} />
-
-                    {/* Reaction Counts Row */}
-                    <div className="post-reaction-counts">
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                        }}
-                      >
-                        <span style={{ fontSize: 14 }}>👍❤️</span>
-                        <span>{formatDotNumber(post.likeCount)} lượt thích</span>
-                      </div>
-                      <div>
-                        <span>{formatDotNumber(post.commentCount)} bình luận</span>
-                      </div>
-                    </div>
-
-                    {/* Action Bar (Like, Comment, Share, Send) */}
-                    <div className="post-action-toolbar">
-                      <button
-                        type="button"
-                        className={`post-action-btn ${isLiked ? "liked" : ""}`}
-                        onClick={() => void react(post)}
-                        disabled={busy}
-                      >
-                        <svg
-                          width="18"
-                          height="18"
-                          fill={isLiked ? "currentColor" : "none"}
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
-                          />
-                        </svg>
-                        <span>{isLiked ? "Đã thích" : "Thích"}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        className="post-action-btn"
-                        onClick={() => toggleComments(post.id)}
-                      >
-                        <svg
-                          width="18"
-                          height="18"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                          />
-                        </svg>
-                        <span>Bình luận ({formatDotNumber(post.comments.length)})</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        className="post-action-btn"
-                        onClick={() => handleShare(post)}
-                      >
-                        <svg
-                          width="18"
-                          height="18"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                          />
-                        </svg>
-                        <span>Chia sẻ</span>
-                      </button>
-
-                      <Link href="/messages" className="post-action-btn">
-                        <svg
-                          width="18"
-                          height="18"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-                          />
-                        </svg>
-                        <span>Gửi tin nhắn</span>
-                      </Link>
-                    </div>
-
-                    {/* Comment Thread (Collapsible / Active) */}
-                    {showCommentsList && (
-                      <div className="post-comments-wrap">
-                        {/* Comments List */}
-                        {post.comments.map((item) => (
-                          <div key={item.id} className="post-comment-item">
-                            <div
-                              style={{
-                                width: 32,
-                                height: 32,
-                                borderRadius: "50%",
-                                background: "#0f172a",
-                                color: "#fff",
-                                display: "grid",
-                                placeItems: "center",
-                                fontWeight: 700,
-                                fontSize: 12,
-                                flexShrink: 0,
-                              }}
-                            >
-                              {getInitials(
-                                item.author?.profile?.fullName || "User",
+                          <div className="post-comment-bubble">
+                            <div className="post-comment-head">
+                              <strong className="post-comment-author">
+                                {item.author?.profile?.fullName ||
+                                  "Thành viên Life"}
+                              </strong>
+                              {(!ownUserId ||
+                                (item.author?.id || item.authorId) !==
+                                  ownUserId) && (
+                                <button
+                                  type="button"
+                                  className="post-comment-report-btn"
+                                  onClick={() =>
+                                    setReportTarget({
+                                      targetType: "COMMENT",
+                                      targetId: item.id,
+                                      preview: item.content,
+                                    })
+                                  }
+                                >
+                                  <Flag size={13} />
+                                  <span>Báo cáo</span>
+                                </button>
                               )}
                             </div>
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div className="post-comment-head">
-                                <strong
-                                  style={{ fontSize: 13, color: "var(--ink)" }}
-                                >
-                                  {item.author?.profile?.fullName ||
-                                    "Thành viên Life"}
-                                </strong>
-                                {(!ownUserId ||
-                                  (item.author?.id || item.authorId) !== ownUserId) && (
-                                  <button
-                                    type="button"
-                                    className="post-comment-report-btn"
-                                    onClick={() =>
-                                      setReportTarget({
-                                        targetType: "COMMENT",
-                                        targetId: item.id,
-                                        preview: item.content,
-                                      })
-                                    }
-                                  >
-                                    <Flag size={12} /> Báo cáo
-                                  </button>
-                                )}
-                              </div>
-                              <p
-                                style={{
-                                  fontSize: 13,
-                                  color: "var(--ink)",
-                                  margin: "2px 0 0 0",
-                                  lineHeight: 1.4,
-                                }}
-                              >
-                                {item.content}
-                              </p>
-                            </div>
+                            <p className="post-comment-body">{item.content}</p>
                           </div>
-                        ))}
+                        </div>
+                      ))}
 
-                        {/* Comment Input Box */}
-                        <form
-                          onSubmit={(e) => void comment(e, post)}
-                          style={{ display: "flex", gap: 10, marginTop: 10 }}
+                      {/* Comment Input Box */}
+                      <form
+                        onSubmit={(e) => void comment(e, post)}
+                        className="post-comment-form"
+                      >
+                        <input
+                          className="input-field post-comment-input"
+                          placeholder="Viết bình luận…"
+                          value={comments[post.id] || ""}
+                          onChange={(e) =>
+                            setComments((old) => ({
+                              ...old,
+                              [post.id]: e.target.value,
+                            }))
+                          }
+                        />
+                        <button
+                          type="submit"
+                          className="post-comment-send-btn"
+                          aria-label="Gửi bình luận"
+                          disabled={busy || !comments[post.id]?.trim()}
                         >
-                          <input
-                            className="input-field"
-                            placeholder="Viết bình luận của bạn..."
-                            value={comments[post.id] || ""}
-                            onChange={(e) =>
-                              setComments((old) => ({
-                                ...old,
-                                [post.id]: e.target.value,
-                              }))
-                            }
-                            style={{ fontSize: 13 }}
-                          />
-                          <button
-                            type="submit"
-                            className="btn btn-primary"
-                            disabled={busy || !comments[post.id]?.trim()}
-                            style={{ padding: "8px 16px", fontSize: 13 }}
-                          >
-                            Gửi
-                          </button>
-                        </form>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
+                          <PaperPlaneTilt size={18} weight="fill" />
+                        </button>
+                      </form>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -1467,7 +1552,7 @@ export function Feed() {
                   Cập nhật CV, lưu công việc bạn quan tâm và theo dõi tiến độ
                   ứng tuyển.
                 </p>
-                <Link href="/saved-jobs">Việc làm đã lưu</Link>
+                <Link href="/saved-jobs">Việc làm quan tâm</Link>
                 <br />
                 <Link href="/cv-builder">Chuẩn bị CV</Link>
               </>
@@ -1475,6 +1560,57 @@ export function Feed() {
           </section>
         </aside>
       </div>
+
+      {/* Confirm Delete Sheet (prevents accidental tap-delete on mobile) */}
+      {confirmDeletePostId &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="mas-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận xóa bài viết"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !busy)
+                setConfirmDeletePostId(null);
+            }}
+          >
+            <div className="mas-sheet mas-confirm-sheet">
+              <div className="mas-handle-wrap" aria-hidden="true">
+                <span className="mas-handle" />
+              </div>
+              <div className="mas-head">
+                <div className="mas-head-text">
+                  <h3>Xóa bài viết này?</h3>
+                  <p>
+                    Bài viết và toàn bộ bình luận đi kèm sẽ bị gỡ khỏi bảng tin.
+                  </p>
+                </div>
+              </div>
+              <div className="mas-confirm-actions">
+                <button
+                  type="button"
+                  className="mas-cancel-btn"
+                  disabled={busy}
+                  onClick={() => setConfirmDeletePostId(null)}
+                >
+                  Giữ lại
+                </button>
+                <button
+                  type="button"
+                  className="rpt-submit-btn"
+                  disabled={busy}
+                  onClick={() => void handleDeletePost(confirmDeletePostId)}
+                >
+                  <Trash size={16} weight="fill" />
+                  <span>{busy ? "Đang xóa…" : "Xóa bài viết"}</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
       {reportTarget && (
         <ReportDialog
           key={`${reportTarget.targetType}:${reportTarget.targetId}`}
@@ -1485,7 +1621,9 @@ export function Feed() {
           onClose={() => setReportTarget(null)}
           onReported={({ hiddenFromFeed, message }) => {
             if (hiddenFromFeed && reportTarget.targetType === "POST") {
-              setPosts((prev) => prev.filter((p) => p.id !== reportTarget.targetId));
+              setPosts((prev) =>
+                prev.filter((p) => p.id !== reportTarget.targetId),
+              );
             }
             showToast(message);
           }}

@@ -2,6 +2,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LifeMark } from "./life-mark";
+import {
+  BugReportTrigger,
+  GlobalClientErrorMonitor,
+} from "./bug-report-widget";
 
 export function SiteFooter() {
   const [role, setRole] = useState("");
@@ -13,17 +17,21 @@ export function SiteFooter() {
     return () => controller.abort();
   }, []);
   return <footer className="tf-footer">
+    <GlobalClientErrorMonitor />
     <div className="tf-footer-inner" data-role={role || "guest"}>
       <div>
         <Link className="tf-brand" href="/"><LifeMark /></Link>
         <p>Kết nối nghề nghiệp. Chuẩn bị hồ sơ.<br />Tìm cơ hội phù hợp với bạn.</p>
-        <small>© {new Date().getFullYear()} Life</small>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
+          <small>© {new Date().getFullYear()} Life</small>
+          <BugReportTrigger />
+        </div>
       </div>
       {(role === "CANDIDATE" || role === "ADMIN") && <nav aria-label="Công cụ ứng viên">
         <h2>Phát triển sự nghiệp</h2>
         <Link href="/jobs">Khám phá việc làm</Link>
         <Link href="/cv-builder">Tạo CV chuyên nghiệp</Link>
-        <Link href="/saved-jobs">Việc làm đã lưu</Link>
+        <Link href="/saved-jobs">Việc làm quan tâm</Link>
         <Link href="/applications">Theo dõi ứng tuyển</Link>
       </nav>}
       <nav aria-label="Cộng đồng">

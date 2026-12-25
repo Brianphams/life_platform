@@ -27,6 +27,7 @@ import {
 import { accountRequest } from "../lib/account";
 import { formatDotNumber } from "../lib/format";
 import { FollowListModal } from "./follow-list-modal";
+import { ActionMenu } from "./mobile-action-sheet";
 import { PostMedia } from "./post-media";
 import { ReportDialog } from "./report-dialog";
 import { UserStarBadge, UserVerifiedBadge } from "./user-star-badge";
@@ -131,11 +132,12 @@ export function PublicProfileView({
   useEffect(() => {
     if (!moreOpen && !openPostMenuId) return;
     const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest(".mas-backdrop")) return;
       if (moreOpen && !moreMenuRef.current?.contains(e.target as Node)) {
         setMoreOpen(false);
       }
       if (openPostMenuId) {
-        const target = e.target as HTMLElement | null;
         if (!target?.closest("[data-post-menu]")) {
           setOpenPostMenuId(null);
         }
@@ -340,16 +342,29 @@ export function PublicProfileView({
                   >
                     <DotsThree size={22} weight="bold" />
                   </button>
-                  {moreOpen && (
-                    <div className="fb-popover-menu" role="menu">
-                      <button type="button" role="menuitem" onClick={() => copyLink()}>
-                        <Copy size={16} /> Sao chép liên kết hồ sơ
-                      </button>
-                      <Link href="/settings" role="menuitem" onClick={() => setMoreOpen(false)}>
-                        <ShareNetwork size={16} /> Cài đặt quyền riêng tư
-                      </Link>
-                    </div>
-                  )}
+                  <ActionMenu
+                    open={moreOpen}
+                    onClose={() => setMoreOpen(false)}
+                    title="Tùy chọn hồ sơ"
+                    subtitle={person.profile.fullName}
+                    desktopClassName="fb-popover-menu"
+                    items={[
+                      {
+                        key: "copy-profile",
+                        label: "Sao chép liên kết hồ sơ",
+                        hint: "Chia sẻ trang cá nhân của bạn",
+                        icon: <Copy size={18} />,
+                        onClick: () => copyLink(),
+                      },
+                      {
+                        key: "privacy",
+                        label: "Cài đặt quyền riêng tư",
+                        hint: "Quản lý ai có thể xem thông tin của bạn",
+                        icon: <ShareNetwork size={18} />,
+                        href: "/settings",
+                      },
+                    ]}
+                  />
                 </div>
               </div>
             ) : (
@@ -394,24 +409,30 @@ export function PublicProfileView({
                     >
                       <DotsThree size={22} weight="bold" />
                     </button>
-                    {moreOpen && (
-                      <div className="fb-popover-menu" role="menu">
-                        <button type="button" role="menuitem" onClick={() => copyLink()}>
-                          <LinkSimple size={16} /> Sao chép liên kết hồ sơ
-                        </button>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="is-danger"
-                          onClick={() => {
-                            setMoreOpen(false);
-                            setReportProfileOpen(true);
-                          }}
-                        >
-                          <Flag size={16} /> Báo cáo hồ sơ
-                        </button>
-                      </div>
-                    )}
+                    <ActionMenu
+                      open={moreOpen}
+                      onClose={() => setMoreOpen(false)}
+                      title="Tùy chọn hồ sơ"
+                      subtitle={person.profile.fullName}
+                      desktopClassName="fb-popover-menu"
+                      items={[
+                        {
+                          key: "copy-profile",
+                          label: "Sao chép liên kết hồ sơ",
+                          hint: "Lấy đường dẫn chia sẻ trang cá nhân này",
+                          icon: <LinkSimple size={18} />,
+                          onClick: () => copyLink(),
+                        },
+                        {
+                          key: "report-profile",
+                          label: "Báo cáo hồ sơ",
+                          hint: "Báo cáo giả mạo, lừa đảo hoặc hành vi vi phạm",
+                          icon: <Flag size={18} />,
+                          danger: true,
+                          onClick: () => setReportProfileOpen(true),
+                        },
+                      ]}
+                    />
                   </div>
                 </div>
                 {followError && (
@@ -651,39 +672,42 @@ export function PublicProfileView({
                       >
                         <DotsThree size={20} weight="bold" />
                       </button>
-                      {openPostMenuId === post.id && (
-                        <div className="fb-popover-menu" role="menu">
-                          <Link
-                            href={`/feed#${post.id}`}
-                            role="menuitem"
-                            onClick={() => setOpenPostMenuId(null)}
-                          >
-                            <ShareNetwork size={15} /> Xem trên bảng tin
-                          </Link>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() =>
-                              copyLink(`#${post.id}`, "Đã sao chép liên kết bài viết")
-                            }
-                          >
-                            <LinkSimple size={15} /> Sao chép liên kết
-                          </button>
-                          {!person.isOwnProfile && (
-                            <button
-                              type="button"
-                              role="menuitem"
-                              className="is-danger"
-                              onClick={() => {
-                                setOpenPostMenuId(null);
-                                setReportPost(post);
-                              }}
-                            >
-                              <Flag size={15} /> Báo cáo bài viết
-                            </button>
-                          )}
-                        </div>
-                      )}
+                      <ActionMenu
+                        open={openPostMenuId === post.id}
+                        onClose={() => setOpenPostMenuId(null)}
+                        title="Tùy chọn bài viết"
+                        subtitle={person.profile.fullName}
+                        desktopClassName="fb-popover-menu"
+                        items={[
+                          {
+                            key: "open-feed",
+                            label: "Xem trên bảng tin",
+                            hint: "Mở bài viết kèm toàn bộ bình luận",
+                            icon: <ShareNetwork size={18} />,
+                            href: `/feed#${post.id}`,
+                          },
+                          {
+                            key: "copy-post",
+                            label: "Sao chép liên kết",
+                            hint: "Sao chép đường dẫn để chia sẻ nhanh",
+                            icon: <LinkSimple size={18} />,
+                            onClick: () =>
+                              copyLink(`#${post.id}`, "Đã sao chép liên kết bài viết"),
+                          },
+                          ...(!person.isOwnProfile
+                            ? [
+                                {
+                                  key: "report-post",
+                                  label: "Báo cáo bài viết",
+                                  hint: "Báo cáo spam hoặc nội dung vi phạm tiêu chuẩn",
+                                  icon: <Flag size={18} />,
+                                  danger: true,
+                                  onClick: () => setReportPost(post),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
                     </div>
                   </header>
 

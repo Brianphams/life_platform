@@ -12,6 +12,7 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react";
 import { accountRequest } from "../lib/account";
+import { formatDotNumber } from "../lib/format";
 
 type ExploreData = {
   trendingTags: { tag: string; count: number }[];
@@ -112,7 +113,7 @@ export function ExploreHub() {
                   className="explore-tag-pill"
                 >
                   <strong>{t.tag}</strong>
-                  <span>{t.count} bài</span>
+                  <span>{formatDotNumber(t.count)} bài</span>
                 </Link>
               ))}
             </div>

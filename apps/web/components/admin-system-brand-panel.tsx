@@ -70,9 +70,13 @@ const ASSET_KIND_LABELS: Record<string, string> = {
   AVATAR_PRESET: "Avatar mẫu",
 };
 
+export type BrandSystemSubTab = "identity" | "vietqr" | "assets";
+
 export function AdminSystemBrandPanel({
+  activeSubTab,
   onNotify,
 }: {
+  activeSubTab?: BrandSystemSubTab;
   onNotify: (msg: string) => void;
 }) {
   const [health, setHealth] = useState<SystemHealth | null>(null);
@@ -224,13 +228,31 @@ export function AdminSystemBrandPanel({
     return <p className="adm-empty-cell">Đang tải thông số hệ thống và Thư viện Logo…</p>;
   }
 
+  const showIdentity = !activeSubTab || activeSubTab === "identity";
+  const showVietQr = !activeSubTab || activeSubTab === "vietqr";
+  const showAssets = !activeSubTab || activeSubTab === "assets";
+
   return (
     <section className="adm-section">
       <div className="adm-section-head">
         <div>
-          <h2>Thương hiệu, Thư viện Logo & Sức khỏe Hệ thống</h2>
+          <h2>
+            {activeSubTab === "identity"
+              ? "Nhận diện Thương hiệu"
+              : activeSubTab === "vietqr"
+                ? "Tài khoản Thanh toán VietQR"
+                : activeSubTab === "assets"
+                  ? "Thư viện Logo & Tài nguyên"
+                  : "Thương hiệu & Thư viện Logo"}
+          </h2>
           <p>
-            Quản lý kho logo doanh nghiệp, cấu hình VietQR và theo dõi tình trạng Hostinger/MySQL an toàn (không hiển thị khóa bí mật).
+            {activeSubTab === "identity"
+              ? "Cập nhật tên nền tảng, khẩu hiệu và bộ logo sáng/tối hiển thị toàn hệ thống."
+              : activeSubTab === "vietqr"
+                ? "Thiết lập thông tin tài khoản ngân hàng nhận thanh toán gói dịch vụ tự động qua VietQR."
+                : activeSubTab === "assets"
+                  ? "Quản lý kho logo doanh nghiệp, banner trang chủ, ảnh bìa và avatar mẫu lưu trong MySQL."
+                  : "Quản lý bộ nhận diện thương hiệu, kho logo doanh nghiệp và thông tin thanh toán VietQR."}
           </p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => void loadAll()}>
@@ -238,52 +260,9 @@ export function AdminSystemBrandPanel({
         </button>
       </div>
 
-      {health && (
-        <div className="adm-system-grid">
-          <div className="adm-sys-card">
-            <small>
-              <Database size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />
-              Cơ sở dữ liệu MySQL / phpMyAdmin
-            </small>
-            <strong>
-              {health.database.connected ? "Kết nối ổn định" : "Mất kết nối"} · {health.database.tableCount} bảng
-            </strong>
-            <div className="adm-sys-meta">
-              Engine: {health.database.engineVersion} · Lưu tệp: {health.runtime.fileStorageMode}
-            </div>
-          </div>
-
-          <div className="adm-sys-card">
-            <small>
-              <ShieldCheck size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />
-              Máy chủ & Bảo mật
-            </small>
-            <strong>
-              Node {health.runtime.nodeVersion} · {health.runtime.rssMb} MB RAM
-            </strong>
-            <div className="adm-sys-meta">
-              HTTPS: {health.runtime.httpsEnforced ? "Đã bật" : "Cục bộ/HTTP"} · Uptime:{" "}
-              {Math.floor(health.runtime.uptimeSeconds / 60)} phút
-            </div>
-          </div>
-
-          <div className="adm-sys-card">
-            <small>
-              <CheckCircle size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />
-              AI Gateway & Thư viện Logo
-            </small>
-            <strong>
-              {health.ai.provider} · {health.assetsCount} tài nguyên
-            </strong>
-            <div className="adm-sys-meta">
-              Gemini: {health.ai.hasGeminiKey ? "Đã mã hóa" : "Chưa đặt"} · OpenAI:{" "}
-              {health.ai.hasOpenAiKey ? "Đã mã hóa" : "Chưa đặt"}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="adm-brand-form-grid">
+      {(showIdentity || showVietQr) && (
+      <div className="adm-brand-form-grid" style={activeSubTab ? { gridTemplateColumns: "minmax(0, 620px)" } : undefined}>
+        {showIdentity && (
         <form className="adm-sys-card" onSubmit={saveBrand}>
           <small>
             <ImageIcon size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />
@@ -333,7 +312,9 @@ export function AdminSystemBrandPanel({
             {savingBrand ? "Đang lưu…" : "Lưu nhận diện"}
           </button>
         </form>
+        )}
 
+        {showVietQr && (
         <form className="adm-sys-card" onSubmit={saveVietQr}>
           <small>
             <QrCode size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />
@@ -384,8 +365,12 @@ export function AdminSystemBrandPanel({
             {savingVietQr ? "Đang lưu…" : "Lưu cấu hình VietQR"}
           </button>
         </form>
+        )}
       </div>
+      )}
 
+      {showAssets && (
+      <>
       <div className="adm-sys-card" style={{ marginBottom: 18 }}>
         <small>
           <Plus size={14} style={{ verticalAlign: "-2px", marginRight: 5 }} />
@@ -498,6 +483,8 @@ export function AdminSystemBrandPanel({
           </div>
         ))}
       </div>
+      </>
+      )}
     </section>
   );
 }

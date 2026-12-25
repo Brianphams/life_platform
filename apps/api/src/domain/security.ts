@@ -183,9 +183,38 @@ export function sanitizeLogMessage(input: unknown): string {
     .slice(0, 300);
 }
 
+type UnhandledErrorReportPayload = {
+  source: "API_ERROR" | "LLM_ERROR";
+  severity: "CRITICAL" | "HIGH" | "MEDIUM";
+  errorCode: string;
+  title: string;
+  message: string;
+  routePath?: string | null;
+  httpMethod?: string | null;
+  httpStatus?: number | null;
+};
+
+let unhandledErrorReporter:
+  | ((payload: UnhandledErrorReportPayload) => void | Promise<unknown>)
+  | null = null;
+
+export function registerUnhandledErrorReporter(
+  fn: (payload: UnhandledErrorReportPayload) => void | Promise<unknown>,
+): void {
+  unhandledErrorReporter = fn;
+}
+
+const FILTER_LLM_ROUTE_RE =
+  /^\/api\/v1\/(?:interview\/|career-edu\/|cv-studio\/|ai\/|companies\/[^/]+\/ask|applications\/[^/]+\/(?:ai-screen|rescreen)|jobs\/[^/]+\/ai-screen-batch|onboarding\/[^/]+\/ask)/i;
+const FILTER_LLM_MSG_RE =
+  /\b(?:openai|gemini|anthropic|llm|tts|stt|gpt-|langfuse|no_api_key|no_audio_provider)\b/i;
+const POLITE_LLM_MAINTENANCE_MSG =
+  "Hiện tại chức năng AI đang được bảo trì và nâng cấp để phục vụ bạn tốt hơn. Mong bạn thông cảm và thử lại sau ít phút.";
+
 /**
  * Global NestJS exception filter guaranteeing that internal SQL errors,
- * filesystem paths, environment details, and stack traces never leak to clients.
+ * filesystem paths, environment details, and stack traces never leak to clients,
+ * while automatically logging all 5xx / LLM errors into the Admin Debug Board.
  */
 @Catch()
 export class SanitizedExceptionFilter implements ExceptionFilter {
@@ -198,6 +227,12 @@ export class SanitizedExceptionFilter implements ExceptionFilter {
 
     if (response?.headersSent) return;
 
+    const req = ctx.getRequest<{ method?: string; url?: string }>();
+    const method = typeof req?.method === "string" ? req.method.slice(0, 12) : "";
+    const routePath =
+      typeof req?.url === "string" ? req.url.split("?")[0].slice(0, 180) : "";
+    const isAdminRoute = /^\/api\/v1\/admin(?:\/|$)/i.test(routePath);
+
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const payload = exception.getResponse();
@@ -208,8 +243,33 @@ export class SanitizedExceptionFilter implements ExceptionFilter {
           typeof (payload as { message?: unknown }).message === "string"
             ? (payload as { message: string }).message
             : "Hệ thống đang tạm gián đoạn. Vui lòng thử lại sau.";
+        const isLlm =
+          !isAdminRoute &&
+          (FILTER_LLM_ROUTE_RE.test(routePath) || FILTER_LLM_MSG_RE.test(msg));
+        if (unhandledErrorReporter) {
+          void Promise.resolve(
+            unhandledErrorReporter({
+              source: isLlm ? "LLM_ERROR" : "API_ERROR",
+              severity: status === 503 ? "HIGH" : "CRITICAL",
+              errorCode: `HTTP_${status}`,
+              title: `${method || "REQ"} ${routePath || "/api"} (HTTP ${status})`,
+              message: sanitizeLogMessage(msg),
+              routePath,
+              httpMethod: method || null,
+              httpStatus: status,
+            }),
+          ).catch(() => {});
+        }
+        if (isLlm) {
+          response.status(status).json({
+            statusCode: status,
+            code: "AI_MAINTENANCE",
+            message: POLITE_LLM_MAINTENANCE_MSG,
+          });
+          return;
+        }
         // Never leak raw SQL or internal error details even in 5xx HttpExceptions
-        const safeMsg = /select |insert |update |delete |table |column |sql|enoent|econn|stack|\/home\/|c:\\/i.test(
+        const safeMsg = /select |insert |update |delete |table |column |sql|enoent|econn|stack|\/home\/|c:\\|openai|gemini|anthropic/i.test(
           msg,
         )
           ? "Hệ thống đang tạm gián đoạn. Vui lòng thử lại sau."
@@ -230,11 +290,37 @@ export class SanitizedExceptionFilter implements ExceptionFilter {
       typeof code === "string" && /^[A-Z0-9_]{1,48}$/.test(code)
         ? code
         : "INTERNAL_ERROR";
-    console.error(`[API_ERROR] ${safeCode}`);
+    const errMessage =
+      exception instanceof Error ? sanitizeLogMessage(exception.message).slice(0, 260) : "";
+    console.error(
+      `[API_ERROR] ${safeCode}${method || routePath ? ` ${method} ${routePath}` : ""}${errMessage ? ` :: ${errMessage}` : ""}`,
+    );
+
+    const isLlm =
+      !isAdminRoute &&
+      (FILTER_LLM_ROUTE_RE.test(routePath) || FILTER_LLM_MSG_RE.test(errMessage));
+
+    if (unhandledErrorReporter) {
+      void Promise.resolve(
+        unhandledErrorReporter({
+          source: isLlm ? "LLM_ERROR" : "API_ERROR",
+          severity: /ER_|ECONN|PROTOCOL_CONNECTION/i.test(safeCode) ? "CRITICAL" : "HIGH",
+          errorCode: safeCode,
+          title: `${safeCode} · ${method || "REQ"} ${routePath || "/api"}`,
+          message: errMessage || safeCode,
+          routePath,
+          httpMethod: method || null,
+          httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
+        }),
+      ).catch(() => {});
+    }
 
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-      message: "Đã xảy ra lỗi xử lý tạm thời. Vui lòng thử lại sau.",
+      ...(isLlm ? { code: "AI_MAINTENANCE" } : {}),
+      message: isLlm
+        ? POLITE_LLM_MAINTENANCE_MSG
+        : "Đã xảy ra lỗi xử lý tạm thời. Vui lòng thử lại sau.",
     });
   }
 }

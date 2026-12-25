@@ -21,18 +21,23 @@ test("AUTH-01 enforces password policy and strips sensitive fields", () => {
   assert.throws(() => password("A" + "密".repeat(24) + "!"));
   assert.equal(email(" Person@Example.test "), "person@example.test");
   assert.throws(() => email("not an email"));
-  assert.deepEqual(
-    safeUser({
-      id: "u",
-      username: "name",
-      role: "CANDIDATE",
-      isVerified: false,
-      email: "private",
-      passwordHash: "secret",
-      phone: "private",
-    }),
-    { id: "u", username: "name", role: "CANDIDATE", isVerified: false },
-  );
+  const cleaned = safeUser({
+    id: "u",
+    username: "name",
+    role: "CANDIDATE",
+    isVerified: false,
+    email: "private",
+    passwordHash: "secret",
+    phone: "private",
+  });
+  assert.equal(cleaned.id, "u");
+  assert.equal(cleaned.username, "name");
+  assert.equal(cleaned.role, "CANDIDATE");
+  assert.equal(cleaned.isVerified, false);
+  assert.equal(cleaned.isRootAdmin, false);
+  assert.equal("email" in cleaned, false);
+  assert.equal("passwordHash" in cleaned, false);
+  assert.equal("phone" in cleaned, false);
 });
 test("AUTH-02 signed double-submit tokens reject Unicode and tampering safely", () => {
   assert.equal(equal("é", "a"), false);

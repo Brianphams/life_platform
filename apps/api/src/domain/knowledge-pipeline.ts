@@ -537,9 +537,13 @@ export async function crawlCompanyWebsite(
 function formatMoney(amount: number, currency: string): string {
   if (!Number.isFinite(amount) || amount <= 0) return "";
   if (currency.toUpperCase() === "VND" && amount >= 1_000_000) {
-    return `${Math.round((amount / 1_000_000) * 10) / 10} triệu VND`;
+    const m = Math.round((amount / 1_000_000) * 10) / 10;
+    const [intPart, decPart] = String(m).split(".");
+    const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return `${decPart ? `${grouped},${decPart}` : grouped} triệu VND`;
   }
-  return `${amount.toLocaleString("vi-VN")} ${currency.toUpperCase()}`;
+  const grouped = Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${grouped} ${currency.toUpperCase()}`;
 }
 
 /**

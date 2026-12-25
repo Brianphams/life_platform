@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { accountRequest } from "../lib/account";
 import { formatVnd } from "../lib/format";
+import { DotNumberInput } from "./dot-number-input";
 type Company = { id: string; name: string };
 type Job = {
   id: string;
@@ -75,8 +76,8 @@ export function RecruiterDashboard() {
           .split(",")
           .map((value) => value.trim())
           .filter(Boolean),
-        minSalary: salaryNegotiable ? null : data.minSalary ? Number(data.minSalary) : null,
-        maxSalary: salaryNegotiable ? null : data.maxSalary ? Number(data.maxSalary) : null,
+        minSalary: salaryNegotiable ? null : Number(minSalaryStr) || null,
+        maxSalary: salaryNegotiable ? null : Number(maxSalaryStr) || null,
         status: "ACTIVE",
       });
       form.reset();
@@ -179,15 +180,12 @@ export function RecruiterDashboard() {
                 <div className="form-columns">
                   <label>
                     Lương tối thiểu (VND · để trống nếu thỏa thuận)
-                    <input
+                    <DotNumberInput
                       name="minSalary"
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
                       className="salary-input"
                       placeholder="VD: 20.000.000"
                       value={minSalaryStr}
-                      onChange={(e) => setMinSalaryStr(e.target.value)}
+                      onValueChange={(_num, rawDigits) => setMinSalaryStr(rawDigits)}
                     />
                     {Number(minSalaryStr) > 0 && (
                       <small className="salary-dot-preview">
@@ -197,15 +195,12 @@ export function RecruiterDashboard() {
                   </label>
                   <label>
                     Lương tối đa (VND)
-                    <input
+                    <DotNumberInput
                       name="maxSalary"
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
                       className="salary-input"
                       placeholder="VD: 35.000.000"
                       value={maxSalaryStr}
-                      onChange={(e) => setMaxSalaryStr(e.target.value)}
+                      onValueChange={(_num, rawDigits) => setMaxSalaryStr(rawDigits)}
                     />
                     {Number(maxSalaryStr) > 0 && (
                       <small className="salary-dot-preview">

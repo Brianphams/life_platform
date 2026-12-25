@@ -26,12 +26,17 @@ import {
   validateSmartHandle,
 } from "./content-safety.js";
 import { Database, type Row } from "./database.js";
-import { hasAnyAdminPermission, isSuperAdmin, resolveUserPermissions } from "./rbac.js";
+import { hasAnyAdminPermission, isRootAdmin, isSuperAdmin, resolveUserPermissions } from "./rbac.js";
 import {
   resolveEffectiveStarTier,
   resolveEffectiveVerificationStatus,
 } from "./user-tiers.js";
 import { encryptSecret } from "./security.js";
+import { renderHmbLifeEmailHtml, sendRealEmail } from "./mailer.js";
+import {
+  ensureOAuthAccountsTable,
+  type GoogleVerifiedProfile,
+} from "./google-oauth.js";
 
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -80,11 +85,15 @@ export const safeUser = (user: Row) => {
     adminPermissions: resolveUserPermissions(user),
     hasAdminAccess: hasAnyAdminPermission(user),
     isSuperAdmin: isSuperAdmin(user),
+    isRootAdmin: isRootAdmin(user),
     isVerified: verificationStatus === "FULL_VERIFIED",
     verificationStatus,
     starTier: resolveEffectiveStarTier(user),
     starTierMode: String(user.starTierMode || "AUTO").toUpperCase(),
     canCreateCompany: Boolean(user.canCreateCompany) || user.role === "ADMIN",
+    createdAt: user.createdAt || null,
+    falseReportStrikes: Number(user.falseReportStrikes || 0),
+    reportMutedUntil: user.reportMutedUntil || null,
   };
 };
 export interface Session {
@@ -546,6 +555,159 @@ export class Identity {
           }),
         ],
       );
+    });
+    const origin = new URL(process.env.APP_URL || "http://localhost:3000").origin;
+    const ctaUrl =
+      purpose === "VERIFY"
+        ? `${origin}/auth/verify-email?token=${encodeURIComponent(token)}`
+        : `${origin}/auth/reset-password?token=${encodeURIComponent(token)}`;
+    const rendered = renderHmbLifeEmailHtml({
+      eyebrow: purpose === "VERIFY" ? "Xác thực tài khoản" : "Khôi phục mật khẩu",
+      heading:
+        purpose === "VERIFY"
+          ? "Xác nhận địa chỉ email trên HMB Life"
+          : "Đặt lại mật khẩu HMB Life",
+      intro:
+        purpose === "VERIFY"
+          ? "Nhấn nút bên dưới để hoàn tất xác minh địa chỉ email của bạn trên HMB Life."
+          : "Nhấn nút bên dưới để tạo mật khẩu mới cho tài khoản HMB Life của bạn (liên kết có hiệu lực trong 60 phút).",
+      ctaLabel: purpose === "VERIFY" ? "Xác minh email ngay" : "Đặt lại mật khẩu",
+      ctaUrl,
+    });
+    await sendRealEmail(this.db, {
+      to: address,
+      subject:
+        purpose === "VERIFY"
+          ? "[HMB Life] Xác minh địa chỉ email của bạn"
+          : "[HMB Life] Hướng dẫn đặt lại mật khẩu",
+      html: rendered.html,
+      text: rendered.text,
+      template: purpose,
+    }).catch(() => {});
+  }
+  async markEmailVerified(address: string) {
+    const clean = email(address);
+    const user = await this.db.record("users", { email: clean });
+    if (!user || user.deletedAt || user.suspendedAt) {
+      throw new BadRequestException("Tài khoản không tồn tại hoặc đang bị tạm khóa.");
+    }
+    const nextStatus =
+      resolveEffectiveVerificationStatus(user) === "FULL_VERIFIED"
+        ? "FULL_VERIFIED"
+        : "EMAIL_VERIFIED";
+    await this.db.write(
+      "users",
+      {
+        verificationStatus: nextStatus,
+        isVerified: nextStatus === "FULL_VERIFIED",
+      },
+      { id: user.id },
+    );
+    return { ok: true, verificationStatus: nextStatus };
+  }
+  async loginByVerifiedEmail(address: string): Promise<Session> {
+    const clean = email(address);
+    const user = await this.db.record("users", { email: clean });
+    if (!user || user.deletedAt || user.suspendedAt) {
+      throw new UnauthorizedException("Tài khoản không tồn tại hoặc đang bị tạm khóa.");
+    }
+    if (resolveEffectiveVerificationStatus(user) === "UNVERIFIED") {
+      await this.db
+        .write("users", { verificationStatus: "EMAIL_VERIFIED" }, { id: user.id })
+        .catch(() => {});
+      user.verificationStatus = "EMAIL_VERIFIED";
+    }
+    return this.issue(this.db, user);
+  }
+  async resetPasswordByVerifiedEmail(address: string, nextPassword: unknown) {
+    const clean = email(address);
+    const nextHash = await hash(password(nextPassword), 12);
+    await this.db.transaction(async (db) => {
+      const user = await db.record("users", { email: clean }, true);
+      if (!user || user.deletedAt) {
+        throw new BadRequestException("Không tìm thấy tài khoản tương ứng.");
+      }
+      await db.write("users", { passwordHash: nextHash }, { id: user.id });
+      await db.run(
+        "UPDATE auth_sessions SET revoked_at=UTC_TIMESTAMP(3) WHERE user_id=? AND revoked_at IS NULL",
+        [user.id],
+      );
+    });
+  }
+  async loginWithGoogle(profile: GoogleVerifiedProfile): Promise<Session> {
+    await ensureOAuthAccountsTable(this.db);
+    const cleanEmail = email(profile.email);
+    const cleanName = stripInvisible(profile.name || cleanEmail.split("@")[0])
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 80) || "Thành viên HMB Life";
+
+    return this.db.transaction(async (db) => {
+      // 1. Existing linked Google account
+      const linked = await db.one(
+        "SELECT user_id AS userId FROM oauth_accounts WHERE provider='google' AND provider_account_id=? LIMIT 1",
+        [profile.sub],
+      );
+      if (linked?.userId) {
+        const existingUser = await db.record("users", { id: linked.userId });
+        if (!existingUser || existingUser.deletedAt || existingUser.suspendedAt) {
+          throw new UnauthorizedException("Tài khoản không khả dụng hoặc đang bị tạm khóa.");
+        }
+        await db
+          .run(
+            "UPDATE oauth_accounts SET email=?, avatar_url=?, updated_at=UTC_TIMESTAMP(3) WHERE provider='google' AND provider_account_id=?",
+            [cleanEmail, profile.picture, profile.sub],
+          )
+          .catch(() => {});
+        return this.issue(db, existingUser);
+      }
+
+      // 2. Existing user matching verified Google email -> safe auto-link
+      const byEmail = await db.record("users", { email: cleanEmail });
+      if (byEmail) {
+        if (byEmail.deletedAt || byEmail.suspendedAt) {
+          throw new UnauthorizedException("Tài khoản không khả dụng hoặc đang bị tạm khóa.");
+        }
+        await db.run(
+          `INSERT IGNORE INTO oauth_accounts (id, user_id, provider, provider_account_id, email, avatar_url, created_at, updated_at)
+           VALUES (?, ?, 'google', ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`,
+          [randomUUID(), byEmail.id, profile.sub, cleanEmail, profile.picture],
+        );
+        if (resolveEffectiveVerificationStatus(byEmail) === "UNVERIFIED") {
+          await db.write("users", { verificationStatus: "EMAIL_VERIFIED" }, { id: byEmail.id });
+          byEmail.verificationStatus = "EMAIL_VERIFIED";
+        }
+        return this.issue(db, byEmail);
+      }
+
+      // 3. First-time Google user -> provision account + profile + verified email
+      const handle = await this.allocateUniqueHandle(db, undefined, cleanName, cleanEmail);
+      const randomSecretHash = await hash(`G!${randomBytes(24).toString("base64url")}9A`, 10);
+      const created = await db.write("users", {
+        email: cleanEmail,
+        passwordHash: randomSecretHash,
+        username: handle,
+        role: "USER",
+        verificationStatus: "EMAIL_VERIFIED",
+      });
+      await db.write("user_profiles", {
+        userId: created.id,
+        fullName: cleanName,
+        avatarUrl: profile.picture,
+        publicSlug: handle,
+      });
+      await db
+        .run(
+          "INSERT IGNORE INTO privacy_settings(user_id, profile_visibility, allow_messages, show_connections) VALUES(?, 'PUBLIC', 'EVERYONE', 1)",
+          [created.id],
+        )
+        .catch(() => {});
+      await db.run(
+        `INSERT INTO oauth_accounts (id, user_id, provider, provider_account_id, email, avatar_url, created_at, updated_at)
+         VALUES (?, ?, 'google', ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))`,
+        [randomUUID(), created.id, profile.sub, cleanEmail, profile.picture],
+      );
+      return this.issue(db, created);
     });
   }
   async consumeToken(

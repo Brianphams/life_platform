@@ -825,34 +825,6 @@
     grid-template-columns: 1fr;
     min-height: auto;
   }
-  .adm-sidebar {
-    position: static;
-    height: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 10px 14px;
-  }
-  .adm-sidebar-top,
-  .adm-nav-heading {
-    display: none;
-  }
-  .adm-nav-groups {
-    flex-direction: row;
-    gap: 4px;
-    overflow-x: auto;
-  }
-  .adm-nav-group {
-    flex-direction: row;
-    gap: 4px;
-  }
-  .adm-nav-item {
-    width: auto;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .adm-main {
-    padding: 16px 14px 40px;
-  }
   .adm-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1148,6 +1120,497 @@
   .company-rag-form {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   Company Workspace — Submitted CVs Tab & Split-Pane Live CV Inspector
+   ========================================================================== */
+.ws-cv-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ws-cv-kpi-card {
+  padding: 14px 16px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ws-cv-kpi-card span {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.ws-cv-kpi-card strong {
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.ws-cv-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ws-cv-search-wrap {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--muted);
+}
+
+.ws-cv-search-wrap input {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  width: 100%;
+  outline: none;
+}
+
+.ws-cv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-cv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.ws-cv-row:hover {
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+.ws-cv-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ws-cv-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-cv-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ws-cv-name {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.ws-cv-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.ws-cv-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ws-cv-job-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ws-cv-file-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ws-cv-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.ws-cv-file-chip.is-file {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  color: var(--accent);
+}
+
+.ws-cv-file-chip.is-info {
+  background: rgba(14, 165, 233, 0.1);
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  color: #0284c7;
+}
+
+.ws-cv-file-chip.is-warn {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #dc2626;
+}
+
+.ws-cv-headline {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ws-cv-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Split-Pane Interactive CV Viewer Modal (Expanded Executive Reading Mode) */
+.ws-cv-modal {
+  width: min(1560px, 98vw);
+  height: min(95vh, 980px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.45);
+}
+
+.ws-cv-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.ws-cv-modal-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.ws-cv-modal-head p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ws-cv-modal-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+.ws-cv-modal-grid.is-pdf-expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ws-cv-modal-grid.is-pdf-expanded .ws-cv-modal-left {
+  display: none;
+}
+
+.ws-cv-modal-left {
+  border-right: 1px solid var(--line);
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+}
+
+.ws-cv-detail-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.ws-cv-detail-box h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ws-cv-info-rows {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ws-cv-modal-right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--canvas);
+}
+
+.ws-cv-viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.ws-cv-viewer-fname {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ws-cv-viewer-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.ws-cv-viewer-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 11px !important;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ws-cv-viewer-tabs button.is-active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.ws-cv-pdf-iframe {
+  width: 100%;
+  flex: 1;
+  min-height: 540px;
+  border: 0;
+  background: #334155;
+}
+
+.ws-cv-text-viewer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+}
+
+.ws-cv-text-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.ws-cv-empty-viewer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.ws-cv-empty-viewer h4 {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Admin — User AI Bonus Credits Modal
+   ========================================================================== */
+.adm-ai-credits-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--canvas));
+}
+
+.adm-ai-credits-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.adm-ai-credits-kpi-row {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.adm-ai-credits-kpi-row small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.adm-ai-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-ai-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 13px !important;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.adm-ai-quick-pill:hover:not(:disabled) {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.adm-ai-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.adm-ai-usage-cell {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.adm-ai-ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-ai-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 12.5px;
+}
+
+@media (max-width: 960px) {
+  .ws-cv-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ws-cv-modal-grid {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .ws-cv-modal-left {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-y: visible;
+  }
+  .ws-cv-pdf-iframe {
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ws-cv-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ws-cv-row-actions {
+    justify-content: flex-end;
+  }
+  .adm-ai-usage-grid {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -937,7 +937,7 @@ export function SearchPage() {
                     <header className="fb-search-section-head">
                       <h2>
                         <Briefcase size={19} weight="fill" /> Việc làm{" "}
-                        <span>({counts.jobs})</span>
+                        <span>({formatDotNumber(counts.jobs)})</span>
                       </h2>
                       <button
                         type="button"
@@ -1064,7 +1064,7 @@ export function SearchPage() {
                 <header className="fb-search-section-head">
                   <h2>
                     <Briefcase size={19} weight="fill" /> Việc làm{" "}
-                    <span>({counts.jobs})</span>
+                    <span>({formatDotNumber(counts.jobs)})</span>
                   </h2>
                 </header>
                 {jobs.length ? (

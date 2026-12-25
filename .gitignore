@@ -55,5 +55,8 @@ DESIGN.md
 System Architecture.md
 project overview.md
 *.pdf
+!apps/web/public/demo/*.pdf
+!apps/web/public/edu-decks/*.pdf
 *.docx
 *.drawio
+tests/security-fixtures/

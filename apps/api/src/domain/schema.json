@@ -130,6 +130,27 @@
         "nullable": false,
         "default": "false",
         "values": null
+      },
+      "isRootAdmin": {
+        "column": "is_root_admin",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "falseReportStrikes": {
+        "column": "false_report_strikes",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "reportMutedUntil": {
+        "column": "report_muted_until",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
       }
     },
     "primary": [
@@ -912,6 +933,102 @@
         "nullable": true,
         "default": null,
         "values": null
+      },
+      "ownerName": {
+        "column": "owner_name",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "directorName": {
+        "column": "director_name",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "contactPhone": {
+        "column": "contact_phone",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "domainId": {
+        "column": "domain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "subdomainId": {
+        "column": "subdomain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "verificationTier": {
+        "column": "verification_tier",
+        "type": "String",
+        "nullable": false,
+        "default": "INSTANT",
+        "values": [
+          "INSTANT",
+          "TRUSTED_RECRUITER",
+          "DOMAIN_VERIFIED",
+          "BUSINESS_VERIFIED"
+        ]
+      },
+      "verifiedDomain": {
+        "column": "verified_domain",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "domainOtpHash": {
+        "column": "domain_otp_hash",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "domainOtpEmail": {
+        "column": "domain_otp_email",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "domainOtpExpiresAt": {
+        "column": "domain_otp_expires_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "domainOtpAttempts": {
+        "column": "domain_otp_attempts",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "maxActiveJobs": {
+        "column": "max_active_jobs",
+        "type": "Int",
+        "nullable": false,
+        "default": "2",
+        "values": null
+      },
+      "aiTestPrivilegeBlocked": {
+        "column": "ai_test_privilege_blocked",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
       }
     },
     "primary": [
@@ -1122,6 +1239,55 @@
         "nullable": true,
         "default": null,
         "values": null
+      },
+      "domainId": {
+        "column": "domain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "subdomainId": {
+        "column": "subdomain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "authenticityScore": {
+        "column": "authenticity_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "50",
+        "values": null
+      },
+      "softWarningNote": {
+        "column": "soft_warning_note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "scamConfirmed": {
+        "column": "scam_confirmed",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "mediaUrls": {
+        "column": "media_urls",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "isUrgent": {
+        "column": "is_urgent",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
       }
     },
     "primary": [
@@ -1240,7 +1406,7 @@
       "cvFileId": {
         "column": "cv_file_id",
         "type": "String",
-        "nullable": false,
+        "nullable": true,
         "default": null,
         "values": null
       },
@@ -1304,6 +1470,38 @@
       },
       "rejectionReason": {
         "column": "rejection_reason",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "applicationMode": {
+        "column": "application_mode",
+        "type": "String",
+        "nullable": false,
+        "default": "CV_AND_INFO",
+        "values": [
+          "CV_ONLY",
+          "INFO_ONLY",
+          "CV_AND_INFO"
+        ]
+      },
+      "candidateSnapshot": {
+        "column": "candidate_snapshot",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "cvAccessRevoked": {
+        "column": "cv_access_revoked",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "jobScamNotice": {
+        "column": "job_scam_notice",
         "type": "String",
         "nullable": true,
         "default": null,
@@ -1419,6 +1617,34 @@
         "column": "processing_time_ms",
         "type": "Int",
         "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "interviewQuestions": {
+        "column": "interview_questions",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "recommendation": {
+        "column": "recommendation",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "promptInjectionFlag": {
+        "column": "prompt_injection_flag",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "false",
+        "values": null
+      },
+      "inputHash": {
+        "column": "input_hash",
+        "type": "String",
+        "nullable": true,
         "default": null,
         "values": null
       }
@@ -2438,6 +2664,20 @@
         "type": "DateTime",
         "nullable": false,
         "default": "now",
+        "values": null
+      },
+      "reporterWeight": {
+        "column": "reporter_weight",
+        "type": "Float",
+        "nullable": false,
+        "default": "1",
+        "values": null
+      },
+      "reporterIpHash": {
+        "column": "reporter_ip_hash",
+        "type": "String",
+        "nullable": true,
+        "default": null,
         "values": null
       }
     },
@@ -3713,6 +3953,13 @@
         "nullable": false,
         "default": "updated",
         "values": null
+      },
+      "frozenVnd": {
+        "column": "frozen_vnd",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
       }
     },
     "primary": [
@@ -4446,6 +4693,113 @@
         "nullable": false,
         "default": "now",
         "values": null
+      },
+      "domainId": {
+        "column": "domain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "subdomainId": {
+        "column": "subdomain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "testId": {
+        "column": "test_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "sourceType": {
+        "column": "source_type",
+        "type": "String",
+        "nullable": false,
+        "default": "ADMIN_OFFICIAL",
+        "values": [
+          "ADMIN_OFFICIAL",
+          "COMPANY_CUSTOM"
+        ]
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "moderationStatus": {
+        "column": "moderation_status",
+        "type": "String",
+        "nullable": false,
+        "default": "APPROVED",
+        "values": [
+          "APPROVED",
+          "PENDING_REVIEW",
+          "REJECTED",
+          "FLAGGED_REVIEW",
+          "QUARANTINED"
+        ]
+      },
+      "version": {
+        "column": "version",
+        "type": "Int",
+        "nullable": false,
+        "default": "1",
+        "values": null
+      },
+      "reportCount": {
+        "column": "report_count",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "guardrailHits": {
+        "column": "guardrail_hits",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "createdBy": {
+        "column": "created_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "questionFormat": {
+        "column": "question_format",
+        "type": "String",
+        "nullable": false,
+        "default": "ESSAY",
+        "values": null
+      },
+      "mcqOptions": {
+        "column": "mcq_options",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "mcqCorrectOptions": {
+        "column": "mcq_correct_options",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "mcqExplanation": {
+        "column": "mcq_explanation",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
       }
     },
     "primary": [
@@ -4553,6 +4907,44 @@
         "type": "DateTime",
         "nullable": false,
         "default": "now",
+        "values": null
+      },
+      "sessionMode": {
+        "column": "session_mode",
+        "type": "String",
+        "nullable": false,
+        "default": "PRACTICE",
+        "values": [
+          "PRACTICE",
+          "TEST_MODE"
+        ]
+      },
+      "testId": {
+        "column": "test_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "expiresAt": {
+        "column": "expires_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "guardrailFlags": {
+        "column": "guardrail_flags",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "revokedAt": {
+        "column": "revoked_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
         "values": null
       }
     },
@@ -4697,6 +5089,41 @@
         "type": "DateTime",
         "nullable": false,
         "default": "now",
+        "values": null
+      },
+      "questionFormat": {
+        "column": "question_format",
+        "type": "String",
+        "nullable": false,
+        "default": "ESSAY",
+        "values": null
+      },
+      "mcqOptions": {
+        "column": "mcq_options",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "mcqCorrectOptions": {
+        "column": "mcq_correct_options",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "mcqExplanation": {
+        "column": "mcq_explanation",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "selectedOptions": {
+        "column": "selected_options",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
         "values": null
       }
     },
@@ -5702,5 +6129,541 @@
         "values": null
       }
     }
+  },
+  "career_domains": {
+    "model": "CareerDomain",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "code": {
+        "column": "code",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "shortLabel": {
+        "column": "short_label",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "sortOrder": {
+        "column": "sort_order",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "isActive": {
+        "column": "is_active",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "career_subdomains": {
+    "model": "CareerSubdomain",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "domainId": {
+        "column": "domain_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "code": {
+        "column": "code",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "name": {
+        "column": "name",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "sortOrder": {
+        "column": "sort_order",
+        "type": "Int",
+        "nullable": false,
+        "default": "0",
+        "values": null
+      },
+      "isActive": {
+        "column": "is_active",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "ai_practice_tests": {
+    "model": "AiPracticeTest",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "title": {
+        "column": "title",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "domainId": {
+        "column": "domain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "subdomainId": {
+        "column": "subdomain_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "industry": {
+        "column": "industry",
+        "type": "String",
+        "nullable": false,
+        "default": "TECH_PRODUCT",
+        "values": null
+      },
+      "level": {
+        "column": "level",
+        "type": "String",
+        "nullable": false,
+        "default": "MID",
+        "values": [
+          "FRESHER",
+          "JUNIOR",
+          "MID",
+          "SENIOR",
+          "MANAGER"
+        ]
+      },
+      "durationMinutes": {
+        "column": "duration_minutes",
+        "type": "Int",
+        "nullable": false,
+        "default": "20",
+        "values": null
+      },
+      "passScore": {
+        "column": "pass_score",
+        "type": "Int",
+        "nullable": false,
+        "default": "70",
+        "values": null
+      },
+      "questionLimit": {
+        "column": "question_limit",
+        "type": "Int",
+        "nullable": false,
+        "default": "5",
+        "values": null
+      },
+      "sourceType": {
+        "column": "source_type",
+        "type": "String",
+        "nullable": false,
+        "default": "ADMIN_OFFICIAL",
+        "values": [
+          "ADMIN_OFFICIAL",
+          "COMPANY_CUSTOM"
+        ]
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "visibility": {
+        "column": "visibility",
+        "type": "String",
+        "nullable": false,
+        "default": "PUBLIC",
+        "values": [
+          "PUBLIC",
+          "COMPANY_APPLICANTS_ONLY"
+        ]
+      },
+      "moderationStatus": {
+        "column": "moderation_status",
+        "type": "String",
+        "nullable": false,
+        "default": "APPROVED",
+        "values": [
+          "APPROVED",
+          "PENDING_REVIEW",
+          "REJECTED",
+          "FLAGGED_REVIEW",
+          "ARCHIVED"
+        ]
+      },
+      "version": {
+        "column": "version",
+        "type": "Int",
+        "nullable": false,
+        "default": "1",
+        "values": null
+      },
+      "isActive": {
+        "column": "is_active",
+        "type": "Boolean",
+        "nullable": false,
+        "default": "true",
+        "values": null
+      },
+      "createdBy": {
+        "column": "created_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "updatedAt": {
+        "column": "updated_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      },
+      "testFormat": {
+        "column": "test_format",
+        "type": "String",
+        "nullable": false,
+        "default": "ESSAY",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "scam_blocklist": {
+    "model": "ScamBlocklist",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "kind": {
+        "column": "kind",
+        "type": "String",
+        "nullable": false,
+        "default": "KEYWORD",
+        "values": [
+          "TAX_CODE",
+          "EMAIL_DOMAIN",
+          "PHONE",
+          "JD_HASH",
+          "KEYWORD"
+        ]
+      },
+      "value": {
+        "column": "value",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "reason": {
+        "column": "reason",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "sourceCompanyId": {
+        "column": "source_company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdBy": {
+        "column": "created_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "job_incident_claims": {
+    "model": "JobIncidentClaim",
+    "fields": {
+      "id": {
+        "column": "id",
+        "type": "String",
+        "nullable": false,
+        "default": "uuid",
+        "values": null
+      },
+      "jobId": {
+        "column": "job_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "companyId": {
+        "column": "company_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "claimantUserId": {
+        "column": "claimant_user_id",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "applicationId": {
+        "column": "application_id",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "impactLevel": {
+        "column": "impact_level",
+        "type": "String",
+        "nullable": false,
+        "default": "INFO_EXPOSED",
+        "values": [
+          "INFO_EXPOSED",
+          "FINANCIAL_LOSS"
+        ]
+      },
+      "description": {
+        "column": "description",
+        "type": "String",
+        "nullable": false,
+        "default": null,
+        "values": null
+      },
+      "evidenceUrls": {
+        "column": "evidence_urls",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "collusionFlags": {
+        "column": "collusion_flags",
+        "type": "Json",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "status": {
+        "column": "status",
+        "type": "String",
+        "nullable": false,
+        "default": "PENDING",
+        "values": [
+          "PENDING",
+          "VERIFIED",
+          "REJECTED",
+          "RESOLVED"
+        ]
+      },
+      "goodwillGranted": {
+        "column": "goodwill_granted",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "resolutionNote": {
+        "column": "resolution_note",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "resolvedBy": {
+        "column": "resolved_by",
+        "type": "String",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "resolvedAt": {
+        "column": "resolved_at",
+        "type": "DateTime",
+        "nullable": true,
+        "default": null,
+        "values": null
+      },
+      "createdAt": {
+        "column": "created_at",
+        "type": "DateTime",
+        "nullable": false,
+        "default": "now",
+        "values": null
+      }
+    },
+    "primary": [
+      "id"
+    ]
+  },
+  "auth_otp_codes": {
+    "model": "AuthOtpCode",
+    "fields": {
+      "id": { "column": "id", "type": "String", "nullable": false, "default": "uuid", "values": null },
+      "userId": { "column": "user_id", "type": "String", "nullable": true, "default": null, "values": null },
+      "targetEmail": { "column": "target_email", "type": "String", "nullable": false, "default": null, "values": null },
+      "purpose": { "column": "purpose", "type": "String", "nullable": false, "default": null, "values": null },
+      "codeHash": { "column": "code_hash", "type": "String", "nullable": false, "default": null, "values": null },
+      "attempts": { "column": "attempts", "type": "Int", "nullable": false, "default": "0", "values": null },
+      "maxAttempts": { "column": "max_attempts", "type": "Int", "nullable": false, "default": "5", "values": null },
+      "ipAddress": { "column": "ip_address", "type": "String", "nullable": true, "default": null, "values": null },
+      "expiresAt": { "column": "expires_at", "type": "DateTime", "nullable": false, "default": null, "values": null },
+      "consumedAt": { "column": "consumed_at", "type": "DateTime", "nullable": true, "default": null, "values": null },
+      "createdAt": { "column": "created_at", "type": "DateTime", "nullable": false, "default": "now", "values": null }
+    },
+    "primary": ["id"]
+  },
+  "oauth_accounts": {
+    "model": "OAuthAccount",
+    "fields": {
+      "id": { "column": "id", "type": "String", "nullable": false, "default": "uuid", "values": null },
+      "userId": { "column": "user_id", "type": "String", "nullable": false, "default": null, "values": null },
+      "provider": { "column": "provider", "type": "String", "nullable": false, "default": null, "values": null },
+      "providerAccountId": { "column": "provider_account_id", "type": "String", "nullable": false, "default": null, "values": null },
+      "email": { "column": "email", "type": "String", "nullable": true, "default": null, "values": null },
+      "avatarUrl": { "column": "avatar_url", "type": "String", "nullable": true, "default": null, "values": null },
+      "createdAt": { "column": "created_at", "type": "DateTime", "nullable": false, "default": "now", "values": null },
+      "updatedAt": { "column": "updated_at", "type": "DateTime", "nullable": false, "default": "updated", "values": null }
+    },
+    "primary": ["id"]
+  },
+  "notification_preferences": {
+    "model": "NotificationPreference",
+    "fields": {
+      "userId": { "column": "user_id", "type": "String", "nullable": false, "default": null, "values": null },
+      "applicationUpdates": { "column": "application_updates", "type": "Boolean", "nullable": false, "default": "true", "values": null },
+      "orgApprovals": { "column": "org_approvals", "type": "Boolean", "nullable": false, "default": "true", "values": null },
+      "networkInvites": { "column": "network_invites", "type": "Boolean", "nullable": false, "default": "true", "values": null },
+      "aiPracticeReminders": { "column": "ai_practice_reminders", "type": "Boolean", "nullable": false, "default": "false", "values": null },
+      "emailDigest": { "column": "email_digest", "type": "Boolean", "nullable": false, "default": "true", "values": null },
+      "updatedAt": { "column": "updated_at", "type": "DateTime", "nullable": false, "default": "updated", "values": null }
+    },
+    "primary": ["userId"]
   }
 }

@@ -1705,7 +1705,7 @@ export default function CvEditor() {
 
       {startOpen && (
         <StartModal
-          canClose={list.length > 0 || hasContent(doc)}
+          canClose
           onClose={() => setStartOpen(false)}
           onCreate={async (templateId, start, roleId) => {
             setBusy(true);
@@ -1864,14 +1864,12 @@ function StartModal({
     <Modal
       title="Tạo CV mới"
       wide
-      onClose={canClose ? onClose : () => undefined}
+      onClose={onClose}
       footer={
         <>
-          {canClose && (
-            <button type="button" className="cvx-btn cvx-btn-ghost" onClick={onClose}>
-              Hủy
-            </button>
-          )}
+          <button type="button" className="cvx-btn cvx-btn-ghost" onClick={onClose}>
+            {canClose ? "Đóng" : "Để sau"}
+          </button>
           <button type="button" className="cvx-btn cvx-btn-primary" disabled={busy} onClick={() => onCreate(templateId, start, roleId)}>
             {busy ? "Đang tạo…" : "Bắt đầu"}
           </button>

@@ -136,7 +136,7 @@ export class ToolsController {
     const handleLike = `%${escaped.replace(/^@+/, "").toLowerCase()}%`;
 
     const jobsWhere =
-      "j.status='ACTIVE' AND (j.expires_at IS NULL OR j.expires_at>UTC_TIMESTAMP(3)) AND (j.title LIKE ? OR j.description LIKE ? OR j.location LIKE ? OR j.category LIKE ? OR c.name LIKE ?)";
+      "j.status='ACTIVE' AND COALESCE(j.scam_confirmed,0)=0 AND (j.expires_at IS NULL OR j.expires_at>UTC_TIMESTAMP(3)) AND (j.title LIKE ? OR j.description LIKE ? OR j.location LIKE ? OR j.category LIKE ? OR c.name LIKE ?)";
     const jobsArgs = [like, like, like, like, like];
 
     const companiesWhere =
@@ -256,7 +256,7 @@ export class ToolsController {
           const rows = await this.db.all(
             `SELECT c.id, c.name, c.slug, c.industry, c.org_type, c.description, c.website,
                     c.logo_url, c.cover_url, c.address, c.address AS location, c.is_verified, c.size_range,
-                    (SELECT COUNT(*) FROM jobs j WHERE j.company_id=c.id AND j.status='ACTIVE' AND (j.expires_at IS NULL OR j.expires_at>UTC_TIMESTAMP(3))) AS open_jobs_count,
+                    (SELECT COUNT(*) FROM jobs j WHERE j.company_id=c.id AND j.status='ACTIVE' AND COALESCE(j.scam_confirmed,0)=0 AND (j.expires_at IS NULL OR j.expires_at>UTC_TIMESTAMP(3))) AS open_jobs_count,
                     (SELECT COUNT(*) FROM company_followers f WHERE f.company_id=c.id) AS follower_count
              FROM companies c
              WHERE ${companiesWhere}
@@ -609,11 +609,14 @@ export class ToolsController {
         "Tối đa 10 từ khóa, mỗi từ khóa không quá 60 ký tự.",
       );
     const taskId = randomUUID();
-    await this.db.write("task_queue", {
-      id: taskId,
-      kind: "CRAWL",
-      payload: { keywords: keywords.map((item: string) => item.trim()) },
-    });
+    await this.db.run(
+      "INSERT INTO task_queue(id,kind,payload) VALUES(?,?,?)",
+      [
+        taskId,
+        "CRAWL",
+        JSON.stringify({ keywords: keywords.map((item: string) => item.trim()) }),
+      ],
+    );
     return { taskId, status: "queued" };
   }
   @Get("users/me/goals") async goals(@Req() request: Request) {

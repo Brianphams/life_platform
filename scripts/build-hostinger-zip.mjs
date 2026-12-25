@@ -132,10 +132,11 @@ function writePosixZip(entries, outPath) {
 }
 
 const FORBIDDEN_NAME_RE =
-  /(?:^|\/)(?:\.env(?:\.(?!hostinger\.example$)[^/]+)?|\.git|\.local|node_modules|runtime-storage|dist-hostinger|ai-config\.json|ADMIN_FIRST_LOGIN[^/]*|[^/]*\.(?:map|pem|key|p12|pfx|log|tsbuildinfo)|Dockerfile|vercel\.json|AGENTS\.md|DESIGN\.md)$/i;
+  /(?:^|\/)(?:\.env(?:\.(?!hostinger\.example$)[^/]+)?|\.git|\.local|node_modules|runtime-storage|dist-hostinger|security-fixtures|redteam-[^/]*|ai-config\.json|ADMIN_FIRST_LOGIN[^/]*|[^/]*\.(?:map|pem|key|p12|pfx|log|tsbuildinfo)|Dockerfile|vercel\.json|AGENTS\.md|DESIGN\.md)$/i;
 
 const SECRET_PATTERNS = [
   { label: "OpenAI API Key", re: /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{24,}\b/ },
+  { label: "Langfuse Secret Key", re: /\bsk-lf-[A-Za-z0-9_-]{20,}\b/ },
   { label: "Google/Gemini API Key", re: /\bAIza[0-9A-Za-z_-]{30,}\b/ },
   { label: "GitHub Token", re: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b/ },
   { label: "Private Key Material", re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },

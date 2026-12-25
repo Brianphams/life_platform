@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,11 +20,31 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { accountAudioRequest, accountRequest } from "../lib/account";
+import { formatDotNumber } from "../lib/format";
 import {
   VoiceRecorder,
   type VoiceMetaPayload,
   type VoiceMetricsData,
 } from "./voice-recorder";
+import {
+  DEFAULT_COMPANION_STATE,
+  DEFAULT_STYLE_PACKS,
+  playCompanionSound,
+  type CoachPersona,
+  type CompanionMood,
+  type CompanionState,
+  type MascotStylePackConfig,
+  type UserUsageSummary,
+} from "../lib/ai-companion";
+import {
+  AiCompanionStage,
+  type CompanionRewardToast,
+} from "./ai-companion-stage";
+import { AiVideoCallStage } from "./ai-video-call-stage";
+import {
+  PipelinedSpeechPlayer,
+  prefetchInterviewTts,
+} from "../lib/tts-pipeline";
 
 type CatalogIndustry = {
   code: string;
@@ -182,25 +202,25 @@ function discoverVietnameseBrowserVoices(): BrowserViVoiceOption[] {
     let label = `Giọng Việt máy (${name.replace(/\s*-\s*Vietnamese.*$/i, "").trim()})`;
     let isNeural = false;
     let priority = 30;
-    if (/hoaimy/i.test(lower)) {
-      label = "Giọng Nữ Việt tự nhiên (Hoài My)";
-      isNeural = true;
-      priority = 100;
-    } else if (/namminh/i.test(lower)) {
+    if (/namminh/i.test(lower)) {
       label = "Giọng Nam Việt tự nhiên (Nam Minh)";
       isNeural = true;
-      priority = 95;
+      priority = 110;
     } else if (/google\s*ti[eế]ng\s*vi[eệ]t|google.*viet/i.test(lower)) {
       label = "Giọng Việt tự nhiên (Google Tiếng Việt)";
       isNeural = true;
       priority = 85;
-    } else if (/natural|online|neural/i.test(lower)) {
+    } else if (/natural|online|neural/i.test(lower) && !/hoaimy/i.test(lower)) {
       label = `Giọng Việt tự nhiên (${name.replace(/\s*-\s*Vietnamese.*$/i, "").trim()})`;
       isNeural = true;
       priority = 80;
+    } else if (/hoaimy/i.test(lower)) {
+      label = "Giọng Việt trình duyệt (dự phòng)";
+      isNeural = true;
+      priority = 40;
     } else if (/linh|an\b|my\b/i.test(lower)) {
       label = `Giọng Việt hệ thống (${name.replace(/\s*-\s*Vietnamese.*$/i, "").trim()})`;
-      priority = 50;
+      priority = 30;
     }
     return {
       id: `browser:${v.voiceURI}`,
@@ -229,6 +249,13 @@ export function MockInterviewStudio({
   resumeTarget,
   onClearResumeTarget,
   onJumpToEduCourse,
+  companion: propCompanion,
+  stylePacks: propStylePacks,
+  usageSummary,
+  onToggleSound,
+  onSelectPersona,
+  onCompanionSync,
+  onRefreshUsage,
 }: {
   industries: CatalogIndustry[];
   levels: CatalogLevel[];
@@ -237,7 +264,83 @@ export function MockInterviewStudio({
   resumeTarget?: { sessionId: string; turnId: string; badgeAwarded?: boolean } | null;
   onClearResumeTarget?: () => void;
   onJumpToEduCourse: (courseId: string, sessionId: string, turnId: string) => void;
+  companion?: CompanionState;
+  stylePacks?: Record<CoachPersona, MascotStylePackConfig>;
+  usageSummary?: UserUsageSummary | null;
+  onToggleSound?: () => void;
+  onSelectPersona?: (next: CoachPersona) => void;
+  onCompanionSync?: (next: CompanionState) => void;
+  onRefreshUsage?: () => void;
 }) {
+  const [localCompanion, setLocalCompanion] = useState<CompanionState>(
+    propCompanion || DEFAULT_COMPANION_STATE,
+  );
+  const [localStylePacks, setLocalStylePacks] = useState<
+    Record<CoachPersona, MascotStylePackConfig>
+  >(propStylePacks || DEFAULT_STYLE_PACKS);
+  const companion = propCompanion || localCompanion;
+  const stylePacks = propStylePacks || localStylePacks;
+  const [isMicListening, setIsMicListening] = useState(false);
+  const [micPonderPhase, setMicPonderPhase] = useState(false);
+  const [micEnergy, setMicEnergy] = useState(0);
+  const [mouthLevel, setMouthLevel] = useState(0);
+  const [jawOpen, setJawOpen] = useState(0);
+  const [mouthWidth, setMouthWidth] = useState(0);
+  const [wordProgress, setWordProgress] = useState(1);
+  const [ttfaLabel, setTtfaLabel] = useState("");
+  const ttsPlayerRef = useRef<PipelinedSpeechPlayer | null>(null);
+  const [customBubble, setCustomBubble] = useState("");
+  const [rewardToast, setRewardToast] = useState<CompanionRewardToast | null>(null);
+
+  useEffect(() => {
+    if (propCompanion) return;
+    accountRequest("ai-companion/me")
+      .then((res) => {
+        if (res?.companion) setLocalCompanion(res.companion as CompanionState);
+        if (res?.stylePacks) {
+          setLocalStylePacks(res.stylePacks as Record<CoachPersona, MascotStylePackConfig>);
+        }
+      })
+      .catch(() => {});
+  }, [propCompanion]);
+
+  const handleStyleSelect = useCallback(
+    (next: CoachPersona) => {
+      if (onSelectPersona) {
+        onSelectPersona(next);
+      } else {
+        setLocalCompanion((prev) => ({ ...prev, coachPersona: next }));
+        void accountRequest("ai-companion/customize", "PUT", {
+          coachPersona: next,
+        }).catch(() => {});
+      }
+      setCustomBubble(
+        next === "strict"
+          ? "Chế độ Thực chiến sắc sảo đã bật — chuẩn bị bảo vệ từng con số của bạn nhé!"
+          : next === "concise"
+            ? "Chế độ HR Director nhanh gọn — trình bày đúng trọng tâm theo khung STAR nhé!"
+            : "Chế độ Thân thiện khích lệ — cùng phỏng vấn thử thật tự nhiên nào!",
+      );
+    },
+    [onSelectPersona],
+  );
+
+  const handleSoundToggle = useCallback(() => {
+    if (onToggleSound) {
+      onToggleSound();
+    } else {
+      const nextSound = !localCompanion.soundEnabled;
+      setLocalCompanion((prev) => ({ ...prev, soundEnabled: nextSound }));
+      void accountRequest("ai-companion/customize", "PUT", {
+        soundEnabled: nextSound,
+      }).catch(() => {});
+    }
+  }, [onToggleSound, localCompanion.soundEnabled]);
+
+  const handleMockRecordingState = useCallback((recording: boolean, energy: number) => {
+    setIsMicListening(recording);
+    setMicEnergy(energy);
+  }, []);
   const [sessions, setSessions] = useState<InterviewSession[]>([]);
   const [activeSession, setActiveSession] = useState<InterviewSession | null>(null);
   const [activeTurnIdx, setActiveTurnIdx] = useState(0);
@@ -247,6 +350,11 @@ export function MockInterviewStudio({
   const [roleTitle, setRoleTitle] = useState("Chuyên viên Kinh doanh B2B");
   const [level, setLevel] = useState("MID");
   const [questionCount, setQuestionCount] = useState(4);
+  const [setupMode, setSetupMode] = useState<"ai" | "manual">("ai");
+  const [manualQuestionsText, setManualQuestionsText] = useState("");
+  const [manualStructured, setManualStructured] = useState<Array<Record<string, any>>>([]);
+  const [azotaUploading, setAzotaUploading] = useState(false);
+  const [azotaInfo, setAzotaInfo] = useState("");
   const [contextInfo, setContextInfo] = useState<{
     jobId: string | null;
     companyId: string | null;
@@ -270,7 +378,7 @@ export function MockInterviewStudio({
     cloudTtsAvailable: true,
     activeCloudTtsProvider: "openai",
   });
-  const [ttsVoiceChoice, setTtsVoiceChoice] = useState<string>("cloud:female");
+  const [ttsVoiceChoice, setTtsVoiceChoice] = useState<string>("cloud:male");
   const userPickedVoiceRef = useRef(false);
   const [ttsSpeed, setTtsSpeed] = useState(1.0);
   const [autoSpeakNext, setAutoSpeakNext] = useState(false);
@@ -354,14 +462,31 @@ export function MockInterviewStudio({
     };
   }, []);
 
-  // Default to direct browser Vietnamese voice first when available; otherwise use Gemini AI voice
+  const customTipTimerRef = useRef<number | null>(null);
+  const showTemporaryTip = useCallback((tip: string) => {
+    setCustomBubble(tip);
+    if (customTipTimerRef.current) window.clearTimeout(customTipTimerRef.current);
+    customTipTimerRef.current = window.setTimeout(() => {
+      setCustomBubble("");
+    }, 5200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (customTipTimerRef.current) window.clearTimeout(customTipTimerRef.current);
+    };
+  }, []);
+
+  // Prefer Miu Công Sở Cloud Male AI voice first; fallback to browser Vietnamese voice if offline
   useEffect(() => {
     if (userPickedVoiceRef.current) return;
+    if (voiceCaps.cloudTtsAvailable) {
+      setTtsVoiceChoice("cloud:male");
+      return;
+    }
     const bestNative = browserViVoices.find((v) => v.isNeural) || browserViVoices[0];
     if (bestNative) {
       setTtsVoiceChoice(bestNative.id);
-    } else if (voiceCaps.cloudTtsAvailable) {
-      setTtsVoiceChoice("cloud:female");
     }
   }, [browserViVoices, voiceCaps]);
 
@@ -440,25 +565,93 @@ export function MockInterviewStudio({
     }
   }, [resumeTarget, openSessionById, onClearResumeTarget]);
 
+  async function handleManualAzotaUpload(file: File | null) {
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) {
+      setError("File bộ đề cần nhỏ hơn 3 MB (.docx hoặc .txt).");
+      return;
+    }
+    setAzotaUploading(true);
+    setError("");
+    setAzotaInfo("");
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Không đọc được file từ máy."));
+        reader.readAsDataURL(file);
+      });
+      const res = await accountRequest("interview/import-azota", "POST", {
+        fileName: file.name,
+        contentBase64: dataUrl,
+      });
+      const qs = Array.isArray(res?.questions) ? res.questions.slice(0, 20) : [];
+      if (!qs.length) {
+        setError("Không tìm thấy câu hỏi nào trong file. Hãy tải File mẫu Word (.docx) để xem định dạng.");
+        return;
+      }
+      setManualStructured(qs);
+      setManualQuestionsText(
+        qs
+          .map((q: Record<string, any>, idx: number) => `${idx + 1}. ${String(q.questionText || "")}`)
+          .join("\n"),
+      );
+      setAzotaInfo(
+        `Đã nhận diện ${qs.length} câu từ "${file.name}" (${Number(res?.mcqCount || 0)} trắc nghiệm · ${Number(res?.essayCount || 0)} tự luận/hỏi đáp).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không thể đọc file đề tải lên.");
+    } finally {
+      setAzotaUploading(false);
+    }
+  }
+
   async function handleCreateSession(e: FormEvent) {
     e.preventDefault();
     if (!roleTitle.trim()) return;
+    const manualLines =
+      setupMode === "manual"
+        ? manualQuestionsText
+            .split(/\r?\n/)
+            .map((line) => line.replace(/^\s*(?:câu\s*)?\d+[\.\)\:]\s*/i, "").trim())
+            .filter(Boolean)
+            .slice(0, 20)
+        : [];
+    const useStructured =
+      setupMode === "manual" &&
+      manualStructured.length > 0 &&
+      manualStructured.length === manualLines.length;
+    if (setupMode === "manual" && manualLines.length === 0) {
+      setError("Vui lòng nhập ít nhất 1 câu hỏi thủ công hoặc tải file Word/TXT.");
+      return;
+    }
     setBusy(true);
-    setBusyLabel("Đang thiết kế bộ câu hỏi cá nhân hóa theo hồ sơ & cấp bậc…");
+    setBusyLabel(
+      setupMode === "manual"
+        ? `Đang mở buổi phỏng vấn với ${manualLines.length} câu hỏi từ bộ đề…`
+        : "Đang thiết kế bộ câu hỏi cá nhân hóa theo hồ sơ & cấp bậc…",
+    );
     setError("");
     setNotice("");
     try {
       const created: InterviewSession = await accountRequest(
         "interview/sessions",
         "POST",
-        {
-          jobId: contextInfo.jobId || undefined,
-          companyId: contextInfo.companyId || undefined,
-          industry,
-          roleTitle: roleTitle.trim(),
-          level,
-          questionCount,
-        },
+        setupMode === "manual"
+          ? {
+              industry,
+              roleTitle: roleTitle.trim(),
+              level,
+              manualQuestions: useStructured ? manualStructured : manualLines,
+            }
+          : {
+              jobId: contextInfo.jobId || undefined,
+              companyId: contextInfo.companyId || undefined,
+              industry,
+              roleTitle: roleTitle.trim(),
+              level,
+              questionCount,
+            },
       );
       setActiveSession(created);
       setActiveTurnIdx(0);
@@ -486,6 +679,7 @@ export function MockInterviewStudio({
 
   const stopSpeaking = useCallback(() => {
     speakSessionRef.current += 1;
+    ttsPlayerRef.current?.stop();
     if (ttsAudioRef.current) {
       try {
         ttsAudioRef.current.pause();
@@ -508,16 +702,65 @@ export function MockInterviewStudio({
     }
     setSpeaking(false);
     setTtsLoading(false);
+    setJawOpen(0);
+    setMouthWidth(0);
+    setWordProgress(1);
   }, []);
+
+  // Prefetch BOTH the active turn & next turn (N+1) with Miu's continuous Male voice
+  useEffect(() => {
+    if (!voiceCaps.cloudTtsAvailable || ttsVoiceChoice.startsWith("browser:")) return;
+    if (!activeSession || turns.length === 0) return;
+    const toWarm: string[] = [];
+    if (activeTurn?.questionText) toWarm.push(activeTurn.questionText);
+    const nextTurn = turns[activeTurnIdx + 1];
+    if (nextTurn?.questionText) toWarm.push(nextTurn.questionText);
+    if (!toWarm.length) return;
+    const t = window.setTimeout(() => {
+      prefetchInterviewTts(toWarm, { voice: "male", speed: ttsSpeed });
+    }, 450);
+    return () => window.clearTimeout(t);
+  }, [activeSession, activeTurn?.questionText, turns, activeTurnIdx, voiceCaps.cloudTtsAvailable, ttsVoiceChoice, ttsSpeed]);
 
   useEffect(() => {
     return () => stopSpeaking();
   }, [stopSpeaking]);
 
+  // Natural syllable Lip-Sync loop while Mock Interview TTS reads a question
+  useEffect(() => {
+    if (!speaking) {
+      setMouthLevel(0);
+      return;
+    }
+    const pattern = [1, 2, 3, 2, 1, 2, 0, 2, 3, 1];
+    let step = 0;
+    const id = window.setInterval(() => {
+      step = (step + 1) % pattern.length;
+      setMouthLevel(pattern[step]);
+    }, Math.max(85, Math.round(125 / Math.max(0.7, ttsSpeed))));
+    return () => {
+      window.clearInterval(id);
+      setMouthLevel(0);
+    };
+  }, [speaking, ttsSpeed]);
+
+  // Alternate attentive listening -> thoughtful pondering (suy ngẫm) while candidate speaks
+  useEffect(() => {
+    if (!isMicListening) {
+      setMicPonderPhase(false);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setMicPonderPhase((v) => !v);
+    }, 4200);
+    return () => window.clearInterval(id);
+  }, [isMicListening]);
+
   const speakWithBrowserVoice = useCallback(
-    (cleanText: string, preferredVoiceURI?: string) => {
+    (cleanText: string, preferredVoiceURI?: string, fallbackReasonMsg?: string) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
         setSpeaking(false);
+        if (fallbackReasonMsg) setNotice(fallbackReasonMsg);
         return;
       }
       try {
@@ -533,13 +776,24 @@ export function MockInterviewStudio({
             chosenVoice = allVoices.find((v) => v.voiceURI === topVi.voiceURI);
           }
         }
+        if (!chosenVoice) {
+          setSpeaking(false);
+          setNotice(
+            fallbackReasonMsg ||
+              "Trình duyệt trên máy bạn chưa cài sẵn giọng Tiếng Việt. Bạn vẫn có thể đọc trực tiếp câu hỏi hiển thị trên màn hình.",
+          );
+          return;
+        }
+        if (fallbackReasonMsg) setNotice(fallbackReasonMsg);
 
-        // Split into natural Vietnamese sentences so Chrome/Edge never stall mid-paragraph
-        const chunks = cleanText
-          .split(/(?<=[.?!;])\s+/)
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const queue = chunks.length > 0 ? chunks : [cleanText];
+        // Speak continuously in one utterance when <= 420 chars
+        const queue =
+          cleanText.length <= 420
+            ? [cleanText]
+            : cleanText
+                .split(/(?<=[.?!;])\s+/)
+                .map((s) => s.trim())
+                .filter(Boolean);
         setSpeaking(true);
 
         const playAt = (idx: number) => {
@@ -550,16 +804,21 @@ export function MockInterviewStudio({
           }
           const utter = new SpeechSynthesisUtterance(queue[idx]);
           utter.lang = chosenVoice?.lang || "vi-VN";
-          if (chosenVoice) utter.voice = chosenVoice;
+          utter.voice = chosenVoice!;
           utter.rate = ttsSpeed;
           utter.onend = () => playAt(idx + 1);
           utter.onerror = () => {
             if (speakSessionRef.current === sessionId) setSpeaking(false);
           };
+          try {
+            window.speechSynthesis.resume();
+          } catch {
+            // ignore
+          }
           window.speechSynthesis.speak(utter);
         };
 
-        playAt(0);
+        window.setTimeout(() => playAt(0), 60);
       } catch {
         setSpeaking(false);
       }
@@ -574,42 +833,71 @@ export function MockInterviewStudio({
       stopSpeaking();
       const sessionId = speakSessionRef.current;
 
-      // Option 1: Direct Native Vietnamese Browser Voice (Hoài My / Nam Minh / Google Tiếng Việt)
       if (ttsVoiceChoice.startsWith("browser:")) {
+        setTtfaLabel("Giọng máy");
         speakWithBrowserVoice(clean, ttsVoiceChoice.slice("browser:".length));
         return;
       }
 
-      // Option 2: Server Cloud TTS (Azure Speech / FPT.AI / ElevenLabs / OpenAI with disk cache)
-      const gender = ttsVoiceChoice === "cloud:male" ? "male" : "female";
+      const gender = "male" as const;
       setTtsLoading(true);
+      setWordProgress(0);
+      if (!ttsPlayerRef.current) {
+        ttsPlayerRef.current = new PipelinedSpeechPlayer();
+      }
       try {
-        const res = await accountAudioRequest("interview/voice/speak", {
+        await ttsPlayerRef.current.speak({
           text: clean,
           voice: gender,
           speed: ttsSpeed,
+          turnKey: activeTurn?.id ? `mock:${activeTurn.id}` : undefined,
+          onStart: ({ ttfaMs, cacheHit }) => {
+            if (speakSessionRef.current !== sessionId) return;
+            setTtsLoading(false);
+            setSpeaking(true);
+            setTtfaLabel(
+              cacheHit
+                ? `⚡ Cache ${(ttfaMs / 1000).toFixed(2)}s`
+                : `⚡ TTFA ${(ttfaMs / 1000).toFixed(2)}s`,
+            );
+            onRefreshUsage?.();
+          },
+          onLipSync: (frame) => {
+            if (speakSessionRef.current !== sessionId) return;
+            setJawOpen(frame.jawOpen);
+            setMouthWidth(frame.mouthWidth);
+            setWordProgress(frame.wordProgress);
+          },
+          onEnd: () => {
+            if (speakSessionRef.current !== sessionId) return;
+            setSpeaking(false);
+            setTtsLoading(false);
+            setJawOpen(0);
+            setMouthWidth(0);
+            setWordProgress(1);
+          },
+          onBrowserFallback: (_reason, msg) => {
+            if (speakSessionRef.current !== sessionId) return;
+            setTtsLoading(false);
+            setTtfaLabel("Giọng máy");
+            speakWithBrowserVoice(clean, undefined, msg);
+          },
         });
-        if (speakSessionRef.current !== sessionId) return;
-        if (res.kind === "audio") {
-          const url = URL.createObjectURL(res.blob);
-          ttsUrlRef.current = url;
-          const audio = new Audio(url);
-          ttsAudioRef.current = audio;
-          audio.onended = () => stopSpeaking();
-          audio.onerror = () => stopSpeaking();
-          setTtsLoading(false);
-          setSpeaking(true);
-          await audio.play().catch(() => stopSpeaking());
-          return;
-        }
+        return;
       } catch {
-        // Fall through to native Vietnamese browser voice fallback
+        if (speakSessionRef.current !== sessionId) return;
+        setTtsLoading(false);
+        speakWithBrowserVoice(clean);
       }
-      if (speakSessionRef.current !== sessionId) return;
-      setTtsLoading(false);
-      speakWithBrowserVoice(clean);
     },
-    [ttsVoiceChoice, ttsSpeed, stopSpeaking, speakWithBrowserVoice],
+    [
+      ttsVoiceChoice,
+      ttsSpeed,
+      activeTurn?.id,
+      stopSpeaking,
+      speakWithBrowserVoice,
+      onRefreshUsage,
+    ],
   );
 
   function selectTurn(idx: number) {
@@ -662,6 +950,7 @@ export function MockInterviewStudio({
           answer: clean,
           isRetryAfterEdu: retryIntent || Boolean(activeTurn.evaluation?.microLessonCompleted),
           inputMode: effectiveMode,
+          coachPersona: companion.coachPersona,
           ...(effectiveMode === "VOICE" && effectiveVoiceMeta
             ? { voiceMeta: effectiveVoiceMeta }
             : {}),
@@ -669,6 +958,31 @@ export function MockInterviewStudio({
       );
       if (res?.session) {
         setActiveSession(res.session);
+      }
+      if (res?.reward?.companion) {
+        const nextComp = res.reward.companion as CompanionState;
+        setLocalCompanion(nextComp);
+        onCompanionSync?.(nextComp);
+        setRewardToast({
+          xpEarned: Number(res.reward.xpEarned || 0),
+          coinsEarned: Number(res.reward.coinsEarned || 0),
+          leveledUp: Boolean(res.reward.leveledUp),
+          newLevel: Number(res.reward.newLevel || nextComp.level),
+        });
+      }
+      onRefreshUsage?.();
+      const updatedTurnScore = Number(res?.turn?.score ?? 0);
+      if (updatedTurnScore >= 82) {
+        playCompanionSound("success", companion.soundEnabled);
+        setCustomBubble("Câu trả lời cực kỳ ấn tượng! Bạn nắm rất vững trọng tâm và chiều sâu thực tế.");
+      } else if (updatedTurnScore >= 70) {
+        playCompanionSound("coin", companion.soundEnabled);
+        setCustomBubble("Rất tự hào về bạn! Chỉ cần thêm 1 con số kết quả cụ thể là chạm mốc xuất sắc.");
+      } else if (updatedTurnScore >= 56) {
+        playCompanionSound("tap", companion.soundEnabled);
+        setCustomBubble("Hướng đi ổn rồi đấy! Xem ngay phần cần bổ sung rồi thử nói lại để nâng điểm nhé.");
+      } else {
+        setCustomBubble("Không sao đâu! Hãy mở Bài học nhanh 5 phút ngay bên dưới rồi thử nói lại cùng mình nhé.");
       }
       setRetryIntent(false);
       setShowSample(false);
@@ -791,6 +1105,72 @@ export function MockInterviewStudio({
     }
   }
 
+  const mockCompanionMood: CompanionMood = useMemo(() => {
+    if (busy) return "thinking";
+    if (speaking) return "speaking";
+    if (isMicListening) return micPonderPhase ? "pondering" : "listening";
+    if (!activeSession) return "idle";
+    const curEval = activeTurn?.evaluation || null;
+    if (curEval?.injectionAttempt) return "alert";
+    if (microQuizResult?.passed) return "proud";
+    if (typeof activeTurn?.score === "number" && !retryIntent) {
+      if (activeTurn.score >= 82) return "celebrating";
+      if (activeTurn.score >= 70) return "proud";
+      if (activeTurn.score >= 56) return "encouraging";
+      return "coaching";
+    }
+    if (answerDraft.trim().length >= 12) return "pondering";
+    return "idle";
+  }, [
+    busy,
+    speaking,
+    isMicListening,
+    micPonderPhase,
+    activeSession,
+    activeTurn,
+    microQuizResult,
+    retryIntent,
+    answerDraft,
+  ]);
+
+  const activePackName =
+    stylePacks[companion.coachPersona]?.name || companion.customName || "Miu Công Sở";
+
+  const mockCompanionSpeech = useMemo(() => {
+    if (busy) {
+      return busyLabel || "Đợi mình một chút, mình đang phân tích kỹ câu trả lời theo chuẩn cấp bậc…";
+    }
+    if (speaking) {
+      return "Lắng nghe kỹ câu hỏi rồi trình bày tự tin, mạch lạc như đang phỏng vấn thật nhé!";
+    }
+    if (isMicListening) {
+      return micPonderPhase
+        ? "Hmm… mình đang suy ngẫm từng ý bạn vừa nêu — cứ tiếp tục làm rõ phần hành động & kết quả nhé!"
+        : "Mình đang lắng nghe bạn rất chăm chú! Cứ nói tự nhiên, rõ ràng từng luận điểm.";
+    }
+    if (customBubble) return customBubble;
+    if (!activeSession) {
+      return `Xin chào! Mình là ${activePackName}. Hãy chọn vị trí và cấp bậc để bắt đầu buổi phỏng vấn thử ${questionCount} câu nhé!`;
+    }
+    if (typeof activeTurn?.score !== "number" && answerDraft.trim().length >= 12) {
+      return "Mình đang chăm chú theo dõi và suy ngẫm câu trả lời bạn đang soạn — nhớ lồng ghép ví dụ thực tế nhé!";
+    }
+    return `Câu ${activeTurn?.turnOrder || 1}/${turns.length} (${TYPE_LABELS[activeTurn?.questionType || "DOMAIN"] || "Chuyên môn"}): Bạn có thể bấm "Nghe câu hỏi" hoặc nói trực tiếp bằng micro ngay bây giờ!`;
+  }, [
+    busy,
+    busyLabel,
+    speaking,
+    isMicListening,
+    micPonderPhase,
+    customBubble,
+    activeSession,
+    activePackName,
+    questionCount,
+    activeTurn,
+    turns.length,
+    answerDraft,
+  ]);
+
   // ============================================================================
   // VIEW 1: SETUP NEW MOCK INTERVIEW + RECENT SESSIONS
   // ============================================================================
@@ -803,13 +1183,90 @@ export function MockInterviewStudio({
           </p>
         )}
 
-        <section className="mock-setup-card">
+        <div className="st-cg-workspace-grid">
+          {/* Left 4-col Stitch Miu Studio Portrait Card */}
+          <aside
+            className="st-card"
+            style={{
+              padding: 20,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              gap: 14,
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                  <strong style={{ fontSize: 17, color: "var(--st-ink)" }}>{activePackName}</strong>
+                  <span className="st-pill st-pill-emerald">
+                    <span style={{ width: 6, height: 6, borderRadius: 9999, background: "var(--st-emerald)" }} />
+                    Sẵn sàng đồng hành
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSoundToggle}
+                  aria-label="Bật hoặc tắt âm thanh Miu"
+                  className="adm-icon-btn"
+                >
+                  <SpeakerHigh size={17} />
+                </button>
+              </div>
+
+              <div className="st-miu-card-portrait">
+                <img
+                  src={stylePacks.friendly?.sprites?.idle || "/images/mascot/zootopia-cat/friendly/idle.webp"}
+                  alt="Miu Công Sở — Trợ lý phỏng vấn AI"
+                />
+              </div>
+
+              <div
+                style={{
+                  padding: "11px 13px",
+                  borderRadius: 12,
+                  background: "var(--st-canvas)",
+                  border: "1px solid var(--st-line)",
+                  fontSize: 13,
+                  lineHeight: 1.55,
+                  color: "var(--st-ink)",
+                }}
+              >
+                “{mockCompanionSpeech}”
+              </div>
+            </div>
+
+            <div
+              style={{
+                paddingTop: 12,
+                borderTop: "1px solid var(--st-line)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 6,
+                flexWrap: "wrap",
+              }}
+            >
+              <span className="st-pill st-pill-amber st-tabular">
+                {formatDotNumber(companion.streakDays)} ngày
+              </span>
+              <span className="st-pill st-pill-sky st-tabular">
+                Cấp {formatDotNumber(companion.level)} · {formatDotNumber(companion.xpTotal)} XP
+              </span>
+              <span className="st-tabular" style={{ fontSize: 12, fontWeight: 600, color: "var(--st-ink-2)" }}>
+                {formatDotNumber(companion.dailyCompleted)}/{formatDotNumber(companion.dailyGoalTarget)} câu
+              </span>
+            </div>
+          </aside>
+
+        {/* Right 8-col Clean Stitch Interview Setup Form */}
+        <section className="mock-setup-card st-card" style={{ margin: 0 }}>
           <div className="mock-setup-head">
             <div>
-              <span className="rag-chip">
+              <span className="st-pill st-pill-emerald">
                 <Sparkle size={14} weight="fill" /> Phỏng vấn thử cá nhân hóa
               </span>
-              <h2>Luyện trả lời & Chấm điểm theo đúng cấp bậc</h2>
+              <h2 style={{ marginTop: 8 }}>Luyện trả lời &amp; Chấm điểm theo đúng cấp bậc</h2>
               <p>
                 Hệ thống tự đối chiếu hồ sơ của bạn với vị trí mục tiêu, chấm điểm theo 4 tiêu
                 chí và gợi ý ngay bài học 5 phút hoặc khóa kỹ năng để bạn luyện lại tăng điểm.
@@ -828,6 +1285,23 @@ export function MockInterviewStudio({
           )}
 
           <form className="mock-setup-form" onSubmit={handleCreateSession}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+              <button
+                type="button"
+                className={setupMode === "ai" ? "st-btn st-btn-primary" : "st-btn st-btn-secondary"}
+                onClick={() => setSetupMode("ai")}
+              >
+                <Sparkle size={15} weight="fill" /> AI tự tạo câu hỏi
+              </button>
+              <button
+                type="button"
+                className={setupMode === "manual" ? "st-btn st-btn-primary" : "st-btn st-btn-secondary"}
+                onClick={() => setSetupMode("manual")}
+              >
+                Tự nhập bộ đề thủ công
+              </button>
+            </div>
+
             <div className="mock-form-grid">
               <label>
                 <span>Nhóm ngành nghề</span>
@@ -841,12 +1315,12 @@ export function MockInterviewStudio({
               </label>
 
               <label>
-                <span>Vị trí ứng tuyển mục tiêu *</span>
+                <span>Vị trí / Tên bộ đề *</span>
                 <input
                   required
                   value={roleTitle}
                   onChange={(e) => setRoleTitle(e.target.value)}
-                  placeholder="VD: Chuyên viên Kinh doanh B2B, Kế toán tổng hợp, Quản lý Marketing…"
+                  placeholder="VD: Chuyên viên Kinh doanh B2B, Backend Node.js…"
                 />
               </label>
 
@@ -861,80 +1335,188 @@ export function MockInterviewStudio({
                 </select>
               </label>
 
-              <label>
-                <span>Độ dài buổi phỏng vấn thử</span>
-                <select
-                  value={questionCount}
-                  onChange={(e) => setQuestionCount(Number(e.target.value))}
-                >
-                  <option value={4}>Nhanh · 4 câu hỏi (~15 phút)</option>
-                  <option value={6}>Tiêu chuẩn · 6 câu hỏi (~25 phút)</option>
-                  <option value={8}>Chuyên sâu · 8 câu hỏi (~35 phút)</option>
-                </select>
-              </label>
+              {setupMode === "ai" && (
+                <label>
+                  <span>Độ dài buổi phỏng vấn thử</span>
+                  <select
+                    value={questionCount}
+                    onChange={(e) => setQuestionCount(Number(e.target.value))}
+                  >
+                    <option value={4}>Nhanh · 4 câu hỏi (~15 phút)</option>
+                    <option value={6}>Tiêu chuẩn · 6 câu hỏi (~25 phút)</option>
+                    <option value={8}>Chuyên sâu · 8 câu hỏi (~35 phút)</option>
+                  </select>
+                </label>
+              )}
             </div>
+
+            {setupMode === "manual" && (
+              <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    background: "var(--st-canvas)",
+                    border: "1px dashed var(--st-line)",
+                  }}
+                >
+                  <div style={{ fontSize: 12.5, color: "var(--st-ink-2)" }}>
+                    <strong style={{ color: "var(--st-ink)" }}>Nhập nhanh từ file soạn sẵn (kiểu Azota):</strong>{" "}
+                    Word (.docx) gạch chân/bôi đỏ đáp án hoặc file .txt có sẵn câu hỏi &amp; trả lời mẫu.
+                  </div>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <label
+                      className="st-btn st-btn-primary"
+                      style={{ padding: "6px 12px", fontSize: 12.5, cursor: azotaUploading ? "wait" : "pointer" }}
+                    >
+                      {azotaUploading ? "Đang đọc file…" : "📄 Tải file Word / TXT"}
+                      <input
+                        type="file"
+                        accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        style={{ display: "none" }}
+                        disabled={azotaUploading}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] || null;
+                          e.target.value = "";
+                          void handleManualAzotaUpload(f);
+                        }}
+                      />
+                    </label>
+                    <a
+                      href="/api/v1/interview/azota-template?format=docx"
+                      download="mau-de-azota-hmb-life.docx"
+                      className="st-btn st-btn-secondary"
+                      style={{ padding: "6px 12px", fontSize: 12.5 }}
+                    >
+                      ⬇ File mẫu (.docx)
+                    </a>
+                  </div>
+                </div>
+
+                {azotaInfo && (
+                  <div className="st-pill st-pill-emerald" style={{ justifySelf: "start", padding: "5px 11px", fontSize: 12 }}>
+                    <CheckCircle size={14} weight="fill" /> {azotaInfo}
+                  </div>
+                )}
+
+                <label style={{ display: "grid", gap: 6 }}>
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>
+                    Danh sách câu hỏi tự nhập (mỗi dòng 1 câu, tối đa 20 câu — hoặc tải file Word/TXT ở trên)
+                  </span>
+                  <textarea
+                    rows={6}
+                    required
+                    value={manualQuestionsText}
+                    onChange={(e) => {
+                      setManualQuestionsText(e.target.value);
+                      if (manualStructured.length > 0) setManualStructured([]);
+                    }}
+                    placeholder={`Ví dụ:\n1. Hãy kể về một dự án bạn từng tối ưu hiệu năng hoặc doanh số cụ thể?\n2. Khi khách hàng phàn nàn về tiến độ bàn giao, bạn xử lý từng bước ra sao?\n3. Bạn đánh giá điểm mạnh nhất của bản thân cho vị trí này là gì?`}
+                  />
+                </label>
+              </div>
+            )}
 
             <div className="mock-setup-actions">
               <small>
-                Dữ liệu cá nhân (SĐT, email, CCCD) được tự động ẩn trước khi chấm điểm.
+                {setupMode === "manual"
+                  ? "Khởi tạo ngay lập tức từ bộ câu hỏi bạn nhập tay — không cần AI tạo đề."
+                  : "Dữ liệu cá nhân (SĐT, email, CCCD) được tự động ẩn trước khi chấm điểm."}
               </small>
-              <button type="submit" className="mock-primary-btn" disabled={busy}>
+              <button type="submit" className="st-btn st-btn-primary" style={{ padding: "11px 22px", fontSize: 14 }} disabled={busy}>
                 <PlayCircle size={18} weight="fill" />{" "}
-                {busy ? busyLabel || "Đang khởi tạo…" : "Bắt đầu phỏng vấn thử"}
+                {busy
+                  ? busyLabel || "Đang khởi tạo…"
+                  : setupMode === "manual"
+                    ? "Bắt đầu với đề tự nhập"
+                    : "Bắt đầu phỏng vấn thử"}
               </button>
             </div>
           </form>
         </section>
+        </div>
 
         {sessions.length > 0 && (
-          <section className="mock-history-card">
-            <div className="mock-history-head">
-              <h3>Phiên phỏng vấn thử gần đây ({sessions.length})</h3>
-              <span>Bấm vào bất kỳ phiên nào để xem nhận xét hoặc luyện lại điểm yếu</span>
+          <section className="st-card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "var(--st-ink)" }}>
+                Phiên phỏng vấn thử gần đây ({formatDotNumber(sessions.length)})
+              </h3>
+              <span style={{ fontSize: 13, color: "var(--st-ink-2)" }}>
+                Bấm vào bất kỳ phiên nào để xem nhận xét hoặc luyện lại điểm yếu
+              </span>
             </div>
-            <div className="mock-history-list">
-              {sessions.map((s) => (
-                <article key={s.id} className="mock-history-item">
-                  <div>
-                    <strong>
-                      {s.roleTitle}
-                      {s.companyName ? ` · ${s.companyName}` : ""}
-                    </strong>
-                    <div className="mock-history-meta">
-                      <span>{LEVEL_LABELS[s.level] || s.level}</span>
-                      <span>
-                        Đã trả lời {s.answeredCount}/{s.totalTurns} câu
+            <div className="st-cg-recent-grid">
+              {sessions.slice(0, 9).map((s) => {
+                const scoreCls =
+                  s.overallScore === null
+                    ? "st-pill-muted"
+                    : s.overallScore >= 82
+                      ? "st-pill-emerald"
+                      : s.overallScore >= 65
+                        ? "st-pill-sky"
+                        : "st-pill-amber";
+                return (
+                  <article
+                    key={s.id}
+                    style={{
+                      padding: 15,
+                      borderRadius: 14,
+                      background: "var(--st-canvas)",
+                      border: "1px solid var(--st-line)",
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: 12,
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+                        <strong style={{ fontSize: 15, color: "var(--st-ink)" }}>
+                          {s.roleTitle}
+                          {s.companyName ? ` · ${s.companyName}` : ""}
+                        </strong>
+                        <span className="st-tabular" style={{ fontSize: 12, color: "var(--st-ink-2)" }}>
+                          {LEVEL_LABELS[s.level] || s.level} · {s.answeredCount}/{s.totalTurns} câu ·{" "}
+                          {new Date(s.createdAt).toLocaleDateString("vi-VN")}
+                        </span>
+                      </div>
+                      <span className={`st-pill ${scoreCls} st-mono`}>
+                        {s.overallScore !== null ? `${s.overallScore}/100` : "Chưa chấm"}
                       </span>
-                      <span>{new Date(s.createdAt).toLocaleDateString("vi-VN")}</span>
                     </div>
-                  </div>
-                  <div className="mock-history-right">
-                    {s.overallScore !== null ? (
-                      <span
-                        className={`mock-score-pill ${
-                          s.overallScore >= 83
-                            ? "is-exceeds"
-                            : s.overallScore >= 60
-                              ? "is-meets"
-                              : "is-below"
-                        }`}
-                      >
-                        {s.overallScore}/100
-                      </span>
-                    ) : (
-                      <span className="mock-score-pill">Chưa chấm</span>
-                    )}
-                    <button
-                      type="button"
-                      className="ciq-toggle-btn"
-                      disabled={busy}
-                      onClick={() => void openSessionById(s.id)}
+
+                    <div
+                      style={{
+                        paddingTop: 10,
+                        borderTop: "1px solid var(--st-line)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                      }}
                     >
-                      {s.status === "COMPLETED" ? "Xem & Luyện lại" : "Tiếp tục"} →
-                    </button>
-                  </div>
-                </article>
-              ))}
+                      <span style={{ fontSize: 12, color: "var(--st-ink-2)" }}>
+                        {s.status === "COMPLETED" ? "Đã có nhận xét STAR" : "Đang thực hiện"}
+                      </span>
+                      <button
+                        type="button"
+                        className="st-btn st-btn-secondary"
+                        style={{ padding: "5px 12px", fontSize: 12 }}
+                        disabled={busy}
+                        onClick={() => void openSessionById(s.id)}
+                      >
+                        {s.status === "COMPLETED" ? "Xem nhận xét" : "Tiếp tục"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
         )}
@@ -1070,98 +1652,118 @@ export function MockInterviewStudio({
       </div>
 
       {activeTurn && (
-        <section className="mock-turn-card">
-          <div className="aic-question-head">
-            <h3 className="mock-question-text">{activeTurn.questionText}</h3>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+        <div className="vc-interview-stack">
+          <AiVideoCallStage
+            companion={companion}
+            stylePacks={stylePacks}
+            usageSummary={usageSummary}
+            mood={mockCompanionMood}
+            jawOpen={speaking ? (jawOpen > 0.01 ? jawOpen : mouthLevel / 3) : 0}
+            mouthWidth={mouthWidth}
+            wordProgress={wordProgress}
+            micEnergy={micEnergy}
+            isListening={isMicListening}
+            subtitleText={
+              speaking
+                ? activeTurn.questionText
+                : customBubble ||
+                  (isScored ? mockCompanionSpeech : activeTurn.questionText)
+            }
+            liveTranscript={answerDraft}
+            contextLabel={`${activeSession.roleTitle} · Câu ${activeTurn.turnOrder}/${turns.length}`}
+            ttfaLabel={ttfaLabel}
+            rewardToast={rewardToast}
+            onToggleSound={handleSoundToggle}
+            onSelectPersona={handleStyleSelect}
+            onCustomTip={showTemporaryTip}
+            dockActions={
+              <>
+                <button
+                  type="button"
+                  className={`vc-dock-btn ${speaking ? "is-primary" : ""}`}
+                  disabled={ttsLoading}
+                  onClick={() =>
+                    speaking
+                      ? stopSpeaking()
+                      : void speakQuestionText(activeTurn.questionText)
+                  }
+                >
+                  {speaking ? <StopCircle size={16} weight="fill" /> : <SpeakerHigh size={16} weight="fill" />}
+                  <span>{speaking ? "Dừng đọc" : ttsLoading ? "Đang tạo giọng…" : "Miu đọc câu"}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vc-dock-btn ${showFramework ? "is-active" : ""}`}
+                  onClick={() => setShowFramework((v) => !v)}
+                >
+                  <span>{showFramework ? "Ẩn gợi ý" : "Gợi ý STAR"}</span>
+                </button>
+                {activeTurnIdx + 1 < turns.length && (
+                  <button
+                    type="button"
+                    className="vc-dock-btn"
+                    onClick={() => selectTurn(activeTurnIdx + 1)}
+                  >
+                    <span>Câu tiếp →</span>
+                  </button>
+                )}
+              </>
+            }
+          />
+
+        <section className="mock-turn-card vc-answer-shell">
+          <div className="vc-question-brief">
+            <div className="vc-question-meta">
+              <span className="vc-q-pill is-accent">
+                Câu {activeTurn.turnOrder}/{turns.length}
+              </span>
+              <span className="vc-q-pill">
+                {TYPE_LABELS[activeTurn.questionType] || activeTurn.questionType}
+              </span>
               {activeTurn.isRetryAfterEdu && (
                 <span className="ciq-badge is-level">Đã luyện lại</span>
               )}
-              <span className="aic-counter">
-                Câu {activeTurn.turnOrder}/{turns.length}
-              </span>
             </div>
+            <h3 className="vc-question-title">{activeTurn.questionText}</h3>
           </div>
 
-          {/* INTERVIEWER QUESTION AUDIO + HINT BAR */}
-          <div className="voice-tts-bar" aria-label="Nghe câu hỏi và gợi ý">
-            <div className="voice-tts-left">
-              <button
-                type="button"
-                className={`ciq-toggle-btn voice-tts-btn ${speaking ? "is-speaking" : ""}`}
-                disabled={ttsLoading}
-                onClick={() =>
-                  speaking
-                    ? stopSpeaking()
-                    : void speakQuestionText(activeTurn.questionText)
-                }
-              >
-                {speaking ? (
-                  <>
-                    <StopCircle size={15} weight="fill" /> Dừng đọc
-                  </>
-                ) : (
-                  <>
-                    <SpeakerHigh size={15} weight="fill" />{" "}
-                    {ttsLoading ? "Đang tạo giọng…" : "Nghe câu hỏi"}
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                className="ciq-toggle-btn"
-                onClick={() => setShowFramework((v) => !v)}
-              >
-                {showFramework ? <CaretUp size={14} /> : <CaretDown size={14} />}
-                {showFramework ? "Ẩn gợi ý" : "Xem gợi ý"}
-              </button>
+          {/* Clean Centered Utility Strip — Male Miu Voice Speed, Hint & Auto-speak */}
+          <div className="vc-utility-bar" aria-label="Tùy chỉnh tốc độ đọc và gợi ý">
+            <span className="vc-voice-identity">
+              <SpeakerHigh size={14} weight="fill" />
+              <span>Giọng Nam Miu Công Sở</span>
+            </span>
+
+            <div className="vc-speed-pills" role="group" aria-label="Tốc độ đọc câu hỏi">
+              {[0.9, 1.0, 1.15].map((spd) => (
+                <button
+                  key={spd}
+                  type="button"
+                  className={`vc-speed-pill ${ttsSpeed === spd ? "is-active" : ""}`}
+                  onClick={() => setTtsSpeed(spd)}
+                >
+                  {spd}x
+                </button>
+              ))}
             </div>
 
-            <div className="voice-tts-opts">
-              <select
-                aria-label="Chọn giọng đọc câu hỏi"
-                className="voice-mini-select"
-                value={ttsVoiceChoice}
-                onChange={(e) => {
-                  userPickedVoiceRef.current = true;
-                  setTtsVoiceChoice(e.target.value);
-                }}
-              >
-                {browserViVoices.length > 0 && (
-                  <optgroup label="Giọng tiếng Việt (Trình duyệt)">
-                    {browserViVoices.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {voiceCaps.cloudTtsAvailable && (
-                  <optgroup label="Giọng AI Gemini">
-                    <option value="cloud:female">Giọng Nữ AI Gemini</option>
-                    <option value="cloud:male">Giọng Nam AI Gemini</option>
-                  </optgroup>
-                )}
-              </select>
-              <select
-                aria-label="Chọn tốc độ đọc câu hỏi"
-                className="voice-mini-select"
-                value={ttsSpeed}
-                onChange={(e) => setTtsSpeed(Number(e.target.value))}
-              >
-                <option value={0.9}>0.9x</option>
-                <option value={1.0}>1.0x</option>
-                <option value={1.15}>1.15x</option>
-              </select>
-              <label className="voice-auto-check">
-                <input
-                  type="checkbox"
-                  checked={autoSpeakNext}
-                  onChange={(e) => setAutoSpeakNext(e.target.checked)}
-                />
-                <span>Tự đọc câu sau</span>
-              </label>
-            </div>
+            <button
+              type="button"
+              className={`ciq-toggle-btn ${showFramework ? "is-active" : ""}`}
+              onClick={() => setShowFramework((v) => !v)}
+            >
+              {showFramework ? <CaretUp size={14} /> : <CaretDown size={14} />}
+              {showFramework ? "Ẩn gợi ý" : "Xem gợi ý STAR"}
+            </button>
+
+            <label className="voice-auto-check">
+              <input
+                type="checkbox"
+                checked={autoSpeakNext}
+                onChange={(e) => setAutoSpeakNext(e.target.checked)}
+              />
+              <span>Tự đọc câu sau</span>
+            </label>
           </div>
 
           {evalData?.cvGapReason && (
@@ -1191,6 +1793,7 @@ export function MockInterviewStudio({
               disabled={busy}
               stopSignal={voiceStopSignal}
               onBeforeRecord={stopSpeaking}
+              onRecordingStateChange={handleMockRecordingState}
               onLiveTranscript={(liveText) => setAnswerDraft(liveText)}
               onSwitchToText={() => {
                 document.getElementById("mock-answer-input")?.focus();
@@ -1204,6 +1807,21 @@ export function MockInterviewStudio({
                 }
               }}
             />
+            <div className="vc-answer-editor-head">
+              <label htmlFor="mock-answer-input">Nội dung câu trả lời của bạn</label>
+              {answerDraft.trim().length > 0 && (
+                <button
+                  type="button"
+                  className="vc-clear-draft-btn"
+                  onClick={() => {
+                    setAnswerDraft("");
+                    setPendingVoiceMeta(null);
+                  }}
+                >
+                  Xóa nháp
+                </button>
+              )}
+            </div>
             <textarea
               id="mock-answer-input"
               rows={6}
@@ -1212,13 +1830,13 @@ export function MockInterviewStudio({
               placeholder={
                 retryIntent
                   ? "Nhập hoặc nói lại câu trả lời cải thiện (bổ sung cấu trúc & số liệu vừa học)…"
-                  : "Nhập câu trả lời của bạn vào đây, hoặc bấm nút nói phía trên để ghi âm trực tiếp…"
+                  : "Nhập trực tiếp câu trả lời vào đây, hoặc bấm nút micro phía trên để nói và tự động chuyển thành văn bản…"
               }
               maxLength={4000}
             />
             <div className="mock-answer-actions">
               <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-                <small>{answerDraft.trim().length} / 4.000 ký tự</small>
+                <small>{formatDotNumber(answerDraft.trim().length)} / 4.000 ký tự</small>
                 <label className="voice-auto-check">
                   <input
                     type="checkbox"
@@ -1350,7 +1968,7 @@ export function MockInterviewStudio({
                   <div className="voice-metrics-grid">
                     <div className="voice-metric-cell">
                       <span>Tốc độ nói</span>
-                      <strong>{evalData.voiceMetrics.wpm} từ/phút</strong>
+                      <strong>{formatDotNumber(evalData.voiceMetrics.wpm)} từ/phút</strong>
                       <small
                         className={
                           evalData.voiceMetrics.wpmBand === "IDEAL"
@@ -1639,6 +2257,7 @@ export function MockInterviewStudio({
             </div>
           )}
         </section>
+        </div>
       )}
     </div>
   );

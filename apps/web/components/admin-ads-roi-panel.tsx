@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { accountRequest } from "../lib/account";
 import { formatDotNumber, formatVnd } from "../lib/format";
+import { DotNumberInput } from "./dot-number-input";
 
 type CampaignRow = Record<string, any>;
 type BillingOverview = {
@@ -25,6 +26,10 @@ type BillingOverview = {
     features: string[];
     isActive: boolean;
   }>;
+  quotaLabels?: {
+    B2C: Record<string, string>;
+    B2B: Record<string, string>;
+  };
   orders: Array<Record<string, any>>;
   summary: {
     totalPaidVnd: number;
@@ -34,12 +39,16 @@ type BillingOverview = {
   aiUsage14d: Array<{ feature: string; totalUsed: number; uniqueUsers: number }>;
 };
 
+export type AdsRoiSubTab = "campaigns" | "wallets" | "plans";
+
 export function AdminAdsRoiPanel({
+  activeSubTab,
   monetization,
   onReload,
   onFeedback,
   onError,
 }: {
+  activeSubTab?: AdsRoiSubTab;
   monetization: {
     campaigns: CampaignRow[];
     transactions: Record<string, any>[];
@@ -68,7 +77,11 @@ export function AdminAdsRoiPanel({
   onFeedback: (msg: string) => void;
   onError: (msg: string) => void;
 }) {
-  const [subTab, setSubTab] = useState<"campaigns" | "wallets" | "plans">("campaigns");
+  const [subTab, setSubTab] = useState<AdsRoiSubTab>(activeSubTab || "campaigns");
+
+  useEffect(() => {
+    if (activeSubTab) setSubTab(activeSubTab);
+  }, [activeSubTab]);
   const [editingAd, setEditingAd] = useState<CampaignRow | null>(null);
   const [deliveryMode, setDeliveryMode] = useState<"ALGO" | "MANUAL_HOT">("ALGO");
   const [hotScore, setHotScore] = useState(50);
@@ -79,11 +92,12 @@ export function AdminAdsRoiPanel({
   const [convVal, setConvVal] = useState(1500000);
   const [busy, setBusy] = useState(false);
 
-  // Paid Plans & Orders (Phase 6)
+  // Paid Plans, Limits (Quotas) & Orders
   const [billing, setBilling] = useState<BillingOverview | null>(null);
-  const [editingPlanCode, setEditingPlanCode] = useState("");
+  const [editingPlan, setEditingPlan] = useState<BillingOverview["plans"][number] | null>(null);
   const [planMonthly, setPlanMonthly] = useState(0);
   const [planYearly, setPlanYearly] = useState(0);
+  const [planQuotas, setPlanQuotas] = useState<Record<string, number>>({});
 
   const loadBilling = useCallback(async () => {
     try {
@@ -152,15 +166,17 @@ export function AdminAdsRoiPanel({
     }
   }
 
-  async function savePlanPrice(code: string) {
+  async function savePlanConfig() {
+    if (!editingPlan) return;
     setBusy(true);
     try {
-      await accountRequest(`admin/billing/plans/${code}`, "PUT", {
+      await accountRequest(`admin/billing/plans/${editingPlan.code}`, "PUT", {
         priceMonthlyVnd: planMonthly,
         priceYearlyVnd: planYearly,
+        quotas: planQuotas,
       });
-      onFeedback(`Đã cập nhật bảng giá gói ${code}.`);
-      setEditingPlanCode("");
+      onFeedback(`Đã cập nhật bảng giá & hạn mức dịch vụ cho gói ${editingPlan.name} (${editingPlan.code}).`);
+      setEditingPlan(null);
       await loadBilling();
     } catch (err) {
       onError(err instanceof Error ? err.message : "Không thể cập nhật gói dịch vụ.");
@@ -215,21 +231,22 @@ export function AdminAdsRoiPanel({
 
   return (
     <div className="adm-stack">
-      {/* Sub-navigation tabs */}
+      {/* Sub-navigation tabs (hidden when controlled by Admin sidebar tree) */}
+      {!activeSubTab && (
       <div className="adm-filter-bar" style={{ background: "var(--surface)", padding: 12, borderRadius: 12, border: "1px solid var(--line)" }}>
         <button
           type="button"
           className={`adm-pill-tab ${subTab === "campaigns" ? "active" : ""}`}
           onClick={() => setSubTab("campaigns")}
         >
-          Chiến dịch & Biểu đồ ROI ({monetization.campaigns.length})
+          Chiến dịch & Biểu đồ ROI ({formatDotNumber(monetization.campaigns.length)})
         </button>
         <button
           type="button"
           className={`adm-pill-tab ${subTab === "wallets" ? "active" : ""}`}
           onClick={() => setSubTab("wallets")}
         >
-          Ví doanh nghiệp ({monetization.wallets.length})
+          Ví doanh nghiệp ({formatDotNumber(monetization.wallets.length)})
         </button>
         <button
           type="button"
@@ -238,10 +255,11 @@ export function AdminAdsRoiPanel({
         >
           <Crown size={14} /> Gói trả phí & Đơn VietQR
           {billing && billing.summary.pendingOrdersCount > 0
-            ? ` (${billing.summary.pendingOrdersCount} chờ)`
+            ? ` (${formatDotNumber(billing.summary.pendingOrdersCount)} chờ)`
             : ""}
         </button>
       </div>
+      )}
 
       {subTab === "campaigns" && (
         <>
@@ -552,8 +570,10 @@ export function AdminAdsRoiPanel({
           <section className="adm-panel">
             <div className="adm-panel-head" style={{ padding: "16px 18px 8px" }}>
               <div>
-                <h2>Quản trị Bảng giá Gói Trả phí (B2C Cá nhân & B2B Tổ chức)</h2>
-                <p className="adm-muted-sub">Chỉnh giá trực tiếp theo tháng / năm, có hiệu lực ngay trên trang /pricing.</p>
+                <h2>Quản trị Bảng giá &amp; Hạn mức (Limit) Gói Dịch vụ</h2>
+                <p className="adm-muted-sub">
+                  Chỉnh giá tháng/năm và giới hạn lượt dùng AI (Chấm phỏng vấn, Đọc giọng Việt TTS, Ghi âm STT, Gia sư Edu, Sàng lọc CV) cho từng gói. Nhập 9999 = Không giới hạn.
+                </p>
               </div>
             </div>
             <div className="adm-table-scroll">
@@ -562,84 +582,74 @@ export function AdminAdsRoiPanel({
                   <tr>
                     <th>Gói</th>
                     <th>Phân khúc</th>
-                    <th>Giá Tháng</th>
-                    <th>Giá Năm</th>
+                    <th>Hạn mức AI / Dịch vụ chính</th>
+                    <th>Giá Tháng / Năm</th>
                     <th className="adm-col-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {billing.plans.map((p) => (
-                    <tr key={p.code}>
-                      <td>
-                        <div className="adm-cell-primary">
-                          <strong>{p.name} ({p.code})</strong>
-                          <span>{p.tagline}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className={`adm-status ${p.audience === "B2B" ? "adm-status-warn" : "adm-status-ok"}`}>
-                          {p.audience === "B2B" ? "Tổ chức" : "Cá nhân"}
-                        </span>
-                      </td>
-                      <td className="mono">
-                        {editingPlanCode === p.code ? (
-                          <input
-                            type="number"
-                            value={planMonthly}
-                            onChange={(e) => setPlanMonthly(Number(e.target.value))}
-                            style={{ width: 120 }}
-                          />
-                        ) : (
-                          formatVnd(p.priceMonthlyVnd)
-                        )}
-                      </td>
-                      <td className="mono">
-                        {editingPlanCode === p.code ? (
-                          <input
-                            type="number"
-                            value={planYearly}
-                            onChange={(e) => setPlanYearly(Number(e.target.value))}
-                            style={{ width: 120 }}
-                          />
-                        ) : (
-                          formatVnd(p.priceYearlyVnd)
-                        )}
-                      </td>
-                      <td className="adm-col-right">
-                        {editingPlanCode === p.code ? (
-                          <div className="adm-actions">
-                            <button
-                              type="button"
-                              className="adm-btn adm-btn-primary"
-                              disabled={busy}
-                              onClick={() => void savePlanPrice(p.code)}
-                            >
-                              Lưu
-                            </button>
-                            <button
-                              type="button"
-                              className="adm-btn adm-btn-ghost"
-                              onClick={() => setEditingPlanCode("")}
-                            >
-                              Hủy
-                            </button>
+                  {billing.plans.map((p) => {
+                    const fmtLim = (v?: number) => (Number(v ?? 0) >= 9999 ? "∞" : String(v ?? 0));
+                    const quotaSummary =
+                      p.audience === "B2C"
+                        ? `Chấm AI: ${fmtLim(p.quotas.mockEvalDaily)}/ngày · Phiên PV: ${fmtLim(p.quotas.mockSessionDaily ?? 2)}/ngày · Giọng TTS: ${fmtLim(p.quotas.voiceTtsDaily)}/ngày · STT: ${fmtLim(p.quotas.voiceSttDaily)}/ngày`
+                        : `Lọc CV AI: ${fmtLim(p.quotas.monthlyCvCredits)}/tháng · Tin mở: ${fmtLim(p.quotas.maxActiveJobs)} · HR: ${fmtLim(p.quotas.maxTeamMembers)}`;
+                    return (
+                      <tr key={p.code}>
+                        <td>
+                          <div className="adm-cell-primary">
+                            <strong>{p.name} ({p.code})</strong>
+                            <span>{p.tagline}</span>
                           </div>
-                        ) : (
+                        </td>
+                        <td>
+                          <span className={`adm-status ${p.audience === "B2B" ? "adm-status-warn" : "adm-status-ok"}`}>
+                            {p.audience === "B2B" ? "Tổ chức" : "Cá nhân"}
+                          </span>
+                        </td>
+                        <td style={{ fontSize: 12.5, color: "var(--muted)" }}>{quotaSummary}</td>
+                        <td className="mono">
+                          <strong>{formatVnd(p.priceMonthlyVnd)}</strong>
+                          <div style={{ fontSize: 11.5, color: "var(--muted)" }}>
+                            Năm: {formatVnd(p.priceYearlyVnd)}
+                          </div>
+                        </td>
+                        <td className="adm-col-right">
                           <button
                             type="button"
                             className="adm-btn adm-btn-ghost"
                             onClick={() => {
-                              setEditingPlanCode(p.code);
+                              setEditingPlan(p);
                               setPlanMonthly(p.priceMonthlyVnd);
                               setPlanYearly(p.priceYearlyVnd);
+                              setPlanQuotas({
+                                ...(p.audience === "B2C"
+                                  ? {
+                                      mockEvalDaily: 3,
+                                      mockSessionDaily: 2,
+                                      voiceTtsDaily: 5,
+                                      voiceSttDaily: 2,
+                                      eduAiDaily: 10,
+                                      cvEnhanceDaily: 5,
+                                      companyQaDaily: 5,
+                                      studyDeckMonthly: 2,
+                                    }
+                                  : {
+                                      monthlyCvCredits: 50,
+                                      maxActiveJobs: 5,
+                                      maxTeamMembers: 3,
+                                      adBonusPct: 0,
+                                    }),
+                                ...(p.quotas || {}),
+                              });
                             }}
                           >
-                            Sửa giá
+                            <SlidersHorizontal size={14} /> Sửa giá &amp; Limit
                           </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -728,6 +738,112 @@ export function AdminAdsRoiPanel({
         </div>
       )}
 
+      {/* Plan Pricing & Service Limit (Quota) Editor Modal */}
+      {editingPlan && (
+        <div
+          className="adm-rbac-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chỉnh giá và hạn mức gói dịch vụ"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !busy) setEditingPlan(null);
+          }}
+        >
+          <div className="adm-rbac-modal" style={{ maxWidth: 680 }}>
+            <header className="adm-rbac-head">
+              <div>
+                <h3>
+                  <Crown size={18} weight="fill" /> Chỉnh giá &amp; Hạn mức (Limit) — {editingPlan.name} ({editingPlan.code})
+                </h3>
+                <p>
+                  Áp dụng ngay lập tức cho toàn bộ người dùng thuộc gói này. Nhập <strong>9999</strong> nếu muốn không giới hạn.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="adm-icon-btn"
+                onClick={() => setEditingPlan(null)}
+              >
+                <X size={16} />
+              </button>
+            </header>
+            <div className="adm-rbac-body">
+              <div className="adm-rbac-meta-grid">
+                <label>
+                  <span>Giá gói theo Tháng (VNĐ)</span>
+                  <DotNumberInput
+                    value={planMonthly}
+                    placeholder="VD: 199.000"
+                    onValueChange={(num) => setPlanMonthly(Math.max(0, num ?? 0))}
+                  />
+                </label>
+                <label>
+                  <span>Giá gói theo Năm (VNĐ)</span>
+                  <DotNumberInput
+                    value={planYearly}
+                    placeholder="VD: 1.790.000"
+                    onValueChange={(num) => setPlanYearly(Math.max(0, num ?? 0))}
+                  />
+                </label>
+              </div>
+
+              <div className="adm-rbac-meta-grid" style={{ marginTop: 12 }}>
+                {Object.entries(
+                  editingPlan.audience === "B2C"
+                    ? billing?.quotaLabels?.B2C || {
+                        mockEvalDaily: "Chấm điểm Phỏng vấn AI / ngày",
+                        mockSessionDaily: "Tạo phiên Phỏng vấn thử AI / ngày",
+                        voiceTtsDaily: "Đọc câu hỏi giọng Việt AI (TTS) / ngày",
+                        voiceSttDaily: "Ghi âm chuyển chữ AI / ngày",
+                        eduAiDaily: "Gia sư AI & Giải thích Slide / ngày",
+                        cvEnhanceDaily: "Nâng cấp nội dung CV AI / ngày",
+                        companyQaDaily: "Hỏi đáp Doanh nghiệp AI / ngày",
+                        studyDeckMonthly: "Tạo bộ Slide từ tài liệu / tháng",
+                      }
+                    : billing?.quotaLabels?.B2B || {
+                        monthlyCvCredits: "Lượt sàng lọc CV bằng AI / tháng",
+                        maxActiveJobs: "Số tin tuyển dụng đang mở tối đa",
+                        maxTeamMembers: "Số thành viên HR tối đa",
+                        adBonusPct: "Ưu đãi ngân sách Ads (%)",
+                      },
+                ).map(([qKey, qLabel]) => (
+                  <label key={qKey}>
+                    <span>{qLabel}</span>
+                    <DotNumberInput
+                      value={Number(planQuotas[qKey] ?? 0)}
+                      onValueChange={(num) =>
+                        setPlanQuotas((prev) => ({
+                          ...prev,
+                          [qKey]: Math.max(0, Math.min(99999, Math.round(num ?? 0))),
+                        }))
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+            <footer className="adm-rbac-foot">
+              <button
+                type="button"
+                className="adm-btn adm-btn-ghost"
+                disabled={busy}
+                onClick={() => setEditingPlan(null)}
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                className="adm-btn adm-btn-primary"
+                disabled={busy}
+                onClick={() => void savePlanConfig()}
+              >
+                <CheckCircle size={15} /> {busy ? "Đang lưu…" : "Lưu giá & Hạn mức"}
+              </button>
+            </footer>
+          </div>
+        </div>
+      )}
+
       {/* Manual Hot & Schedule Override Modal */}
       {editingAd && (
         <div
@@ -773,12 +889,10 @@ export function AdminAdsRoiPanel({
                 </label>
                 <label>
                   <span>Mục tiêu số lượng người tiếp cận</span>
-                  <input
-                    type="number"
-                    min={100}
-                    step={100}
+                  <DotNumberInput
                     value={targetReach}
-                    onChange={(e) => setTargetReach(Number(e.target.value))}
+                    placeholder="VD: 10.000"
+                    onValueChange={(num) => setTargetReach(Math.max(0, num ?? 0))}
                   />
                 </label>
               </div>
@@ -828,12 +942,10 @@ export function AdminAdsRoiPanel({
 
               <label>
                 <span>Giá trị quy đổi mỗi hồ sơ ứng tuyển (để tính ROI — VNĐ)</span>
-                <input
-                  type="number"
-                  min={100000}
-                  step={100000}
+                <DotNumberInput
                   value={convVal}
-                  onChange={(e) => setConvVal(Number(e.target.value))}
+                  placeholder="VD: 1.500.000"
+                  onValueChange={(num) => setConvVal(Math.max(0, num ?? 0))}
                 />
               </label>
 

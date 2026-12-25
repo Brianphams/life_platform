@@ -36,7 +36,7 @@ export async function accountRequest(
 
 export async function accountAudioRequest(path: string, body: unknown): Promise<
   | { kind: "audio"; blob: Blob; cacheHeader: string }
-  | { kind: "fallback"; reason: string }
+  | { kind: "fallback"; reason: string; message?: string }
 > {
   const csrfRes = await fetch("/api/v1/auth/csrf", { cache: "no-store" });
   if (!csrfRes.ok) {
@@ -64,7 +64,11 @@ export async function accountAudioRequest(path: string, body: unknown): Promise<
     };
   }
   const json = await res.json().catch(() => ({}));
-  return { kind: "fallback", reason: String(json?.reason || "FALLBACK") };
+  return {
+    kind: "fallback",
+    reason: String(json?.reason || "FALLBACK"),
+    message: typeof json?.message === "string" ? json.message : undefined,
+  };
 }
 
 export async function accountSsePost<

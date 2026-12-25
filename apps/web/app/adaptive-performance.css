@@ -35,15 +35,22 @@ html[data-perf-tier="high"] .portal-kpi-card {
   }
 }
 
+/* Never put backdrop-filter on .tf-header itself — it creates a CSS containing block
+   that traps position:fixed descendants on mobile browsers. */
+.tf-header {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* 3. TIER: BALANCED (Standard Laptops, Tablets & Mid-Range Phones)
    Trim heavy blur radii & stop decorative infinite keyframe loops */
-html[data-perf-tier="balanced"] .tf-header,
 html[data-perf-tier="balanced"] .tf-nav,
+html[data-perf-tier="balanced"] .tf-mobile-bottom-nav,
 html[data-perf-tier="balanced"] .home-hero-pill-badge,
 html[data-perf-tier="balanced"] .home-hero-cta-ghost,
 html[data-perf-tier="balanced"] .home-hero-chip {
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
 }
 
 html[data-perf-tier="balanced"] .auth-form-stage::after,
@@ -78,7 +85,11 @@ html[data-perf-tier="lite"] *::after {
 
 html[data-perf-tier="lite"] .tf-header,
 html[data-perf-tier="lite"] .tf-nav,
+html[data-perf-tier="lite"] .tf-mobile-bottom-nav,
 html[data-perf-tier="lite"] .tf-menu,
+html[data-perf-tier="lite"] .mmenu-sheet,
+html[data-perf-tier="lite"] .mas-sheet,
+html[data-perf-tier="lite"] .msearch-overlay,
 html[data-perf-tier="lite"] .appearance-popover,
 html[data-perf-tier="lite"] .tf-search-dropdown {
   background: var(--surface) !important;
@@ -165,9 +176,17 @@ html[data-perf-tier="lite"] .home-company-card:hover {
 /* Desktop Wide / 2K / 4K (>= 1440px) */
 @media screen and (min-width: 1440px) {
   .tf-header-inner,
+  .tf-footer-inner {
+    max-width: min(1560px, 96vw);
+  }
+  .home-hero-inner,
   .home-band-inner,
-  .jobs-section-inner {
-    max-width: 1320px;
+  .jobs-section-inner,
+  .portal-container,
+  .container,
+  .account-page,
+  .main-content > :is(.section, .profile-layout, .goals-page, .onboarding-page, .moderation-page, .external-page) {
+    max-width: min(1520px, 95vw);
   }
 }
 

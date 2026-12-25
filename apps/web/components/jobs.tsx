@@ -18,9 +18,48 @@ function logoColor(index: number) {
 
 export function salary(job: Job) {
   if (job.minSalary === null && job.maxSalary === null)
-    return "Lương thỏa thuận";
+    return "Thỏa thuận";
   const number = (v: number) => formatDotNumber(v);
   return `${job.minSalary === null ? "Đến " : number(job.minSalary)}${job.minSalary !== null && job.maxSalary !== null ? " - " : ""}${job.maxSalary !== null ? number(job.maxSalary) : "+"} ${job.salaryCurrency}`;
+}
+
+export function compactSalary(job: Job) {
+  if (job.minSalary === null && job.maxSalary === null) return "Thỏa thuận";
+  const isVnd = !job.salaryCurrency || job.salaryCurrency.toUpperCase() === "VND";
+  if (isVnd) {
+    const toTrieu = (v: number) => {
+      if (v >= 1_000_000) {
+        const m = Math.round((v / 1_000_000) * 10) / 10;
+        return formatDotNumber(m, 1);
+      }
+      return formatDotNumber(v);
+    };
+    const suffix =
+      (job.minSalary ?? 0) >= 1_000_000 || (job.maxSalary ?? 0) >= 1_000_000
+        ? " triệu"
+        : " ₫";
+    if (job.minSalary !== null && job.maxSalary !== null) {
+      return `${toTrieu(job.minSalary)} - ${toTrieu(job.maxSalary)}${suffix}`;
+    }
+    if (job.minSalary !== null) return `Từ ${toTrieu(job.minSalary)}${suffix}`;
+    return `Đến ${toTrieu(job.maxSalary!)}${suffix}`;
+  }
+  return salary(job);
+}
+
+const LEVEL_LABELS: Record<string, string> = {
+  ENTRY: "Fresher",
+  JUNIOR: "Junior",
+  MID: "Middle",
+  SENIOR: "Senior",
+  LEAD: "Lead / QL",
+  MANAGER: "Quản lý",
+};
+
+function isJobSoonExpiring(expiresAt: string | null): boolean {
+  if (!expiresAt) return false;
+  const diff = Date.parse(expiresAt) - Date.now();
+  return diff > 0 && diff <= 7 * 86_400_000;
 }
 
 export function JobList({ data }: { data: Page<Job> }) {
@@ -28,128 +67,136 @@ export function JobList({ data }: { data: Page<Job> }) {
     return (
       <div className="empty-state">
         <h2>Chưa có việc làm phù hợp</h2>
-        <p>Thử từ khóa khác hoặc mở rộng địa điểm tìm kiếm.</p>
+        <p>Thử từ khóa khác hoặc mở rộng lĩnh vực / địa điểm tìm kiếm.</p>
         <Link href="/jobs" className="view-all-link">
           Xem tất cả việc làm →
         </Link>
       </div>
     );
   return (
-    <div className="job-cards-grid">
+    <div className="st-jobs-grid">
       {data.items.map((job, idx) => {
         const isVip = Boolean(job.isVipAd);
         const isSponsored = Boolean(job.isSponsored);
+        const isUrgent = Boolean(job.isUrgent) || isJobSoonExpiring(job.expiresAt);
+        const isVerifiedBiz =
+          Boolean(job.company.isVerified) ||
+          job.company.verificationTier === "BUSINESS_VERIFIED";
+        const isVerifiedDomain = job.company.verificationTier === "DOMAIN_VERIFIED";
+        const isFeatured =
+          !isVip &&
+          (isSponsored || (isVerifiedBiz && Number(job.authenticityScore || 0) >= 85));
+        const mediaCount = Array.isArray(job.mediaUrls) ? job.mediaUrls.length : 0;
+        const levelLabel = job.level ? LEVEL_LABELS[job.level] || job.level : null;
+        const visibleSkills = job.requiredSkills.slice(0, 3);
+        const extraSkillCount = Math.max(0, job.requiredSkills.length - 3);
+
         return (
-        <article
-          className={`job-card ${isVip ? "job-card-vip is-vip-ad" : isSponsored ? "job-card-sponsored" : ""}`}
-          key={job.id}
-        >
-          {(isVip || isSponsored) && (
-            <div className={`job-card-ad-strip ${isVip ? "is-vip" : "is-standard"}`}>
-              {isVip ? (
-                <>
-                  <span className="vip-ad-badge">
-                    <svg width="13" height="13" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                      <path d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80Z" />
-                    </svg>
-                    <span>VIP · Đề xuất hàng đầu</span>
-                  </span>
-                  <span className="vip-ad-subtag">Ghim Top · Phản hồi nhanh</span>
-                </>
-              ) : (
-                <>
-                  <span className="sponsored-ad-badge">
-                    <svg width="12" height="12" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                      <path d="M208,144a15.78,15.78,0,0,1-10.42,14.94l-51.65,19-19,51.61a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88l51.65-19,19-51.61a15.92,15.92,0,0,1,29.88,0l19,51.65,51.61,19A15.78,15.78,0,0,1,208,144Z" />
-                    </svg>
-                    <span>Được tài trợ · Tin nổi bật</span>
-                  </span>
-                </>
-              )}
-            </div>
-          )}
-          <div className="job-card-body">
-            <div className="job-card-top">
-              <div className="job-card-company">
-                <div
-                  className="company-logo"
-                  style={
-                    job.company.logoUrl
-                      ? { background: "#fff", border: "1px solid var(--line)", padding: 0, overflow: "hidden" }
-                      : { background: logoColor(idx) }
-                  }
-                  aria-hidden="true"
-                >
-                  {job.company.logoUrl ? (
-                    <img
-                      src={job.company.logoUrl}
-                      alt=""
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
-                  ) : (
-                    job.company.name.slice(0, 2).toUpperCase()
+          <article
+            className={`st-job-card ${isVip ? "is-vip" : ""}`}
+            key={job.id}
+          >
+            {/* Header: Logo + Title/Company + Subtle Top-Right Tag */}
+            <div className="st-job-head">
+              <Link
+                href={`/company/${job.company.id}`}
+                className="st-job-logo"
+                style={
+                  job.company.logoUrl
+                    ? undefined
+                    : { background: logoColor(idx), color: "#fff" }
+                }
+                aria-label={job.company.name}
+              >
+                {job.company.logoUrl ? (
+                  <img src={job.company.logoUrl} alt={job.company.name} loading="lazy" />
+                ) : (
+                  <span>{job.company.name.slice(0, 2).toUpperCase()}</span>
+                )}
+              </Link>
+
+              <div className="st-job-title-wrap">
+                <div className="st-job-title-top">
+                  <h3 className="st-job-title">
+                    <Link href={`/jobs/${job.id}`} title={job.title}>
+                      {job.title}
+                    </Link>
+                  </h3>
+                  {(isVip || isUrgent || isFeatured) && (
+                    <div className="st-job-flags">
+                      {isVip && <span className="st-job-flag is-vip">TOP</span>}
+                      {!isVip && isUrgent && <span className="st-job-flag is-urgent">Gấp</span>}
+                      {!isVip && !isUrgent && isFeatured && (
+                        <span className="st-job-flag is-featured">Nổi bật</span>
+                      )}
+                    </div>
                   )}
                 </div>
-                <div>
-                  <h4 className="company-name">
-                    <Link href={`/company/${job.company.id}`}>
-                      {job.company.name}
-                    </Link>
-                  </h4>
-                  <h3 className="job-title">
-                    <Link href={`/jobs/${job.id}`}>{job.title}</Link>
-                  </h3>
+
+                <div className="st-job-company-line">
+                  <Link
+                    href={`/company/${job.company.id}`}
+                    className="st-job-company-name"
+                    title={job.company.name}
+                  >
+                    {job.company.name}
+                  </Link>
+                  {(isVerifiedBiz || isVerifiedDomain) && (
+                    <span
+                      className={`st-job-verified ${isVerifiedBiz ? "is-biz" : "is-domain"}`}
+                      title={
+                        isVerifiedBiz
+                          ? "Doanh nghiệp đã xác thực MST & pháp lý"
+                          : "Đã xác thực Email tên miền công ty"
+                      }
+                    >
+                      ✓ {isVerifiedBiz ? "Xác thực" : "Email"}
+                    </span>
+                  )}
                 </div>
               </div>
-              <div className="job-salary-badge">
-                <span>{salary(job)}</span>
+            </div>
+
+            {/* Middle: Consistent Skills / Level Row (never leaves awkward blank void) */}
+            <ul className="st-job-tags" aria-label="Kỹ năng & cấp bậc">
+              {visibleSkills.map((skill, index) => (
+                <li key={`${skill}-${index}`} className="st-job-tag">
+                  {skill}
+                </li>
+              ))}
+              {extraSkillCount > 0 && (
+                <li className="st-job-tag is-more">+{extraSkillCount}</li>
+              )}
+              {levelLabel && (
+                <li className="st-job-tag is-level">{levelLabel}</li>
+              )}
+              {job.isRemote && (
+                <li className="st-job-tag is-remote">Linh hoạt</li>
+              )}
+              {!visibleSkills.length && !levelLabel && !job.isRemote && (
+                <li className="st-job-tag">Toàn thời gian</li>
+              )}
+            </ul>
+
+            {/* Footer: Salary + Location + Heart */}
+            <div className="st-job-foot">
+              <div className="st-job-meta">
+                <span className="st-job-salary st-tabular">{compactSalary(job)}</span>
+                <span className="st-job-dot" aria-hidden="true">·</span>
+                <span className="st-job-loc" title={job.location || ""}>
+                  {job.location || "Toàn quốc"}
+                </span>
+                {mediaCount > 0 && (
+                  <span className="st-job-media-cnt" title={`${mediaCount} hình ảnh môi trường làm việc`}>
+                    · {mediaCount} ảnh
+                  </span>
+                )}
+              </div>
+              <div className="st-job-save">
+                <SaveJobButton jobId={job.id} />
               </div>
             </div>
-            <div className="job-meta-row">
-              <span className="meta-location">
-                <svg
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                  />
-                </svg>
-                {job.location || "Địa điểm chưa cập nhật"}
-              </span>
-              <span className="meta-level">{job.level}</span>
-              <span className="meta-type">
-                <span className="meta-type-dot" />
-                {job.isRemote ? "Linh hoạt" : "Toàn thời gian"}
-              </span>
-            </div>
-            <ul className="job-skills" aria-label="Kỹ năng yêu cầu">
-              {job.requiredSkills.slice(0, 5).map((skill, index) => (
-                <li key={`${skill}-${index}`}>{skill}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="job-card-footer">
-            <span className="job-posted">
-              {isVip ? "Ưu tiên tuyển gấp" : "Đăng gần đây"}
-            </span>
-            <div className="job-card-actions">
-              <SaveJobButton jobId={job.id} />
-              <Link
-                href={`/jobs/${job.id}`}
-                className={`apply-btn ${isVip ? "apply-btn-vip" : ""}`}
-              >
-                {isVip ? "Ứng tuyển ưu tiên" : "Ứng tuyển"}
-              </Link>
-            </div>
-          </div>
-        </article>
+          </article>
         );
       })}
     </div>

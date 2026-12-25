@@ -23,14 +23,14 @@ export interface PublicRepository {
   close(): Promise<void>;
 }
 const active =
-  "j.status='ACTIVE' AND j.published_at IS NOT NULL AND j.published_at<=UTC_TIMESTAMP(3) AND (j.expires_at IS NULL OR j.expires_at>UTC_TIMESTAMP(3))";
-const columns = `j.id,j.title,j.description,j.job_type,j.level,j.is_remote,j.min_salary,j.max_salary,j.salary_currency,j.location,j.required_skills,j.published_at,j.expires_at,j.status,
- c.id AS c_id,c.name AS c_name,c.description AS c_description,c.industry AS c_industry,c.address AS c_address,c.website AS c_website,c.logo_url AS c_logo_url,c.is_verified AS c_is_verified,
+  "j.status='ACTIVE' AND COALESCE(j.scam_confirmed,0)=0 AND j.published_at IS NOT NULL AND j.published_at<=UTC_TIMESTAMP(3) AND (j.expires_at IS NULL OR j.expires_at>UTC_TIMESTAMP(3))";
+const columns = `j.id,j.title,j.description,j.job_type,j.level,j.is_remote,j.is_urgent,j.min_salary,j.max_salary,j.salary_currency,j.location,j.required_skills,j.media_urls,j.published_at,j.expires_at,j.status,j.domain_id,j.subdomain_id,j.authenticity_score,j.soft_warning_note,
+ c.id AS c_id,c.name AS c_name,c.description AS c_description,c.industry AS c_industry,c.address AS c_address,c.website AS c_website,c.logo_url AS c_logo_url,c.is_verified AS c_is_verified,c.verification_tier AS c_verification_tier,c.verified_domain AS c_verified_domain,c.size_range AS c_size_range,
  (SELECT ac.id FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_campaign_id,
  (SELECT ac.delivery_mode FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_delivery_mode,
  (SELECT ac.pinned_priority FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_pinned_priority,
  (SELECT ac.manual_hot_score FROM ad_campaigns ac WHERE ac.target_job_id=j.id AND ac.kind='BOOST_JOB' AND ac.status='ACTIVE' AND (ac.start_at IS NULL OR ac.start_at<=UTC_TIMESTAMP(3)) AND (ac.end_at IS NULL OR ac.end_at>=UTC_TIMESTAMP(3)) ORDER BY (ac.delivery_mode='MANUAL_HOT') DESC, ac.pinned_priority DESC, ac.manual_hot_score DESC LIMIT 1) AS ad_manual_hot_score`;
-const companyColumns = "id,name,description,industry,address,website,logo_url,is_verified";
+const companyColumns = "id,name,description,industry,address,website,logo_url,is_verified,verification_tier,verified_domain,size_range";
 function mapJob(row: RecordData): Job {
   const company = publicCompany({
     id: row.c_id,
@@ -41,6 +41,9 @@ function mapJob(row: RecordData): Job {
     website: row.c_website,
     logo_url: row.c_logo_url,
     is_verified: row.c_is_verified,
+    verification_tier: row.c_verification_tier,
+    verified_domain: row.c_verified_domain,
+    size_range: row.c_size_range,
   });
   return publicJob(
     {
@@ -102,6 +105,18 @@ export class MysqlPublicRepository implements PublicRepository {
       where.push("j.company_id=?");
       params.push(query.companyId);
     }
+    if (query.domainId) {
+      where.push("j.domain_id=?");
+      params.push(query.domainId);
+    }
+    if (query.subdomainId) {
+      where.push("j.subdomain_id=?");
+      params.push(query.subdomainId);
+    }
+    // Public /jobs feed defaults to verified companies only (Business Verified / Domain Verified)
+    if (!query.companyId) {
+      where.push("(c.is_verified=1 OR c.verification_tier IN ('DOMAIN_VERIFIED','BUSINESS_VERIFIED'))");
+    }
     const from = `FROM jobs j JOIN companies c ON c.id=j.company_id WHERE ${where.join(" AND ")}`;
     const count = await this.rows(`SELECT COUNT(*) AS total ${from}`, params);
     const rows = await this.rows(
@@ -112,7 +127,7 @@ export class MysqlPublicRepository implements PublicRepository {
   }
   async job(id: string): Promise<Job | null> {
     const rows = await this.rows(
-      `SELECT ${columns} FROM jobs j JOIN companies c ON c.id=j.company_id WHERE j.id=? AND j.status='ACTIVE' AND j.published_at IS NOT NULL AND j.published_at<=UTC_TIMESTAMP(3)`,
+      `SELECT ${columns} FROM jobs j JOIN companies c ON c.id=j.company_id WHERE j.id=? AND j.status='ACTIVE' AND COALESCE(j.scam_confirmed,0)=0 AND j.published_at IS NOT NULL AND j.published_at<=UTC_TIMESTAMP(3)`,
       [id],
     );
     return rows[0] ? mapJob(rows[0]) : null;

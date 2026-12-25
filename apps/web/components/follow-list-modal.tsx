@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   ChatCircleText,
@@ -129,12 +130,17 @@ export function FollowListModal({
   }, [open, tab, loadList]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || typeof document === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
   const filtered = useMemo(() => {
@@ -183,9 +189,9 @@ export function FollowListModal({
     }
   }
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       className="flm-backdrop"
       role="dialog"
@@ -199,6 +205,9 @@ export function FollowListModal({
         className="flm-modal"
         data-loaded-tab={loading ? "loading" : loadedTab}
       >
+        <div className="rpt-drag-handle" aria-hidden="true">
+          <span />
+        </div>
         <header className="flm-head">
           <div>
             <h3>{ownerName}</h3>
@@ -356,6 +365,7 @@ export function FollowListModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

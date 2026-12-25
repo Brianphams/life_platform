@@ -12,7 +12,8 @@ export type AiCacheTaskType =
   | "INTERVIEW_EVAL"
   | "MICRO_LESSON"
   | "COMPANY_QA"
-  | "SAFETY_AI";
+  | "SAFETY_AI"
+  | "HR_CV_SCREEN";
 
 export type AiCacheHit<T = unknown> = {
   hit: true;
@@ -57,6 +58,8 @@ const courseEmbedMemCache = new Map<
     }>;
   }
 >();
+// 1-time whole-deck embedding fast-path guard (skips redundant DB scans/re-embeds)
+const deckEmbedVerifiedMap = new Map<string, { deckHash: string; totalSlides: number; model: string }>();
 
 const EMBED_DIM = 256;
 
@@ -575,6 +578,26 @@ export async function indexCourseSlideEmbeddings(
     return { indexedCount: 0, totalSlides: 0, model: "local-trigram-256" };
   }
 
+  // Compute single deck-level fingerprint so unchanged decks embed strictly ONCE
+  const slideEntries = slides.map((sl, i) => {
+    const plainText = buildSlidePlainText(sl);
+    const contentHash = createHash("sha256")
+      .update(`${sl.id}|${sl.order}|${plainText}`)
+      .digest("hex");
+    return { sl, idx: i, plainText, contentHash };
+  });
+  const deckHash = createHash("sha256")
+    .update(slideEntries.map((e) => `${e.sl.id}:${e.contentHash}`).join("|"))
+    .digest("hex");
+  const verified = deckEmbedVerifiedMap.get(courseId);
+  if (verified && verified.deckHash === deckHash && verified.totalSlides === slides.length) {
+    return {
+      indexedCount: slides.length,
+      totalSlides: slides.length,
+      model: verified.model,
+    };
+  }
+
   const existingRows = await db
     .all(
       "SELECT slide_id, content_hash, embedding_model FROM study_slide_embeddings WHERE course_id = ?",
@@ -597,12 +620,7 @@ export async function indexCourseSlideEmbeddings(
     contentHash: string;
   }> = [];
 
-  for (let i = 0; i < slides.length; i++) {
-    const sl = slides[i];
-    const plainText = buildSlidePlainText(sl);
-    const contentHash = createHash("sha256")
-      .update(`${sl.id}|${sl.order}|${plainText}`)
-      .digest("hex");
+  for (const { sl, idx: i, plainText, contentHash } of slideEntries) {
     const prev = existingMap.get(sl.id);
     if (prev && prev.hash === contentHash) continue;
     toEmbed.push({
@@ -664,8 +682,16 @@ export async function indexCourseSlideEmbeddings(
   const totalIndexedRow = await db
     .one("SELECT COUNT(*) AS cnt FROM study_slide_embeddings WHERE course_id = ?", [courseId])
     .catch(() => null);
+  const indexedCount = Number(totalIndexedRow?.cnt ?? slides.length);
+  if (indexedCount >= slides.length) {
+    deckEmbedVerifiedMap.set(courseId, {
+      deckHash,
+      totalSlides: slides.length,
+      model: usedModel,
+    });
+  }
   return {
-    indexedCount: Number(totalIndexedRow?.cnt ?? slides.length),
+    indexedCount,
     totalSlides: slides.length,
     model: usedModel,
   };

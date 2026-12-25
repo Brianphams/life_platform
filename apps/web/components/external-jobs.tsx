@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { accountRequest } from "../lib/account";
+import { formatDotNumber } from "../lib/format";
 
 type ExternalJob = {
   id: string;
@@ -259,7 +260,7 @@ export function ExternalJobs() {
         <button>Tìm việc</button>
       </form>
       <div className="external-results-label">
-        <span>{data?.pagination.total ?? 0} vị trí</span>
+        <span>{formatDotNumber(data?.pagination.total ?? 0)} vị trí</span>
         <span>Được đồng bộ gần đây</span>
       </div>
       {!data?.items.length ? (

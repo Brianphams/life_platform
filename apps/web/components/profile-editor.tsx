@@ -24,6 +24,7 @@ import { formatDotNumber } from "../lib/format";
 import { uploadImage } from "../lib/media";
 import { CvManager } from "./cv-manager";
 import { FollowListModal } from "./follow-list-modal";
+import { ActionMenu } from "./mobile-action-sheet";
 import { PostMedia } from "./post-media";
 import { UserStarBadge, UserVerifiedBadge } from "./user-star-badge";
 
@@ -85,6 +86,8 @@ export function ProfileEditor() {
   useEffect(() => {
     if (!moreOpen) return;
     const onDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest(".mas-backdrop")) return;
       if (!moreRef.current?.contains(e.target as Node)) setMoreOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -435,47 +438,48 @@ export function ProfileEditor() {
                 >
                   <DotsThree size={22} weight="bold" />
                 </button>
-                {moreOpen && (
-                  <div className="fb-popover-menu" role="menu">
-                    {username && (
-                      <Link
-                        href={`/u/${encodeURIComponent(username)}`}
-                        role="menuitem"
-                        onClick={() => setMoreOpen(false)}
-                      >
-                        <Eye size={16} /> Xem trang công khai
-                      </Link>
-                    )}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        copyProfileLink();
-                        setMoreOpen(false);
-                      }}
-                    >
-                      <Copy size={16} /> Sao chép liên kết hồ sơ
-                    </button>
-                    <Link
-                      href="/settings"
-                      role="menuitem"
-                      onClick={() => setMoreOpen(false)}
-                    >
-                      <Gear size={16} /> Cài đặt tài khoản
-                    </Link>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="is-danger"
-                      onClick={() => {
-                        setMoreOpen(false);
-                        void logout();
-                      }}
-                    >
-                      <SignOut size={16} /> Đăng xuất
-                    </button>
-                  </div>
-                )}
+                <ActionMenu
+                  open={moreOpen}
+                  onClose={() => setMoreOpen(false)}
+                  title="Tùy chọn hồ sơ"
+                  subtitle={username ? `@${username}` : profile?.fullName || undefined}
+                  desktopClassName="fb-popover-menu"
+                  items={[
+                    ...(username
+                      ? [
+                          {
+                            key: "public-view",
+                            label: "Xem trang công khai",
+                            hint: "Xem hồ sơ như cách người khác thấy",
+                            icon: <Eye size={18} />,
+                            href: `/u/${encodeURIComponent(username)}`,
+                          },
+                        ]
+                      : []),
+                    {
+                      key: "copy-link",
+                      label: "Sao chép liên kết hồ sơ",
+                      hint: "Chia sẻ nhanh trang cá nhân của bạn",
+                      icon: <Copy size={18} />,
+                      onClick: () => copyProfileLink(),
+                    },
+                    {
+                      key: "settings",
+                      label: "Cài đặt tài khoản",
+                      hint: "Bảo mật, mật khẩu & quyền riêng tư",
+                      icon: <Gear size={18} />,
+                      href: "/settings",
+                    },
+                    {
+                      key: "sign-out",
+                      label: "Đăng xuất",
+                      hint: "Thoát tài khoản trên thiết bị này",
+                      icon: <SignOut size={18} />,
+                      danger: true,
+                      onClick: () => void logout(),
+                    },
+                  ]}
+                />
               </div>
             </div>
           </div>

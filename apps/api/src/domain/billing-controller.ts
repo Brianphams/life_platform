@@ -16,6 +16,8 @@ import { actor, found, type Request } from "./access.js";
 import { Database, type Row } from "./database.js";
 import {
   activateSubscriptionForOrder,
+  B2B_QUOTA_LABELS,
+  FEATURE_LABELS,
   getUserUsageSummary,
   listSubscriptionPlans,
   updateSubscriptionPlan,
@@ -272,6 +274,10 @@ export class BillingController {
 
     return {
       plans,
+      quotaLabels: {
+        B2C: FEATURE_LABELS,
+        B2B: B2B_QUOTA_LABELS,
+      },
       orders: orders.map((o) => ({
         ...o,
         amountVnd: Number(o.amountVnd || 0),

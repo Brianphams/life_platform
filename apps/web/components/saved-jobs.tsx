@@ -51,7 +51,7 @@ export function SavedJobs() {
       setAlerts(Array.isArray(notifications) ? notifications : []);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Không tải được việc làm đã lưu.",
+        e instanceof Error ? e.message : "Không tải được danh sách việc làm quan tâm.",
       );
     }
   }
@@ -116,7 +116,7 @@ export function SavedJobs() {
     try {
       await accountRequest(`jobs/${id}/save`, "DELETE");
       await load();
-      showToast("Đã bỏ lưu công việc thành công.");
+      showToast("Đã bỏ quan tâm công việc thành công.");
     } catch (e) {
       setError(
         e instanceof Error
@@ -177,9 +177,9 @@ export function SavedJobs() {
         <div className="portal-title-row">
           <div>
             <div className="portal-title-group">
-              <h1 className="portal-title">Việc làm đã lưu &amp; Cảnh báo</h1>
+              <h1 className="portal-title">Việc làm quan tâm &amp; Cảnh báo</h1>
               <span className="portal-badge">
-                {jobs.length} công việc đã đánh dấu
+                {formatDotNumber(jobs.length)} công việc đã đánh dấu
               </span>
             </div>
             <p className="portal-desc">
@@ -242,7 +242,7 @@ export function SavedJobs() {
               d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
             />
           </svg>
-          <span>Việc làm đã lưu</span>
+          <span>Việc làm quan tâm</span>
           <span className="saved-tab-count">{jobs.length}</span>
         </button>
 
@@ -504,7 +504,7 @@ export function SavedJobs() {
                 Cảnh báo đang hoạt động
               </h3>
               <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                {alerts.length} cảnh báo được cài đặt
+                {formatDotNumber(alerts.length)} cảnh báo được cài đặt
               </span>
             </div>
 

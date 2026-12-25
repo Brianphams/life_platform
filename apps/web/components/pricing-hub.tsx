@@ -43,6 +43,7 @@ export function PricingHub() {
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [bankInfo, setBankInfo] = useState<Record<string, string> | null>(null);
   const [myPlanCode, setMyPlanCode] = useState("FREE");
+  const [bonusCreditsTotal, setBonusCreditsTotal] = useState(0);
   const [usage, setUsage] = useState<UsageRow[]>([]);
   const [orders, setOrders] = useState<Record<string, any>[]>([]);
   const [myCompanies, setMyCompanies] = useState<
@@ -68,6 +69,7 @@ export function PricingHub() {
       const me = await accountRequest("billing/me").catch(() => null);
       if (me) {
         setMyPlanCode(me.plan?.code || "FREE");
+        setBonusCreditsTotal(Number(me.bonusCredits?.total || 0));
         setUsage(Array.isArray(me.usage) ? me.usage : []);
         setOrders(Array.isArray(me.orders) ? me.orders : []);
         const comps = Array.isArray(me.myCompanies) ? me.myCompanies : [];
@@ -123,7 +125,7 @@ export function PricingHub() {
             <p className="eyebrow">GÓI DỊCH VỤ HMB LIFE</p>
             <h1 className="portal-title">Nâng cấp Trợ lý AI, Phỏng vấn & Tuyển dụng Doanh nghiệp</h1>
             <p className="portal-desc">
-              Mở khóa toàn bộ hạn mức GPT-5.6 Luna, Giọng nói AI Gemini, NotebookLM đa tệp, CV Studio AI và phân quyền tổ chức.
+              Mở khóa toàn bộ hạn mức Trợ lý AI phỏng vấn, Giọng nói AI tiếng Việt tự nhiên, học liệu thông minh đa tệp, CV Studio AI và phân quyền tổ chức.
             </p>
           </div>
         </div>
@@ -260,6 +262,11 @@ export function PricingHub() {
               </h2>
               <p style={{ margin: "3px 0 0", fontSize: 13, color: "var(--muted)" }}>
                 Tự động làm mới lúc 00:00 mỗi ngày (riêng bộ Slide NotebookLM tính theo tháng).
+                {bonusCreditsTotal > 0 && (
+                  <strong style={{ color: "var(--accent)", marginLeft: 8 }}>
+                    ✨ Bạn đang có +{formatDotNumber(bonusCreditsTotal)} lượt hỏi AI thưởng (dùng tự động khi hết lượt gói ngày).
+                  </strong>
+                )}
               </p>
             </div>
           </div>

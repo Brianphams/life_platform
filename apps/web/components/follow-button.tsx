@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { UserPlus, UserMinus } from "@phosphor-icons/react";
 import { accountRequest } from "../lib/account";
+import { formatDotNumber } from "../lib/format";
 
 export function FollowButton({
   userId,
@@ -42,10 +43,10 @@ export function FollowButton({
     <div className="profile-follow-action">
       <div className="profile-stat-line" aria-live="polite">
         <span>
-          <strong>{count}</strong> người theo dõi
+          <strong>{formatDotNumber(count)}</strong> người theo dõi
         </span>
         <span>
-          <strong>{followingCount}</strong> đang theo dõi
+          <strong>{formatDotNumber(followingCount)}</strong> đang theo dõi
         </span>
       </div>
       <button

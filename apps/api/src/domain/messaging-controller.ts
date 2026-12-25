@@ -581,10 +581,10 @@ export class MessagingController {
         [id, user.id],
       );
     else
-      await this.db.delete("conversation_typing", {
-        conversationId: id,
-        userId: user.id,
-      });
+      await this.db.run(
+        "DELETE FROM conversation_typing WHERE conversation_id=? AND user_id=?",
+        [id, user.id],
+      );
     return { ok: true };
   }
 
